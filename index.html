@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Compare Jupyter Notebook files offline, review moved cells and view the code without outputs. Open-source, no install.">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Notebook Diff Desk · Compare .ipynb files locally</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%23086254'/%3E%3Cpath stroke='white' stroke-width='5' fill='none' d='M12 40V14h26M26 25h25v25H26zM33 37h11m-6-6v12'/%3E%3C/svg%3E">
+<style>
+:root{--ink:#172d2c;--soft:#526665;--line:#d3deda;--paper:#fff;--ground:#f3f6f3;--green:#086254;--mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--ground);font:15px/1.52 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+button,textarea,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}button,a,input,select,textarea{touch-action:manipulation}
+button{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:8px 13px;font-size:14px;font-weight:600;min-height:38px;transition:background .13s,border-color .13s}
+button:hover:not(:disabled){background:#f5fbf9;border-color:var(--green)}
+button:disabled{cursor:default;opacity:.45}
+button.solid{background:var(--green);color:white;border-color:var(--green)}
+button.solid:hover:not(:disabled){background:#08493e}
+.clear{background:transparent;border-color:transparent;color:var(--green)}
+a{color:var(--green);text-underline-offset:3px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #c27514;outline-offset:2px}
+[hidden]{display:none!important}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.wrap{max-width:1360px;margin:auto;padding-inline:clamp(14px,4vw,54px)}
+.flex,nav,.bar,.logo,.actions{display:flex;align-items:center;gap:10px}
+nav,.bar{justify-content:space-between;flex-wrap:wrap}
+nav{min-height:70px;padding-block:10px}.logo{font-size:19px;font-weight:730;letter-spacing:-.7px}.logo svg{width:35px;height:35px}
+.actions{flex-wrap:wrap;gap:7px}
+.privacy{color:var(--green);font-size:13px;font-weight:650}
+.privacy:before{content:"";display:inline-block;width:7px;height:7px;background:#0f8a6d;border-radius:50%;margin:0 7px 2px 0}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,2.4vw,36px);line-height:1.18;letter-spacing:-1.2px}h2{font-size:18px;line-height:1.34;letter-spacing:-.3px}
+html[lang=zh] h1,html[lang=zh] h2,html[lang=zh] .logo{letter-spacing:0}
+.hero{padding:26px 0 18px}.hero p{margin-top:6px;color:var(--soft);font-size:14px;max-width:720px}
+.sources{display:grid;align-items:center;grid-template-columns:1fr 44px 1fr;gap:12px}
+.source{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--line);border-radius:13px;padding:15px 17px;min-width:0;box-shadow:0 2px 3px #16241e03}
+.source.active{border-color:#008263;outline:2px dashed var(--green);background:#edfdf7}
+.mark{display:grid;place-content:center;flex:none;font:700 18px var(--mono);border:1px solid #d2ddd8;color:#485c5b;background:var(--ground);border-radius:9px;width:39px;height:45px}
+#box1 .mark{background:#e7f5f0;color:#09604f;border-color:#bddecf}
+.fileInfo{min-width:0;flex:auto}.name{display:block;font-weight:650;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.meta{font-size:13px;color:var(--soft)}
+#swap{font-size:23px;line-height:1;min-height:43px;padding:6px;border-radius:50%}
+.tools{padding:16px 0 13px;gap:10px}.tools .flex{flex-wrap:wrap}
+.chip{font:600 11px var(--mono);letter-spacing:.8px;border-radius:6px;padding:5px 8px;background:#faf0d9;color:#765015}
+#notice{padding:11px 14px;border:1px solid #f0b7ab;border-radius:9px;background:#fff4ef;color:#913827;overflow-wrap:anywhere;margin:12px 0}
+label{cursor:pointer}input[type=checkbox]{accent-color:var(--green);width:16px;height:16px;vertical-align:middle;margin:0 7px 2px 0}
+.work{display:grid;grid-template-columns:minmax(265px,26%) minmax(0,1fr);border:1px solid #cfdad5;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 5px 20px #22383005}
+aside{border-right:1px solid var(--line);min-width:0}.asideTop{padding:15px 16px 13px}
+#counts{font-size:13px;color:var(--soft);padding-top:3px}
+#filter{width:100%;font-size:14px;padding:7px;border:1px solid #c1cfca;border-radius:7px;background:#fff;margin-top:12px}
+#items{overflow:auto;max-height:480px;border-top:1px solid var(--line)}
+.item{display:block;text-align:left;width:100%;background:white;border:0;border-bottom:1px solid #e3ebe7;border-left:4px solid transparent;border-radius:0;padding:12px 15px 13px 12px;font-weight:500}
+.item:last-child{border-bottom:0}.item[aria-current=true]{background:#eaf5f0;border-left-color:var(--green)}
+.item .snippet{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:13px/1.45 var(--mono);margin-top:6px}
+.item .pos{color:#4a5b5a;font:12px var(--mono)}.item .bar{gap:4px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:5px;font-weight:650;font-size:12px;line-height:1.45;background:#e9f0ef;color:#4b6162}
+.added{background:#dff5e8;color:#12603e}.removed{background:#fee9e4;color:#9e3c28}.edited{background:#fff0cc;color:#704900}.moved{background:#ede8fa;color:#59418d}
+#viewer{min-width:0;display:flex;flex-direction:column;overflow:hidden}
+#cellhead{padding:14px 19px 13px;border-bottom:1px solid var(--line)}
+#cellhead .bar{gap:7px}
+#identity{font-size:13px;color:var(--soft);margin-top:7px;overflow-wrap:anywhere}
+#identity.warn{color:#86500a}#cellTitle{font-size:17px}
+.tabs{background:var(--ground);border:1px solid var(--line);border-radius:8px;padding:3px;display:inline-flex}
+.tabs button{min-height:30px;background:transparent;border:1px solid transparent;border-radius:5px;padding:4px 10px;color:var(--soft);font-size:13px}
+.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #12251c18;border-color:var(--line);color:var(--ink)}
+.movebtn{font-size:19px;line-height:1.1;min-width:36px;padding:7px 10px}
+#codeWrap{overflow:auto;max-height:465px;min-height:256px}
+#diff{font:14px/1.72 var(--mono);font-variant-ligatures:none;tab-size:4}
+.row{display:grid;grid-template-columns:1fr 1fr}.row.heading{background:#f5f8f7;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--line);color:var(--soft);font:600 13px/1.3 system-ui,sans-serif}
+.row.heading div{padding:9px 17px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row>div+div{border-left:1px solid var(--line)}
+.line{min-width:0;display:grid;align-items:start;grid-template-columns:3.65em 1.5em 1fr;padding:3px 10px 3px 0;min-height:29px}
+.line.minus{background:#fff0ed;color:#692d24}.line.plus{background:#e2f7eb;color:#124e36}
+.line.blank{background:repeating-linear-gradient(135deg,#f6f8f7 0,#f6f8f7 4px,#e9efed 4px,#e9efed 5px)}
+.num,.op{user-select:none;color:#60716e;font-size:12px;line-height:2;text-align:right;padding-right:10px}
+.op{text-align:center;padding:0;font-weight:bold}.minus .op{color:#ae331b}.plus .op{color:#006944}
+.code{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.unified .line{grid-template-columns:3.65em 3.65em 1.5em 1fr}
+.unified .line .num+.num{border-left:1px solid #9bb2a633}
+.empty{padding:30px 18px;color:var(--soft);text-align:center}
+#note{padding:10px 16px;background:#fff6de;color:#694511;font-size:13px}
+#footrow{border-top:1px solid var(--line);margin-top:auto;padding:10px 17px;font-size:13px;color:var(--soft)}
+#footrow strong{color:var(--ink)}#waiting{text-align:center;padding:42px;background:#fff;border:1px dashed #97aaa5;border-radius:12px}
+footer{padding:19px 0 30px;font-size:13px;color:var(--soft)}footer .bar{align-items:start}footer p{max-width:770px}
+details{margin-top:13px}summary{cursor:pointer;font-weight:600;color:var(--green);width:fit-content}details p{padding-top:9px}
+dialog{color:inherit;border:1px solid var(--line);border-radius:14px;max-width:640px;width:94%;box-shadow:0 10px 50px #142d2230;padding:20px}
+dialog::backdrop{background:#112b2360}
+textarea{display:block;width:100%;height:30vh;border:1px solid #a5bbb3;border-radius:7px;font:14px/1.6 var(--mono);padding:12px;resize:vertical;margin:15px 0}
+#pasteError{color:#952b17;margin:0 0 12px}
+@media(max-width:980px){
+ .source{flex-wrap:wrap;gap:7px}.fileInfo{min-width:calc(100% - 60px)}.pick{flex:1}.privacy{display:none}
+ .wrap{padding-inline:20px}.work{grid-template-columns:225px minmax(0,1fr)}
+ #cellhead{padding:12px}.hero{padding:20px 0 14px}.logo{font-size:17px}.row .line{font-size:13px}
+}
+@media(max-width:740px){
+ .wrap{padding-inline:12px}nav{gap:5px;min-height:55px}.logo{font-size:16px}.logo svg{width:28px;height:28px}
+ .hero h1{font-size:24px}.hero p{font-size:13px}.hero{padding:14px 0 11px}.actions{gap:5px}button{font-size:13px;padding:7px 9px}
+ .sources{grid-template-columns:1fr 1fr;gap:8px}.source{padding:10px}.mark{border:0;width:22px;height:25px;font-size:14px}
+ .fileInfo{flex:1 1 75%}.name{font-size:13px}.source .meta{font-size:11px}#swap{display:none}.source button{padding:6px;font-size:12px}
+ .work{display:block}aside{border-right:0}.asideTop{padding:10px 12px;display:flex;gap:8px;justify-content:space-between;align-items:center}
+ .asideTop h2{font-size:15px}#counts{font-size:12px}#filter{max-width:48%;margin:0;font-size:13px}
+ #items{display:flex;overflow:auto;max-height:115px;border-block:1px solid var(--line)}.item{flex:0 0 180px;border-right:1px solid var(--line);border-bottom:0;padding:9px}
+ .item .snippet{font-size:12px}.tools{padding:10px 0}.tools .flex{gap:6px}
+ .line{padding-right:6px;grid-template-columns:2.65em 1.25em 1fr}.unified .line{grid-template-columns:3em 3em 1.25em 1fr}
+ .num{padding-right:4px;font-size:11px}#diff{font-size:13px}.row.heading div{padding:8px}.row .line{font-size:12px}
+ #codeWrap{min-height:160px}#cellhead .bar{gap:9px}#identity{font-size:12px}
+}
+@media(max-width:460px){.logo{font-size:15px;gap:6px}#offline{font-size:12px;padding:6px}.source button{min-width:40%}.fileInfo{flex:1 1 100%}.mark{display:none}}
+</style>
+</head>
+<body>
+<header><nav class="wrap">
+  <div class="logo">
+    <svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#086254"/><path d="M8 25V9h16M16 15h16v16H16zM20 23h8m-4-4v8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+    Notebook Diff Desk
+  </div>
+  <div class="actions"><span class="privacy" data-i="local"></span><button class="clear" id="lang"></button><button id="offline" data-i="offline"></button></div>
+</nav></header>
+<main class="wrap">
+  <div class="hero bar">
+    <div><h1 data-i="title"></h1><p data-i="sub"></p></div>
+    <div class="actions"><button id="example" class="clear" data-i="example"></button><button id="reset" data-i="reset"></button></div>
+  </div>
+  <div class="sources">
+    <div class="source" id="box0">
+      <span class="mark">A</span><div class="fileInfo"><span id="info0" class="meta"></span><span class="name" id="name0"></span></div>
+      <input id="file0" type="file" accept=".ipynb,.json" hidden><button class="pick" id="pick0" data-i="open"></button><button class="clear" id="paste0" data-i="paste"></button>
+    </div>
+    <button id="swap">⇄</button>
+    <div class="source" id="box1">
+      <span class="mark">B</span><div class="fileInfo"><span id="info1" class="meta"></span><span class="name" id="name1"></span></div>
+      <input id="file1" type="file" accept=".ipynb,.json" hidden><button class="pick" id="pick1" data-i="open"></button><button class="clear" id="paste1" data-i="paste"></button>
+    </div>
+  </div>
+  <div id="notice" role="alert" hidden></div>
+  <div class="bar tools">
+    <div class="flex"><span id="sample" class="chip" data-i="sample"></span><label class="meta"><input type="checkbox" id="guess" checked><span data-i="guess"></span></label></div>
+    <div class="actions"><button id="md" data-i="md"></button><button class="solid" id="json" data-i="json"></button></div>
+  </div>
+  <div id="waiting" data-i="waiting" hidden></div>
+  <section id="work" class="work">
+    <aside>
+      <div class="asideTop"><div><h2 data-i="cells"></h2><p id="counts" aria-live="polite"></p></div><select id="filter"></select></div>
+      <div id="items"></div>
+    </aside>
+    <section id="viewer">
+      <div id="cellhead">
+        <div class="bar">
+          <div class="flex"><h2 id="cellTitle" aria-live="polite"></h2><span class="badge" id="cellBadge"></span></div>
+          <div class="actions">
+            <div class="tabs"><button id="split" data-i="split"></button><button id="unified" data-i="unified"></button></div>
+            <button id="prev" class="movebtn">↑</button><button id="next" class="movebtn">↓</button>
+          </div>
+        </div>
+        <p id="identity"></p>
+      </div>
+      <div id="note" hidden></div>
+      <div id="codeWrap" tabindex="0"><div id="diff"></div></div>
+      <div class="bar" id="footrow"><strong id="stats"></strong><span data-i="hint"></span></div>
+    </section>
+  </section>
+  <footer>
+    <div class="bar"><p data-i="scope"></p><a target="_blank" rel="noopener noreferrer" href="https://github.com/DamienHarry/ipynb-diff-desk" data-i="repo"></a></div>
+    <details><summary data-i="help"></summary><p data-i="matching"></p><p data-i="privacy"></p><p data-i="limit"></p></details>
+  </footer>
+</main>
+<dialog id="modal">
+  <h2 id="pasteTitle"></h2>
+  <textarea id="raw" spellcheck="false" autocomplete="off" placeholder='{"nbformat": 4, "cells": [...]}'></textarea>
+  <p id="pasteError" role="alert" hidden></p>
+  <div class="bar"><button id="cancel" data-i="cancel"></button><button id="accept" class="solid" data-i="load"></button></div>
+</dialog>
+<noscript>This local tool needs JavaScript. 请启用 JavaScript。</noscript>
+<script id="engine">
+"use strict";
+// The comparison engine does not render Markdown, run cells or read output data.
+const limits = {bytes: 12 * 1024 * 1024, cells: 2500, source: 4000000, lines: 1400};
+
+function parseNotebook(raw) {
+  let data;
+  try { data = JSON.parse(raw.replace(/^\uFEFF/, "")); }
+  catch { throw Error("badJSON"); }
+  if (!data || data.nbformat !== 4 || !Array.isArray(data.cells)) throw Error("badBook");
+  if (data.cells.length > limits.cells) throw Error("bigBook");
+  let chars = 0;
+  const cells = data.cells.map((row, index) => {
+    if (!row || !["code","markdown","raw"].includes(row.cell_type)) throw Error("badCell:" + (index + 1));
+    const v = row.source;
+    if (!(typeof v === "string" || (Array.isArray(v) && v.every(s => typeof s === "string"))))
+      throw Error("badSource:" + (index + 1));
+    const text = (Array.isArray(v) ? v.join("") : v).replace(/\r\n?/g,"\n");
+    chars += text.length;
+    if (chars > limits.source) throw Error("bigBook");
+    const id = typeof row.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(row.id) ? row.id : null;
+    return {index, type: row.cell_type, id, text};
+  });
+  return cells;
+}
+
+function groups(rows, key) {
+  const result = new Map();
+  for (const row of rows) {
+    const k = key(row);
+    if (k === null) continue;
+    if (!result.has(k)) result.set(k, []);
+    result.get(k).push(row);
+  }
+  return result;
+}
+
+// A longest increasing subsequence keeps insertions from looking like moves.
+function inOrder(pairs) {
+  const tails = [], prev = new Map(), keep = new Set();
+  for (const p of pairs) {
+    let lo = 0, hi = tails.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (tails[mid].a.index < p.a.index) lo = mid + 1;
+      else hi = mid;
+    }
+    if (lo) prev.set(p, tails[lo - 1]);
+    tails[lo] = p;
+  }
+  for (let p = tails[tails.length - 1]; p; p = prev.get(p)) keep.add(p);
+  return keep;
+}
+
+function compare(A, B, guess = true) {
+  const byA = new Map(), byB = new Map();
+  function link(a, b, via) {
+    const p = {a, b, via, moved: false};
+    byA.set(a.index, p);
+    byB.set(b.index, p);
+  }
+  const idsA = groups(A, c => c.id), idsB = groups(B, c => c.id);
+  for (const [id, left] of idsA) {
+    const right = idsB.get(id);
+    if (left.length === 1 && right?.length === 1) link(left[0], right[0], "id");
+  }
+  const fingerprint = c => c.type + "\0" + c.text;
+  const left = groups(A.filter(c => !byA.has(c.index)), fingerprint);
+  const right = groups(B.filter(c => !byB.has(c.index)), fingerprint);
+  for (const [key, x] of left) {
+    const y = right.get(key);
+    if (!y) continue;
+    const repeat = x.length > 1 || y.length > 1;
+    for (let k = 0; k < Math.min(x.length, y.length); k++) link(x[k], y[k], repeat ? "repeat" : "source");
+  }
+  const pairs = [...byB.values()].sort((x,y) => x.b.index - y.b.index);
+  const anchors = inOrder(pairs);
+  for (const p of pairs) p.moved = !anchors.has(p);
+
+  // Only guess inside stable gaps. Never turn an unbalanced gap into a chain of edits.
+  if (guess) {
+    let i = 0, j = 0;
+    for (const stop of [...pairs.filter(p => anchors.has(p)), {a:{index:A.length}, b:{index:B.length}}]) {
+      const aa = A.slice(i, stop.a.index).filter(c => !byA.has(c.index));
+      const bb = B.slice(j, stop.b.index).filter(c => !byB.has(c.index));
+      if (aa.length === bb.length && aa.every((c,k) => c.type === bb[k].type))
+        aa.forEach((a,k) => link(a, bb[k], "guess"));
+      i = stop.a.index + 1;
+      j = stop.b.index + 1;
+    }
+  }
+  const changes = B.map(b => byB.get(b.index) || {a:null,b,via:"none",moved:false});
+  for (const a of A) if (!byA.has(a.index)) changes.push({a,b:null,via:"none",moved:false});
+  for (const p of changes) {
+    const {a,b} = p;
+    p.edited = Boolean(a && b && (a.text !== b.text || a.type !== b.type));
+    p.status = !a ? "added" : !b ? "removed" : p.edited ? "edited" : p.moved ? "moved" : "same";
+  }
+  return changes;
+}
+
+function summary(rows) {
+  return {
+    format: "ipynb-diff-desk/1",
+    scope: "Cell source and type only. CRLF and CR normalized to LF. Positions are 1-based.",
+    cells: rows.map(({a,b,via,status,moved,edited}) => ({
+      before:a ? a.index + 1 : null, after:b ? b.index + 1 : null,
+      beforeType:a?.type ?? null, afterType:b?.type ?? null, status, moved, edited, via
+    }))
+  };
+}
+
+function lines(text) { return text === null || text === "" ? [] : text.split("\n"); }
+
+// Strip common ends before filling the LCS table. The fallback is exact, but not minimal.
+function lineDiff(before, after) {
+  const a = lines(before), b = lines(after), ops = [];
+  let i = 0, j = 0, n = a.length, m = b.length;
+  function emit(kind) {
+    const l = kind !== "+" ? ++i : null, r = kind !== "-" ? ++j : null;
+    ops.push({kind,l,r,s:l ? a[l-1] : b[r-1]});
+  }
+  while (i < n && j < m && a[i] === b[j]) emit("=");
+  while (n > i && m > j && a[n - 1] === b[m - 1]) { n--; m--; }
+  const h = n - i, w = m - j, stride = w + 1;
+  const coarse = h * w > 300000;
+  if (!coarse && h && w) {
+    const table = new Uint16Array((h+1) * stride);
+    for (let y = h - 1; y >= 0; --y) {
+      for (let x = w - 1; x >= 0; --x) {
+        const k = y * stride + x;
+        table[k] = a[i+y] === b[j+x] ? 1 + table[k+stride+1] : Math.max(table[k+stride],table[k+1]);
+      }
+    }
+    let y = 0, x = 0;
+    while (i < n && j < m) {
+      const k = y * stride + x;
+      if (a[i] === b[j]) { emit("="); y++; x++; }
+      else if (table[k+stride] >= table[k+1]) { emit("-"); y++; }
+      else { emit("+"); x++; }
+    }
+  }
+  while (i < n) emit("-");
+  while (j < m) emit("+");
+  while (i < a.length) emit("=");
+  return {ops,coarse};
+}
+
+function sideBySide(ops) {
+  const result = [], left = [], right = [];
+  const flush = () => {
+    for (let i = 0; i < Math.max(left.length,right.length); i++) result.push([left[i],right[i]]);
+    left.length = 0; right.length = 0;
+  };
+  for (const op of ops) {
+    if (op.kind === "=") { flush(); result.push([op,op]); }
+    else (op.kind === "-" ? left : right).push(op);
+  }
+  flush();
+  return result;
+}
+</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pageHTML = "<!doctype html>\n" + document.documentElement.outerHTML;
+let zh = /^zh/i.test(navigator.language);
+const words = {
+ local:["Runs locally","本机处理"], offline:["↓ Save app","↓ 离线版"], title:["Compare two notebooks","比较两份 Jupyter 笔记本"],
+ sub:["Review cells without execution counts or outputs. Drop two .ipynb files here, or load them one at a time.","只看单元格内容与类型，忽略执行次数和输出。可拖入两个 .ipynb 文件，或分别打开。"],
+ example:["Load example","载入示例"],reset:["Clear","清空"],before:["Before","修改前"],after:["After","修改后"],
+ open:["Open file","选文件"],paste:["Paste","粘贴"],sample:["EXAMPLE","示例"],guess:["Pair edits in equal gaps","推测等长区间内的修改"],
+ md:["Markdown summary","Markdown 摘要"], json:["↓ Review JSON","↓ 审阅 JSON"],swap:["Swap files","交换文件"],
+ cells:["Cells","单元格"],filter:["Filter cells","筛选单元格"],split:["Split","并排"],unified:["Unified","合并"],
+ prev:["Previous cell (K)","上一格 (K)"],next:["Next cell (J)","下一格 (J)"],
+ hint:["J / K  ·  Next / previous cell","J / K  ·  下一格 / 上一格"],
+ scope:["Only source text and cell type are compared. Reports omit source, filenames and cell IDs.","只比较源码和单元格类型。报告不含源码、文件名及单元格 ID。"],
+ repo:["Source & feedback ↗","源码与反馈 ↗"],help:["Matching, privacy & limits","匹配方式、隐私和限制"],
+ matching:["Unique IDs match first, then identical sources of the same type. Repeats pair in occurrence order. A longest ordered group stays in place, so a move is one possible explanation of a reorder. Equal gaps can pair same-type edits by position. Turn that option off to inspect uncertain edits as additions and removals. A moved edit counts under Edited.","优先按唯一 ID 匹配，随后按相同类型和源码匹配。重复项按出现顺序配对。保留一个最长有序子序列，所以移动只是重排的一种解释。可选按位置推测等长区间内同类型的修改，关闭后显示为增删。移动且修改的单元格归入「已修改」。"],
+ privacy:["No uploads, external libraries or saved sessions. Notebooks stay in the tab. Their code and HTML never run. Markdown and JSON reports cover all cells, regardless of filter. Review the structure before sharing. Save app downloads a standalone copy without your notebooks.","无上传、外部依赖或会话存储。文件只在当前标签页处理，不执行代码或 HTML。两种报告均包含全部单元格的结构，不受筛选影响。分享前请检查。离线版不含你的笔记本。"],
+ limit:["UTF-8, notebook format 4, up to 12 MiB, 2,500 cells and 4 million source characters per file. CR and CRLF become LF. Large changes may show whole replaced blocks. Only a bounded preview is drawn. The review is not a patch or a full notebook validation.","每个文件须为 UTF-8、格式 4，最多 12 MiB、2500 格、400 万源码字符。换行符统一为 LF。大改动可能整块显示，过长预览会截断。本工具不生成补丁，也不完整校验笔记本。"],
+ cancel:["Cancel","取消"],load:["Use notebook","载入笔记本"],waiting:["Load both versions to review changes.","载入前后两个版本即可比较。"],
+ placeholder:["Drop an .ipynb file","拖放 .ipynb 文件"],pasteTitle:["Paste notebook JSON","粘贴笔记本 JSON"],
+ badJSON:["Invalid JSON. Check the document and try again.","JSON 格式有误，请检查文件。"],badBook:["Choose a version 4 Jupyter notebook with a cells array.","请使用包含 cells 数组的第 4 版 Jupyter 笔记本。"],
+ badCell:["Unrecognized cell type at position","单元格类型有误，位置"],badSource:["Invalid source at cell","源码格式有误，单元格"],
+ bigBook:["Limit exceeded. Use at most 12 MiB, 2,500 cells and 4 million source characters.","文件超过限制。请使用不超过 12 MiB、2500 格和 400 万源码字符的文件。"],
+ unreadable:["Could not read this file as UTF-8.","无法以 UTF-8 读取文件。"],tooMany:["Drop one or two files at a time.","每次请拖入一到两个文件。"],
+ changes:["Changes","有变化"],all:["All cells","全部"],added:["Added","新增"],removed:["Removed","已删除"],edited:["Edited","已修改"],moved:["Moved","已移动"],same:["Unchanged","未变化"],
+ empty:["Empty source","空内容"],none:["No matching cells. Try another filter.","没有符合条件的单元格，试试其他筛选。"],
+ noCells:["Both notebooks have zero cells.","两份笔记本均为空。"],id:["Matched by unique ID","唯一 ID 匹配"],repeat:["Repeated source · paired in order","重复源码，按顺序配对"],
+ source:["Matched by identical source","相同源码匹配"],guessNote:["Possible edit · paired by position. Check this match.","推测修改，按位置配对。请核对。"],
+ coarse:["Large edit · changed block shown as a replacement.","大段修改按整块替换展示。"],trimmed:["Preview shortened. The comparison used the full source.","预览已截短。比较使用了完整源码。"],
+ noText:["No source lines in this cell.","这一格没有源码行。"],changedType:["Cell type changed","单元格类型已变化"],
+ pasteName:["Pasted notebook","已粘贴的笔记本"],fold:["unchanged lines","行未变化"],read:["Reading…","读取中…"]
+};
+function t(key) { return words[key][zh ? 1 : 0]; }
+function count(n) { return zh ? n+" 格" : n+(n === 1 ? " cell" : " cells"); }
+function el(tag, cls, text) {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function save(text, type, filename) {
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = el("a"); a.href = url; a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+}
+function issue(e) {
+  const [k,n] = e.message.split(":");
+  return (Object.hasOwn(words,k) ? t(k) : t("unreadable")) + (n ? " " + n : "");
+}
+
+let books = [null,null], demo = false, sequence = 0, pasteSide = 0;
+let result = [], visible = [], selected = 0, filter = "changes";
+let split = !matchMedia("(max-width: 740px)").matches;
+const statuses = ["changes","all","edited","added","removed","moved","same"];
+function example() {
+  const cell = (id,text,cell_type="code") => ({id,source:text,cell_type});
+  const title = cell("title","# River temperature\nCompare afternoon sensor readings.","markdown");
+  const load = cell("data",'import pandas as pd\nraw = pd.read_csv("river.csv")');
+  const calc = cell("daily",[
+    "def daily_mean(frame):\n",
+    "    daily = frame.groupby('day')\n",
+    "    return daily['temp_c'].mean()\n",
+    "\n",
+    "series = daily_mean(raw)\n",
+    "series.head()"
+  ]);
+  const changed = cell("daily",[
+    "def daily_mean(frame):\n",
+    "    clean = frame.dropna(subset=['temp_c'])\n",
+    "    daily = clean.groupby('day', sort=True)\n",
+    "    return daily['temp_c'].mean()\n",
+    "\n",
+    "series = daily_mean(raw)\n",
+    "series.tail(7)"
+  ]);
+  const caption = cell("caption","## Quality checks","markdown");
+  const graph = cell("chart",'series.plot(title="Daily mean (°C)")');
+  const plot = cell("bounds","assert series.between(-2, 40).all()");
+  const debug = cell("debug","print(raw.to_string())");
+  const newCell = cell("save",'series.to_csv("daily.csv")');
+  const pair = [[title,load,calc,debug,graph,caption,plot],[title,load,changed,caption,plot,graph,newCell]];
+  books = pair.map((cells,i)=>({name:i?"river-revised.ipynb":"river.ipynb", cells:parseNotebook(JSON.stringify({nbformat:4,cells}))}));
+  demo = true; sequence++; recompute();
+}
+function recompute() {
+  $("notice").hidden = true;
+  result = books.every(Boolean) ? compare(books[0].cells,books[1].cells,$("guess").checked) : [];
+  filter = result.some(p => p.status !== "same") ? "changes" : "all";
+  selected = 0; paint();
+}
+function addBooks(batch) {
+  if (demo) books = [null,null];
+  demo = false;
+  for (const [i,book] of batch) books[i] = book;
+  recompute();
+}
+async function readFiles(fileList,side) {
+  const files = Array.from(fileList);
+  if (!files.length) return;
+  const serial = ++sequence;
+  $("notice").hidden = false;
+  $("notice").textContent = t("read");
+  try {
+    if (files.length > 2) throw Error("tooMany");
+    const batch = [];
+    for (let i = 0; i < files.length; i++) {
+      const f = files[i];
+      if (f.size > limits.bytes) throw Error("bigBook");
+      const raw = new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
+      batch.push([files.length === 2 ? i : side, {name:f.name,cells:parseNotebook(raw)}]);
+    }
+    if (serial === sequence) addBooks(batch);
+  } catch (e) {
+    if (serial === sequence) $("notice").textContent = issue(e);
+  }
+}
+
+function position(p) {
+  return (p.a ? "A"+(p.a.index+1) : "—") + " → " + (p.b ? "B"+(p.b.index+1) : "—");
+}
+function statusText(p) {
+  return t(p.status) + (p.moved && p.edited ? " · "+t("moved") : "");
+}
+function includes(p,k) {
+  return k === "all" || (k === "changes" ? p.status !== "same" : p.status === k);
+}
+function paint() {
+  document.documentElement.lang = zh ? "zh" : "en";
+  document.querySelectorAll("[data-i]").forEach(node => { node.textContent = t(node.dataset.i); });
+  $("lang").textContent = zh ? "English" : "中文";
+  for (const id of ["swap","filter","prev","next"]) {
+    $(id).setAttribute("aria-label",t(id)); $(id).title = t(id);
+  }
+  $("raw").setAttribute("aria-label",t("pasteTitle"));
+  for (let i=0; i<2; i++) {
+    const book = books[i], label = t(i ? "after" : "before");
+    $("info"+i).textContent = label + (book ? " · "+count(book.cells.length) : "");
+    $("name"+i).textContent = book ? (book.name || t("pasteName")) : t("placeholder");
+    $("name"+i).title = $("name"+i).textContent;
+    for (const key of ["pick","paste"]) $(key+i).setAttribute("aria-label", label+" · "+$(key+i).textContent);
+  }
+  $("sample").hidden = !demo;
+  const ready = books.every(Boolean);
+  $("waiting").hidden = ready;
+  $("work").hidden = !ready;
+  $("md").disabled = $("json").disabled = !ready;
+  $("swap").disabled = !books.some(Boolean);
+  if (!ready) return;
+  $("filter").replaceChildren();
+  for (const id of statuses) {
+    const opt = el("option",null,t(id)+" · "+result.filter(p=>includes(p,id)).length);
+    opt.value = id; $("filter").append(opt);
+  }
+  $("filter").value = filter;
+  $("counts").textContent = count(books[0].cells.length)+" → "+count(books[1].cells.length);
+  drawList();
+}
+function drawList() {
+  visible = result.filter(p => includes(p,filter));
+  $("items").replaceChildren();
+  if (!visible.length) $("items").append(el("div","empty",t(result.length ? "none" : "noCells")));
+  const frag = document.createDocumentFragment();
+  visible.forEach((p,i) => {
+    const button = el("button","item");
+    const top = el("div","bar");
+    top.append(el("span","pos",position(p)),el("span","badge "+p.status,statusText(p)));
+    const snippet = (p.b || p.a).text.slice(0,300).trim().split("\n")[0];
+    button.append(top,el("span","snippet",snippet.slice(0,80) || t("empty")));
+    button.onclick = () => choose(i);
+    frag.append(button);
+  });
+  $("items").append(frag);
+  choose(visible.length ? Math.min(selected,visible.length-1) : 0);
+}
+function choose(index,scroll=false) {
+  const n = visible.length;
+  if (n && (index < 0 || index >= n)) return;
+  selected = index;
+  $("items").querySelector("[aria-current]")?.removeAttribute("aria-current");
+  if (n) {
+    const item = $("items").children[index];
+    item.setAttribute("aria-current","true");
+    if (scroll) item.scrollIntoView({block:"nearest",inline:"nearest"});
+  }
+  $("next").disabled = index+1 >= n; $("prev").disabled = !index;
+  $("split").setAttribute("aria-pressed",String(split));
+  $("unified").setAttribute("aria-pressed",String(!split));
+  $("cellBadge").hidden = !n;
+  $("diff").replaceChildren();
+  $("diff").className = split ? "" : "unified";
+  $("identity").textContent = $("stats").textContent = "";
+  $("note").hidden = true;
+  $("codeWrap").scrollTop = 0;
+  if (!n) { $("cellTitle").textContent = t(result.length ? "none" : "noCells"); return; }
+  const p = visible[index];
+  $("cellTitle").textContent = position(p);
+  $("cellBadge").className = "badge "+p.status;
+  $("cellBadge").textContent = statusText(p);
+  const type = p.a && p.b && p.a.type !== p.b.type ? p.a.type+" → "+p.b.type : (p.b || p.a).type;
+  const reason = p.via === "none" ? "" : t(p.via === "guess" ? "guessNote" : p.via);
+  $("identity").textContent = [type,reason].filter(Boolean).join(" · ");
+  $("identity").className = ["guess","repeat"].includes(p.via) ? "warn" : "";
+  renderDiff(p);
+}
+
+function renderDiff(p) {
+  const view = $("diff");
+  const cut = c => c ? c.text.slice(0,90000).split("\n",limits.lines).join("\n") : null;
+  const a = cut(p.a), b = cut(p.b);
+  const clipped = Boolean((p.a && a !== p.a.text) || (p.b && b !== p.b.text));
+  const {ops,coarse} = lineDiff(a,b);
+  const minus = ops.filter(o=>o.kind === "-").length, plus = ops.filter(o=>o.kind === "+").length;
+  $("stats").textContent = (selected+1)+" / "+visible.length+(clipped ? "" : "     ·     +"+plus+"   −"+minus);
+  const notes = [];
+  if (clipped) notes.push(t("trimmed"));
+  if (coarse) notes.push(t("coarse"));
+  if (p.a && p.b && p.a.type !== p.b.type) notes.push(t("changedType"));
+  $("note").textContent = notes.join(" ");
+  $("note").hidden = !notes.length;
+  if (!ops.length) { view.append(el("p","empty",t("noText"))); return; }
+  const frag = document.createDocumentFragment();
+  const head = el("div","row heading");
+  head.append(el("div",null,t("before")+" · A"), el("div",null,t("after")+" · B"));
+  if (split) frag.append(head);
+  function line(op,side) {
+    if (!op) return el("div","line blank");
+    const box = el("div","line "+(op.kind === "+" ? "plus" : op.kind === "-" ? "minus" : ""));
+    if (side !== "r") box.append(el("span","num",op.l || ""));
+    if (side !== "l") box.append(el("span","num",op.r || ""));
+    box.append(el("span","op",op.kind === "=" ? "" : op.kind), el("span","code",op.s));
+    return box;
+  }
+  if (split) {
+    for (const [x,y] of sideBySide(ops)) {
+      const row = el("div","row"); row.append(line(x,"l"),line(y,"r")); frag.append(row);
+    }
+  } else {
+    for (const op of ops) frag.append(line(op));
+  }
+  view.append(frag);
+}
+function markdown(rows) {
+  const report = summary(rows);
+  const parts = ["# Notebook source review","",report.scope,"",
+    "Only cell positions, types and match methods are included. Check positional guesses and repeats manually.","",
+    "| Before | After | Type | Change | Matched by |","| ---: | ---: | --- | --- | --- |"];
+  for (const c of report.cells) {
+    const type = c.beforeType && c.afterType && c.beforeType !== c.afterType ?
+      c.beforeType + " → " + c.afterType : c.beforeType || c.afterType;
+    const change = c.status + (c.moved && c.edited ? " + moved" : "");
+    parts.push("| "+[c.before || "–",c.after || "–",type,change,c.via].join(" | ")+" |");
+  }
+  return parts.join("\n")+"\n";
+}
+
+$("example").onclick = example;
+$("reset").onclick = () => { sequence++; books = [null,null]; demo = false; recompute(); };
+$("guess").onchange = recompute;
+$("swap").onclick = () => { sequence++; books.reverse(); recompute(); };
+$("filter").onchange = () => {
+  filter = $("filter").value; selected = 0;
+  $("items").scrollTop = $("items").scrollLeft = 0; drawList();
+};
+$("prev").onclick = () => choose(selected-1,true);
+$("next").onclick = () => choose(selected+1,true);
+$("split").onclick = () => { split = true; choose(selected); };
+$("unified").onclick = () => { split = false; choose(selected); };
+$("lang").onclick = () => { zh = !zh; paint(); };
+$("json").onclick = () => save(JSON.stringify(summary(result),null,2)+"\n","application/json","notebook-review.json");
+$("md").onclick = () => save(markdown(result),"text/markdown;charset=utf-8","notebook-review.md");
+$("offline").onclick = () => save(pageHTML,"text/html;charset=utf-8","ipynb-diff-desk.html");
+$("cancel").onclick = () => $("modal").close();
+$("modal").onclose = () => { $("raw").value = ""; };
+$("accept").onclick = () => {
+  try {
+    const s = $("raw").value;
+    if (new Blob([s]).size > limits.bytes) throw Error("bigBook");
+    const cells = parseNotebook(s);
+    sequence++; addBooks([[pasteSide,{name:"",cells}]]);
+    $("modal").close();
+  } catch (e) { $("pasteError").hidden = false; $("pasteError").textContent = issue(e); }
+};
+for (const i of [0,1]) {
+  const input = $("file"+i), box = $("box"+i);
+  $("pick"+i).onclick = () => input.click();
+  input.onchange = () => { readFiles(input.files,i); input.value = ""; };
+  $("paste"+i).onclick = () => {
+    pasteSide = i; $("pasteError").hidden = true;
+    $("pasteTitle").textContent = t("pasteTitle")+" · "+t(i ? "after" : "before");
+    $("modal").showModal(); $("raw").focus();
+  };
+  box.ondragover = e => { e.preventDefault(); box.classList.add("active"); };
+  box.ondragleave = () => box.classList.remove("active");
+}
+document.addEventListener("dragover",e=>{ if (e.dataTransfer.types.includes("Files")) e.preventDefault(); });
+document.addEventListener("drop",e=>{
+  if (!e.dataTransfer.files.length) return;
+  e.preventDefault();
+  for (const i of [0,1]) $("box"+i).classList.remove("active");
+  if (!$("modal").open) readFiles(e.dataTransfer.files,e.target.closest("#box1") ? 1 : 0);
+});
+document.addEventListener("keydown", e=>{
+  if ($("modal").open || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || $("work").hidden ||
+      ["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)) return;
+  if (e.key === "j" || e.key === "k") {
+    e.preventDefault(); choose(selected + (e.key === "j" ? 1 : -1),true);
+  }
+});
+example();
+</script>
+</body>
+</html>
