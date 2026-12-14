@@ -2,7 +2,11 @@
 
 **Compare two Jupyter notebooks, cell by cell, without reading the JSON.** Drop two `.ipynb` files into one local page. See the code and prose that changed, even when cells moved or outputs were regenerated.
 
-[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [Download the offline ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#中文说明) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
+[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [**Download HTML**](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) · [Source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/tags/v1.0.0.zip) · [中文说明](#中文说明) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
+
+[![The river notebook example edits A3, moves the chart from A5 to B6, removes A4 and adds B7.](example.svg)](https://damienharry.github.io/ipynb-diff-desk/)
+
+**Offline use** — Open the downloaded HTML in a browser. The [v1.0.0 release](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.0.0) includes the license and [SHA-256 checksum](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/SHA256SUMS.txt).
 
 ## Try it in a minute
 
@@ -41,9 +45,11 @@ Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. 
 
 ## 中文说明
 
+[下载单文件离线版](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html)后，用浏览器直接打开。也可以先用内置示例试用。
+
 在浏览器里比较两份 Jupyter 笔记本，只看源码和单元格类型，忽略输出、运行计数及元数据。可切换中英文、并排或合并视图。支持双文件拖放和粘贴 JSON。
 
-1. [打开示例](https://damienharry.github.io/ipynb-diff-desk/)或[下载 ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip)，解压后直接打开 `index.html`。
+1. [打开示例](https://damienharry.github.io/ipynb-diff-desk/)或[下载 ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/tags/v1.0.0.zip)，解压后直接打开 `index.html`。
 2. 左侧载入修改前版本，右侧载入修改后版本。按 J 和 K 切换单元格。
 3. 缺少稳定 ID 时，请核对标记为「推测修改」的内容。也可以关闭推测配对，逐项查看增删。
 4. 导出 Markdown 或 JSON 结构摘要。两种报告均省略文件名、源码、输出和单元格 ID。应用不会执行笔记本代码。
@@ -55,3 +61,5 @@ Run `node --test test.cjs` with Node.js 18 or later. Tests read the actual embed
 For bugs, include the browser version, expected pairing, actual positions and a **minimal synthetic** pair of notebooks. Keep private research and real outputs out of public issues. Pull requests should include a reproducing test.
 
 [MIT license](LICENSE) · A companion to [Notebook Output Cleaner](https://github.com/DamienHarry/notebook-output-cleaner).
+
+[Automated tests](https://github.com/DamienHarry/ipynb-diff-desk/actions/workflows/verify.yml) · [Browse more tools by task](https://damienharry.github.io/DamienHarry/tools.html)
