@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 412" width="1120" height="412" role="img" aria-labelledby="title desc">
+<title id="title">River notebook · cell review</title>
+<desc id="desc">The daily mean function drops missing temperatures. A chart moved from A5 to B6. Four cells are unchanged.</desc>
+<rect x="0" y="0" width="1120" height="412" rx="18" fill="#eff4f9" stroke="none" stroke-width="1"/>
+<text x="38" y="49" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-size="32" fill="#172936" font-weight="700" xml:space="preserve">River temperature</text>
+<text x="1082" y="47" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-size="20" fill="#485f70" font-weight="600" xml:space="preserve">4 changes   /   4 unchanged</text>
+<rect x="36" y="76" width="1048" height="212" rx="13" fill="#ffffff" stroke="#cbd9e6" stroke-width="1"/>
+<rect x="36" y="76" width="1048" height="48" rx="12" fill="#dce9f8" stroke="none" stroke-width="1"/>
+<rect x="36" y="106" width="1048" height="18" rx="0" fill="#dce9f8" stroke="none" stroke-width="1"/>
+<text x="59" y="108" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-size="21" fill="#1557a4" font-weight="700" xml:space="preserve">A3  /  river.ipynb</text>
+<text x="582" y="108" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-size="21" fill="#1557a4" font-weight="700" xml:space="preserve">B3  /  river-revised.ipynb</text>
+<text x="1057" y="107" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-size="16" fill="#1557a4" font-weight="700" xml:space="preserve">EDITED</text>
+<path d="M560 78V286" stroke="#c5d3dd" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<rect x="46" y="166" width="504" height="34" rx="5" fill="#fdecee" stroke="none" stroke-width="1"/>
+<rect x="46" y="239" width="504" height="34" rx="5" fill="#fdecee" stroke="none" stroke-width="1"/>
+<rect x="570" y="166" width="504" height="67" rx="5" fill="#e3f6eb" stroke="none" stroke-width="1"/>
+<rect x="570" y="239" width="504" height="34" rx="5" fill="#e3f6eb" stroke="none" stroke-width="1"/>
+<text x="60" y="153" font-family="Liberation Mono, Courier New, monospace" text-anchor="start" font-size="18" fill="#172936" font-weight="400" xml:space="preserve">def daily_mean(frame):</text>
+<text x="585" y="153" font-family="Liberation Mono, Courier New, monospace" text-anchor="start" font-size="18" fill="#172936" font-weight="400" xml:space="preserve">def daily_mean(frame):</text>
+<text x="60" y="190" font-family="Liberation Mono, Courier New, monospace" text-anchor="start" font-size="18" fill="#a13240" font-weight="400" xml:space="preserve">− daily = frame.groupby('day')</text>
+<text x="60" y="225" font-family="Liberation Mono, Courier New, monospace" text-anchor="start" font-size="18" fill="#485f70" font-weight="400" xml:space="preserve">  …</text>
+<text x="60" y="263" font-family="Liberation Mono, Courier New, monospace" text-anchor="start" font-size="18" fill="#a13240" font-weight="400" xml:space="preserve">− series.head()</text>
+<text x="585" y="190" font-family="Liberation Mono, Courier New, monospace" text-anchor="start" font-size="18" fill="#08714e" font-weight="400" xml:space="preserve">+ clean = frame.dropna(subset=['temp_c'])</text>
+<text x="585" y="223" font-family="Liberation Mono, Courier New, monospace" text-anchor="start" font-size="18" fill="#08714e" font-weight="400" xml:space="preserve">+ daily = clean.groupby('day', sort=True)</text>
+<text x="585" y="263" font-family="Liberation Mono, Courier New, monospace" text-anchor="start" font-size="18" fill="#08714e" font-weight="400" xml:space="preserve">+ series.tail(7)</text>
+<rect x="36" y="305" width="340" height="81" rx="11" fill="#ffffff" stroke="#d2dfe9" stroke-width="1"/>
+<text x="54" y="333" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-size="16" fill="#1557a4" font-weight="700" xml:space="preserve">MOVED</text>
+<text x="54" y="367" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-size="23" fill="#172936" font-weight="600" xml:space="preserve">Chart</text>
+<text x="356" y="367" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-size="21" fill="#1557a4" font-weight="700" xml:space="preserve">A5 → B6</text>
+<rect x="390" y="305" width="340" height="81" rx="11" fill="#ffffff" stroke="#d2dfe9" stroke-width="1"/>
+<text x="408" y="333" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-size="16" fill="#a13240" font-weight="700" xml:space="preserve">REMOVED</text>
+<text x="408" y="367" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-size="23" fill="#172936" font-weight="600" xml:space="preserve">Debug print</text>
+<text x="710" y="367" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-size="21" fill="#a13240" font-weight="700" xml:space="preserve">A4</text>
+<rect x="744" y="305" width="340" height="81" rx="11" fill="#ffffff" stroke="#d2dfe9" stroke-width="1"/>
+<text x="762" y="333" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-size="16" fill="#08714e" font-weight="700" xml:space="preserve">ADDED</text>
+<text x="762" y="367" font-family="Arial, Liberation Sans, sans-serif" text-anchor="start" font-size="23" fill="#172936" font-weight="600" xml:space="preserve">CSV export</text>
+<text x="1064" y="367" font-family="Arial, Liberation Sans, sans-serif" text-anchor="end" font-size="21" fill="#08714e" font-weight="700" xml:space="preserve">B7</text>
+</svg>
