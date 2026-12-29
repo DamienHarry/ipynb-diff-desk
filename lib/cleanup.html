@@ -1,0 +1,66 @@
+<div id="cleanPane" hidden>
+  <section class="bar hero">
+    <div><h1 data-c="title"></h1><p data-c="subtitle"></p></div>
+    <div class="actions"><button class="clear" id="cleanDemo" data-c="sample"></button><button id="cleanReset" data-c="reset"></button></div>
+  </section>
+  <section class="filePair">
+    <div class="source" id="cleanBox">
+      <span class="mark">A</span>
+      <div class="fileInfo"><span class="meta" data-c="original"></span><strong class="name" id="cleanInputCount"></strong></div>
+      <input type="file" id="cleanFile" accept=".ipynb,.json" multiple hidden>
+      <button id="cleanPick" class="pick" data-c="open"></button>
+    </div>
+    <div class="source" id="copyBox">
+      <span class="mark">B</span>
+      <div class="fileInfo"><span class="meta" data-c="candidate"></span><strong class="name" id="copyInputCount"></strong></div>
+      <input type="file" id="verifyFile" accept=".ipynb,.json" hidden>
+      <button id="verifyPick" class="pick" data-c="verify"></button>
+    </div>
+  </section>
+  <div id="cleanNotice" role="alert" hidden></div>
+  <div class="bar" id="cleanDemoBar" hidden>
+    <div class="flex"><span class="chip" data-c="example"></span><span data-c="sampleStory"></span></div>
+    <div class="reviewSwitch flex">
+      <button id="testWrong" data-c="wrong"></button>
+      <button id="testRight" data-c="right"></button>
+    </div>
+  </div>
+  <p id="cleanEmpty" class="cleanPanel" data-c="empty" hidden></p>
+  <div class="cleanGrid" id="cleanGrid" hidden>
+    <section class="cleanPanel outputPanel">
+      <div class="bar"><h2 data-c="planned"></h2><span id="cleanDelta" class="dataPill"></span></div>
+      <div class="fileSaving" id="cleanEquation"></div>
+      <p class="railLabel" id="railTitle" data-c="rail"></p>
+      <div class="byteRail" id="byteRail" aria-hidden="true"></div>
+      <div id="itemSizes"></div>
+      <div class="keepNote">
+        <span aria-hidden="true">i</span>
+        <div><strong id="retainTitle"></strong><p data-c="preserved"></p></div>
+      </div>
+      <div class="actions"><button class="solid" id="getClean" data-c="download"></button>
+        <button id="cleanCounts" data-c="counts"></button></div>
+    </section>
+    <div class="copyColumn">
+      <section class="cleanPanel" id="verifyPanel">
+        <div class="bar"><h2 data-c="check"></h2><span id="verifyStatus" class="dataPill"></span></div>
+        <div id="copyStatus" role="status">
+          <h3 id="copyTitle"></h3>
+          <p id="copyExplanation"></p>
+          <div id="copyChanges"></div>
+        </div>
+        <button id="compareCopy"></button>
+      </section>
+      <section class="cleanPanel impacted">
+        <div class="bar"><h2 data-c="impact"></h2><span class="meta" id="impactTotal"></span></div>
+        <div id="impactRows"></div>
+        <div id="impactPager" class="bar" hidden>
+          <button id="impactBack" data-c="previous"></button><span id="impactPage"></span><button id="impactNext" data-c="next"></button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer>
+    <div class="bar"><p data-c="privacy"></p><a href="https://github.com/DamienHarry/notebook-output-cleaner" target="_blank" rel="noopener noreferrer" data-c="git"></a></div>
+    <details id="cleanHelp"><summary data-c="help"></summary><p data-c="use"></p><p data-c="limits"></p><p data-c="discipline"></p></details>
+  </footer>
+</div>

@@ -1,12 +1,12 @@
 # Notebook Diff Desk
 
-**Compare two Jupyter notebooks, cell by cell, without reading the JSON.** Drop two `.ipynb` files into one local page. Review the source, then [find a new error in code that never changed](https://damienharry.github.io/ipynb-diff-desk/#outputs). The page never runs notebook code.
+**Compare two Jupyter notebooks, cell by cell, without reading the JSON.** Drop two `.ipynb` files into one local page. Review the source, then [find a new error in code that never changed](https://damienharry.github.io/ipynb-diff-desk/#outputs). [Clean a notebook and spot a single changed digit](https://damienharry.github.io/ipynb-diff-desk/#clean) before you commit. The page never runs notebook code.
 
 [**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [v1.0.0 HTML](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) · [Current source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#中文说明) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
 
 [![The river notebook example edits A3, moves the chart from A5 to B6, removes A4 and adds B7.](example.svg)](https://damienharry.github.io/ipynb-diff-desk/)
 
-**Offline use** — Choose **Save app** in the demo or extract the current ZIP and open `index.html`. The original v1.0.0 HTML predates the review checklist, source search and saved-output view. The [v1.0.0 release](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.0.0) includes the license and [SHA-256 checksum](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/SHA256SUMS.txt).
+**Offline use** — Choose **Save app** in the demo or extract the current ZIP and open `index.html`. The original v1.0.0 HTML predates the review checklist, source search, saved-output and cleanup views. The [v1.0.0 release](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.0.0) includes the license and [SHA-256 checksum](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/SHA256SUMS.txt).
 
 ## Try it in a minute
 
@@ -22,6 +22,21 @@
 | Export step | One added cell at B7 |
 | Debug output statement | One removed cell at A4 |
 | Other cells | Four unchanged cells hidden by the default filter |
+
+## Did the cleanup change the code?
+
+[Try Clean & verify](https://damienharry.github.io/ipynb-diff-desk/#clean). Two cleaned notebooks both measure **1,369 bytes**. One changed a calibration factor from `2` to `3`. Choose **One digit changed**, jump to **Compare A and B**, then switch back and select **Expected copy**.
+
+[![Two files of equal size. The proposed copy changed the source in cell 2.](docs/clean-en.png)](https://damienharry.github.io/ipynb-diff-desk/#clean)
+
+Open one notebook to save a clean copy, or add a second file to check it independently. The download always comes from the original. It keeps source, attachments, custom metadata and number spelling. Inspect those before sharing. **Save counts** exports only structural information.
+
+```sh
+node verify-clean.cjs examples/staged.ipynb examples/clean.ipynb
+node verify-clean.cjs examples/staged.ipynb examples/wrong-clean.ipynb
+```
+
+The first command exits 0. The second exits 1 with `"sourceCells": [2]`. [Read the verification rules](docs/Clean.md) or [clean only your staged version in Git](https://github.com/DamienHarry/notebook-output-cleaner#clean-only-the-staged-version).
 
 ## Review a pull request
 
@@ -92,13 +107,13 @@ All processing happens in the tab. The app has no analytics, server requests for
 
 ## Scope and limits
 
-Accepts UTF-8 Jupyter [format 4](https://nbformat.readthedocs.io/en/latest/format_description.html) notebooks with code, Markdown and raw cells. Sources may be strings or arrays of strings. Line endings are normalized to LF. The source list ignores outputs, execution counts, metadata, attachments and changes limited to IDs. Saved results have a separate review panel. It does not merge notebooks or check every schema field.
+Accepts UTF-8 Jupyter [format 4](https://nbformat.readthedocs.io/en/latest/format_description.html) notebooks with code, Markdown and raw cells. Sources may be strings or arrays of strings. The source comparison normalizes line endings to LF. Clean & verify preserves line endings and checks the original bytes. The source list ignores outputs, execution counts, metadata, attachments and changes limited to IDs. Saved results have a separate review panel. It does not merge notebooks or check every schema field.
 
 Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. A cell preview is limited to 90,000 code units and 1,400 lines per side. The complete cell is still compared. For large line differences the viewer shows a replacement block instead of computing a minimal diff.
 
 ## 中文说明
 
-如需审阅清单、源码搜索和已保存输出对比，请从在线示例选择「离线版」，或使用当前 ZIP。也可[下载旧版 v1.0.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html)后，用浏览器直接打开。也可以先用内置示例试用。
+如需清理与核对、审阅清单、源码搜索和已保存输出对比，请从在线示例选择「离线版」，或使用当前 ZIP。也可[下载旧版 v1.0.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html)后，用浏览器直接打开。也可以先用内置示例试用。
 
 在浏览器里比较两份 Jupyter 笔记本。源码列表只看源码和单元格类型，「保存的输出」单独对比已存结果。可切换中英文、并排或合并视图。支持双文件拖放和粘贴 JSON。
 
@@ -107,6 +122,14 @@ Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. 
 3. 缺少稳定 ID 时，请核对标记为「推测修改」的内容。也可以关闭推测配对，逐项查看增删。
 4. 按 **/** 搜索两侧源码，**Enter** 定位，**R** 标记已审阅。选择「待审阅」逐项处理。可下载 Markdown 勾选清单，粘贴到 GitHub 拉取请求中。更换文件、交换顺序或更改配对规则会重置审阅进度。
 5. 如原件可能含有输出、附件或组件数据，页面会给出数量提示。导出 Markdown 或 JSON 结构摘要。两种报告均省略文件名、源码、输出和单元格 ID。应用不会执行笔记本代码。
+
+### 文件大小相同，校准参数却变了
+
+[点开清理示例](https://damienharry.github.io/ipynb-diff-desk/#clean)。两份清理版都是 **1,369 字节**。先点「改了一个数字」再点「对比 A 和 B」，查看第 2 个单元格的系数怎样从 `2` 变成 `3`。返回后选择「预期副本」，检查逐字节一致的版本。
+
+![清理版大小符合预期，核对器指出第 2 个单元格的源码有变化](docs/clean-zh.png)
+
+打开原件即可另存清理版。选择副本可进一步核对，下载始终从原件生成。源码、附件、自定义元数据和高精度小数写法仍然保留，请在分享前检查。统计导出只包含结构信息。[查看中文核对规则与命令行用法](docs/Clean.md#清理与核对) · [只清理 Git 暂存区的版本](https://github.com/DamienHarry/notebook-output-cleaner/blob/main/README.zh-CN.md)
 
 ### 代码没改，结果却变了
 
@@ -122,9 +145,9 @@ Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. 
 
 ## Contribute
 
-Run `node build.cjs --check` and `node --test test.cjs outputs.test.cjs` with Node.js 18 or later. The source tests read the shipped page. The CLI and browser share `lib/engine.cjs`. Run `node build.cjs` after editing the engine or examples. No package installation is required for these checks.
+Run `node build.cjs --check` and `node --test test.cjs outputs.test.cjs clean.test.cjs` with Node.js 18 or later. The source tests read the shipped page. The CLIs and browser share `lib/engine.cjs` and `lib/clean.cjs`. Run `node build.cjs` after editing a file in `lib/` or any example. No package installation is required for these checks.
 
-For optional browser tests install Python Playwright and a browser, then run `python3 browser_test.py`. Select `TEST_ENGINE=chromium`, `firefox` or `webkit`. The tests compare both downloads with the CLI and use only synthetic data.
+For optional browser tests install Python Playwright and a browser, then run `python3 browser_test.py` and `python3 clean_browser.py`. Select `TEST_ENGINE=chromium`, `firefox` or `webkit`. The tests compare both downloads with the CLI and use only synthetic data.
 
 For bugs, include the browser version, expected pairing, actual positions and a **minimal synthetic** pair of notebooks. Keep private research and real outputs out of public issues. Pull requests should include a reproducing test.
 

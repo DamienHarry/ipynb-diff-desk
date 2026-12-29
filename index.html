@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare Jupyter Notebook files offline, review moved cells and view the code without outputs. Open-source, no install.">
+<meta name="description" content="Compare Jupyter source and saved results. Clean a notebook offline and verify that the copy kept its code and attachments.">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Notebook Diff Desk · Compare .ipynb files locally</title>
@@ -178,6 +178,128 @@ mark{background:#fce897;color:#482d09;border-radius:2px;outline:1px solid #d9b85
  #saved .actions button{padding:6px 8px}
 }
 @media(max-width:510px){#resultFilters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#resultFilters button{line-height:1.2;font-size:12px}#savedBody{padding:10px}#saved .actions{flex-wrap:wrap}}
+/* clean styles */
+.reviewSwitch{padding:4px;gap:4px;background:#eef3f0;border-radius:11px}
+.reviewSwitch button{padding:6px 13px;font-size:14px;background:none;border:1px solid transparent;box-shadow:none;color:var(--soft);font-weight:600;min-height:33px;border-radius:8px}
+.reviewSwitch button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #05372c12;color:var(--green);border-color:#d8e3dd}
+.reviewSwitch button:hover:not(:disabled){background:#fff}
+#cleanPane{font-variant-numeric:tabular-nums}
+.filePair,.cleanGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+#cleanPane .source .pick{min-width:114px}
+#cleanPane .source .fileInfo .name{margin-top:2px}
+#cleanDemoBar{font-size:14px;color:#415f5a;font-weight:530;margin:16px 0}
+#cleanDemoBar>.flex{flex-wrap:wrap}
+#cleanDemoBar .reviewSwitch button{font-size:13px}
+#cleanDemoBar .reviewSwitch{background:#e6eeea}
+#cleanNotice{padding:15px 18px;margin-top:17px;color:#843810;background:#fff2df;border-radius:10px;border:1px solid #efcf9e}
+#cleanEmpty{margin-top:18px;text-align:center;padding-block:54px;color:var(--soft)}
+.cleanGrid{align-items:start;margin-top:17px}
+.cleanPanel{background:var(--paper);border:1px solid #cfddd7;border-radius:16px;min-width:0;padding:23px;box-shadow:0 3px 8px #163e3105}
+.cleanPanel h2{font-size:18px;font-weight:680}
+.fileSaving{font-size:clamp(28px,3.05vw,43px);line-height:1.25;letter-spacing:-.05em;color:#526764;display:flex;align-items:center;flex-wrap:wrap;gap:.29em;margin-top:20px;overflow-wrap:anywhere}
+.fileSaving strong{color:var(--green);font-weight:690}
+.fileSaving .goArrow{font-size:.82em;color:#6d8a82}
+.dataPill{color:var(--green);font-weight:680;background:#ddf5e8;border-radius:7px;padding:5px 11px;font-size:13px}
+.byteRail{display:flex;overflow:hidden;height:15px;border-radius:5px;gap:2px;margin-top:21px}
+.byteRail i{height:100%}
+.outputPanel .outputs{--part:#087b66}
+.outputPanel .counts{--part:#bf631b}
+.outputPanel .timing{--part:#4058a5}
+.outputPanel .widgets{--part:#8460a4}
+.outputPanel .missing{--part:#5f6b6c}
+.byteRail i,.itemSize span:before{background:var(--part)}
+.railLabel{font-size:12px;color:var(--soft);margin:14px 0 6px}
+#byteRail{margin-top:0}
+#itemSizes{margin:8px 0 19px}
+.itemSize{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #e4ebe7;min-width:0}
+.itemSize span{display:flex;align-items:center;gap:10px;font-size:14px;color:#3e5754;font-weight:530}
+.itemSize span:before{content:"";height:10px;width:10px;border-radius:3px;flex:none}
+.itemSize b,.changeRow span:last-child{font:600 13px/1.5 var(--mono);overflow-wrap:anywhere;text-align:right}
+.keepNote{background:#f1f6f3;padding:13px 15px;border-radius:10px;display:flex;align-items:flex-start;gap:10px;margin:0 0 19px}
+.keepNote>span{display:grid;place-items:center;height:18px;width:18px;border:1.5px solid #427e70;color:#235949;font:700 13px Georgia,serif;flex:none;border-radius:50%;margin-top:2px}
+.keepNote strong{font-size:14px}
+.keepNote p{font-size:13px;color:var(--soft);margin-top:3px}
+.copyColumn{display:grid;gap:18px;min-width:0}
+#copyStatus h3{margin:18px 0 8px;color:var(--green);font-size:clamp(22px,2.25vw,30px);letter-spacing:-.9px;line-height:1.18}
+#copyStatus p{color:var(--soft);font-size:14px;max-width:59ch}
+#verifyPanel[data-tone=review]{border-color:#e5c396}
+#verifyPanel[data-tone=review] .dataPill,#copyChanges span{color:#8c3d0c;background:#fff0d8}
+#verifyPanel[data-tone=review] h3{color:#954614}
+#verifyPanel[data-tone=spacing] .dataPill,#verifyPanel[data-tone=idle] .dataPill{background:#edf1f7;color:#465569}
+#copyChanges{display:flex;gap:6px;flex-wrap:wrap}
+#copyChanges span{display:block;font-size:13px;font-weight:650;border-radius:6px;padding:4px 9px;margin-top:9px}
+#compareCopy{margin-top:17px;color:var(--green);border-color:#9ab8af;font-weight:650}
+#impactRows{margin-top:12px}
+.changeRow{display:grid;grid-template-columns:42px minmax(0,1fr) max-content;gap:10px;align-items:center;padding:14px 0;border-top:1px solid #e1eae5;font-size:13px}
+.changeRow b{font:600 14px var(--mono);color:var(--green)}
+.changeRow span:nth-child(2){color:var(--soft);line-height:1.65}
+.changeRow:last-child{padding-bottom:1px}
+#impactPager{font-size:13px;color:var(--soft);margin-top:15px}
+.emptyNote{font-size:14px;color:var(--soft);margin-top:14px}
+html[lang=zh] #copyStatus h3,html[lang=zh] .fileSaving{letter-spacing:0}
+@media(max-width:1090px){
+  .privacy{display:none}
+  .cleanPanel{padding:18px}
+  .cleanGrid,.copyColumn,.filePair{gap:14px}
+}
+@media(max-width:810px){
+  nav.wrap{display:grid;grid-template-columns:auto auto;gap:9px 3px}
+  nav .actions{justify-content:end}
+  nav #deskModes{grid-row:2;grid-column:1/-1}
+  nav .reviewSwitch button{flex:1}
+  .cleanGrid{grid-template-columns:minmax(0,1fr)}
+  .cleanPanel{padding:17px 20px}
+  .fileSaving{font-size:31px;margin-top:12px}
+  .byteRail{height:12px;margin-top:14px}
+  .itemSize{padding:8px 0}
+  .keepNote{margin-bottom:13px}
+  .cleanGrid,.copyColumn,.filePair{gap:12px}
+  #cleanDemoBar{margin:12px 0;gap:10px}
+  #cleanDemoBar>.flex{gap:7px}
+  #cleanDemoBar .reviewSwitch{flex:1 0 auto}
+  #cleanDemoBar .reviewSwitch button{flex:auto;min-height:32px}
+}
+@media(max-width:580px){
+  .cleanPanel{padding:15px}
+  .cleanPanel h2{font-size:16px}
+  #cleanPane .source{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:5px}
+  #cleanPane .source .mark{display:none}
+  #cleanPane .source .fileInfo .meta:before{font-weight:700}
+  #cleanBox .meta:before{content:"A · "}
+  #copyBox .meta:before{content:"B · "}
+  #cleanPane .source .fileInfo{min-width:0;flex:1 1 65%}
+  #cleanPane .source .fileInfo .meta{font-size:11px;display:block}
+  #cleanPane .source .fileInfo .name{margin-top:0}
+  #cleanPane .source .pick{min-width:0;width:100%;margin-top:3px;align-self:end}
+  #cleanDemoBar{font-size:13px}
+  .fileSaving{font-size:clamp(21px,6.2vw,29px)}
+  .changeRow{grid-template-columns:26px minmax(0,1fr) max-content;gap:6px;font-size:12px;padding:11px 0}
+  .changeRow span:last-child,.itemSize b,.dataPill{font-size:12px}
+  .dataPill{padding:4px 8px}
+  .itemSize span{font-size:13px}
+  #cleanDemoBar .reviewSwitch button{font-size:12px;padding-inline:5px}
+  .filePair{gap:8px}
+  .outputPanel .actions button{flex:auto}
+  .keepNote{padding:10px}
+}
+@media(max-width:380px){
+  nav.wrap{padding-inline:8px}
+  nav .logo{font-size:14px}
+  nav .logo svg{width:23px;height:23px}
+  nav .actions{gap:2px}
+  nav .actions button{padding:6px 5px}
+  .itemSize{gap:6px}
+  .cleanPanel{padding:12px}
+  .filePair .source{padding:9px 8px}
+  #cleanPane .source .fileInfo .meta{font-size:10.5px}
+  .filePair .mark{width:18px}
+  #cleanPane .source .fileInfo .name{font-size:12px}
+}
+@media(forced-colors:active){
+  .reviewSwitch button[aria-pressed=true]{border-color:Highlight}
+  .itemSize span:before,.byteRail i{border:1px solid CanvasText}
+}
+/* end clean styles */
 </style>
 </head>
 <body>
@@ -186,9 +308,14 @@ mark{background:#fce897;color:#482d09;border-radius:2px;outline:1px solid #d9b85
     <svg aria-hidden="true" viewBox="0 0 40 40"><rect width="40" height="40" rx="10" fill="#086254"/><path d="M8 25V9h16M16 15h16v16H16zM20 23h8m-4-4v8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg>
     Notebook Diff Desk
   </div>
+  <div class="reviewSwitch flex" id="deskModes">
+    <button id="toCompare" data-c="diff" aria-pressed="true"></button>
+    <button id="toCleanup" data-c="clean" aria-pressed="false"></button>
+  </div>
   <div class="actions"><span class="privacy" data-i="local"></span><button class="clear" id="lang"></button><button id="offline" data-i="offline"></button></div>
 </nav></header>
 <main class="wrap">
+<div id="diffPane">
   <div class="hero bar">
     <div><h1 data-i="title"></h1><p data-i="sub"></p></div>
     <div class="actions"><button id="example" class="clear" data-i="example"></button><button id="reset" data-i="reset"></button></div>
@@ -267,6 +394,75 @@ mark{background:#fce897;color:#482d09;border-radius:2px;outline:1px solid #d9b85
     <div class="bar"><p data-i="scope"></p><a target="_blank" rel="noopener noreferrer" href="https://github.com/DamienHarry/ipynb-diff-desk" data-i="repo"></a></div>
     <details><summary data-i="help"></summary><p data-i="matching"></p><p data-i="privacy"></p><p data-i="limit"></p></details>
   </footer>
+</div>
+<!-- clean pane -->
+<div id="cleanPane" hidden>
+  <section class="bar hero">
+    <div><h1 data-c="title"></h1><p data-c="subtitle"></p></div>
+    <div class="actions"><button class="clear" id="cleanDemo" data-c="sample"></button><button id="cleanReset" data-c="reset"></button></div>
+  </section>
+  <section class="filePair">
+    <div class="source" id="cleanBox">
+      <span class="mark">A</span>
+      <div class="fileInfo"><span class="meta" data-c="original"></span><strong class="name" id="cleanInputCount"></strong></div>
+      <input type="file" id="cleanFile" accept=".ipynb,.json" multiple hidden>
+      <button id="cleanPick" class="pick" data-c="open"></button>
+    </div>
+    <div class="source" id="copyBox">
+      <span class="mark">B</span>
+      <div class="fileInfo"><span class="meta" data-c="candidate"></span><strong class="name" id="copyInputCount"></strong></div>
+      <input type="file" id="verifyFile" accept=".ipynb,.json" hidden>
+      <button id="verifyPick" class="pick" data-c="verify"></button>
+    </div>
+  </section>
+  <div id="cleanNotice" role="alert" hidden></div>
+  <div class="bar" id="cleanDemoBar" hidden>
+    <div class="flex"><span class="chip" data-c="example"></span><span data-c="sampleStory"></span></div>
+    <div class="reviewSwitch flex">
+      <button id="testWrong" data-c="wrong"></button>
+      <button id="testRight" data-c="right"></button>
+    </div>
+  </div>
+  <p id="cleanEmpty" class="cleanPanel" data-c="empty" hidden></p>
+  <div class="cleanGrid" id="cleanGrid" hidden>
+    <section class="cleanPanel outputPanel">
+      <div class="bar"><h2 data-c="planned"></h2><span id="cleanDelta" class="dataPill"></span></div>
+      <div class="fileSaving" id="cleanEquation"></div>
+      <p class="railLabel" id="railTitle" data-c="rail"></p>
+      <div class="byteRail" id="byteRail" aria-hidden="true"></div>
+      <div id="itemSizes"></div>
+      <div class="keepNote">
+        <span aria-hidden="true">i</span>
+        <div><strong id="retainTitle"></strong><p data-c="preserved"></p></div>
+      </div>
+      <div class="actions"><button class="solid" id="getClean" data-c="download"></button>
+        <button id="cleanCounts" data-c="counts"></button></div>
+    </section>
+    <div class="copyColumn">
+      <section class="cleanPanel" id="verifyPanel">
+        <div class="bar"><h2 data-c="check"></h2><span id="verifyStatus" class="dataPill"></span></div>
+        <div id="copyStatus" role="status">
+          <h3 id="copyTitle"></h3>
+          <p id="copyExplanation"></p>
+          <div id="copyChanges"></div>
+        </div>
+        <button id="compareCopy"></button>
+      </section>
+      <section class="cleanPanel impacted">
+        <div class="bar"><h2 data-c="impact"></h2><span class="meta" id="impactTotal"></span></div>
+        <div id="impactRows"></div>
+        <div id="impactPager" class="bar" hidden>
+          <button id="impactBack" data-c="previous"></button><span id="impactPage"></span><button id="impactNext" data-c="next"></button>
+        </div>
+      </section>
+    </div>
+  </div>
+  <footer>
+    <div class="bar"><p data-c="privacy"></p><a href="https://github.com/DamienHarry/notebook-output-cleaner" target="_blank" rel="noopener noreferrer" data-c="git"></a></div>
+    <details id="cleanHelp"><summary data-c="help"></summary><p data-c="use"></p><p data-c="limits"></p><p data-c="discipline"></p></details>
+  </footer>
+</div>
+<!-- end clean pane -->
 </main>
 <dialog id="modal">
   <h2 id="pasteTitle"></h2>
@@ -276,6 +472,505 @@ mark{background:#fce897;color:#482d09;border-radius:2px;outline:1px solid #d9b85
 </dialog>
 <noscript>This local tool needs JavaScript. 请启用 JavaScript。</noscript>
 <script type="application/json" id="river">[{"cells":[{"id":"title","source":"# River temperature\nCompare afternoon sensor readings.","cell_type":"markdown","metadata":{}},{"id":"data","source":"import pandas as pd\nraw = pd.read_csv(\"river.csv\")","cell_type":"code","metadata":{},"execution_count":1,"outputs":[]},{"id":"daily","source":["def daily_mean(frame):\n","    daily = frame.groupby('day')\n","    return daily['temp_c'].mean()\n","\n","series = daily_mean(raw)\n","series.head()"],"cell_type":"code","metadata":{},"execution_count":2,"outputs":[{"output_type":"execute_result","execution_count":2,"metadata":{},"data":{"text/plain":["day\n","Mon    13.4\n","Tue    13.7\n","Wed    14.1\n","Name: temp_c, dtype: float64"]}}]},{"id":"debug","source":"print(raw.to_string())","cell_type":"code","metadata":{},"execution_count":3,"outputs":[{"output_type":"stream","name":"stdout","text":["day  temp_c\n","Mon  13.4\nTue  13.7\nWed  14.1\n"]}]},{"id":"chart","source":"series.plot(title=\"Daily mean (°C)\")","cell_type":"code","metadata":{},"execution_count":4,"outputs":[{"output_type":"execute_result","execution_count":4,"metadata":{},"data":{"text/plain":"\u003cAxes: title={'center': 'Daily mean (°C)'}>","image/svg+xml":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"120\">\u003cpolyline fill=\"none\" stroke=\"#086254\" stroke-width=\"3\" points=\"10,91 150,87 280,81\"/>\u003c/svg>"}}]},{"id":"caption","source":"## Quality checks","cell_type":"markdown","metadata":{}},{"id":"bounds","source":"assert series.between(-2, 40).all()","cell_type":"code","metadata":{},"execution_count":5,"outputs":[]}],"metadata":{"kernelspec":{"name":"python3","display_name":"Python 3","language":"python"}},"nbformat":4,"nbformat_minor":5},{"cells":[{"id":"title","source":"# River temperature\nCompare afternoon sensor readings.","cell_type":"markdown","metadata":{}},{"id":"data","source":"import pandas as pd\nraw = pd.read_csv(\"river.csv\")","cell_type":"code","metadata":{},"execution_count":10,"outputs":[]},{"id":"daily","source":["def daily_mean(frame):\n","    clean = frame.dropna(subset=['temp_c'])\n","    daily = clean.groupby('day', sort=True)\n","    return daily['temp_c'].mean()\n","\n","series = daily_mean(raw)\n","series.tail(7)"],"cell_type":"code","metadata":{},"execution_count":11,"outputs":[{"output_type":"execute_result","execution_count":11,"metadata":{},"data":{"text/plain":["day\n","Mon    13.4\n","Tue    13.7\n","Wed    14.1\n","Name: temp_c, dtype: float64"]}}]},{"id":"caption","source":"## Quality checks","cell_type":"markdown","metadata":{}},{"id":"bounds","source":"assert series.between(-2, 40).all()","cell_type":"code","metadata":{},"execution_count":12,"outputs":[{"output_type":"error","ename":"AssertionError","evalue":"","traceback":["AssertionError"]}]},{"id":"chart","source":"series.plot(title=\"Daily mean (°C)\")","cell_type":"code","metadata":{},"execution_count":13,"outputs":[{"output_type":"execute_result","execution_count":13,"metadata":{},"data":{"text/plain":"\u003cAxes: title={'center': 'Daily mean (°C)'}>","image/svg+xml":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"120\">\u003cpolyline fill=\"none\" stroke=\"#086254\" stroke-width=\"3\" points=\"10,91 150,87 280,13\"/>\u003c/svg>"}}]},{"id":"save","source":"series.to_csv(\"daily.csv\")","cell_type":"code","metadata":{},"execution_count":14,"outputs":[]}],"metadata":{"kernelspec":{"name":"python3","display_name":"Python 3","language":"python"}},"nbformat":4,"nbformat_minor":5}]</script>
+<script type="application/json" id="cleanExamples">["{\n \"cells\": [\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"intro\",\n   \"metadata\": {},\n   \"source\": [\n    \"# Sensor calibration\\n\",\n    \"![Readings](attachment:readings.svg)\"\n   ],\n   \"attachments\": {\n    \"readings.svg\": {\n     \"image/svg+xml\": \"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCAxNjAgNTAiPjxwYXRoIGQ9Ik0xNCAzOEgxNDZNMjAgMjlMNzggMTJMMTM5IDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwODYyNTQiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==\"\n    }\n   }\n  },\n  {\n   \"cell_type\": \"code\",\n   \"id\": \"step-1\",\n   \"metadata\": {\n    \"tags\": [\n     \"lesson\"\n    ],\n    \"execution\": {\n     \"iopub.status.busy\": \"2025-01-02T12:01:02.010Z\",\n     \"iopub.status.idle\": \"2025-01-02T12:01:02.120Z\"\n    }\n   },\n   \"execution_count\": 1,\n   \"source\": [\n    \"gain = 2\\n\",\n    \"readings = [3, 5, 4]\"\n   ],\n   \"outputs\": []\n  },\n  {\n   \"cell_type\": \"code\",\n   \"id\": \"step-2\",\n   \"metadata\": {\n    \"tags\": [\n     \"lesson\"\n    ],\n    \"execution\": {\n     \"iopub.status.busy\": \"2025-01-02T12:02:02.010Z\",\n     \"iopub.status.idle\": \"2025-01-02T12:02:02.120Z\"\n    }\n   },\n   \"execution_count\": 2,\n   \"source\": [\n    \"scaled = [gain * n for n in readings]\\n\",\n    \"print(scaled)\"\n   ],\n   \"outputs\": [\n    {\n     \"output_type\": \"stream\",\n     \"name\": \"stdout\",\n     \"text\": [\n      \"[6, 10, 8]\\n\"\n     ]\n    }\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"id\": \"step-3\",\n   \"metadata\": {\n    \"tags\": [\n     \"lesson\"\n    ],\n    \"execution\": {\n     \"iopub.status.busy\": \"2025-01-02T12:03:02.010Z\",\n     \"iopub.status.idle\": \"2025-01-02T12:03:02.120Z\"\n    }\n   },\n   \"execution_count\": 3,\n   \"source\": [\n    \"sum(scaled) / len(scaled)\"\n   ],\n   \"outputs\": [\n    {\n     \"output_type\": \"execute_result\",\n     \"execution_count\": 3,\n     \"metadata\": {},\n     \"data\": {\n      \"text/plain\": [\n       \"8.0\"\n      ]\n     }\n    }\n   ]\n  }\n ],\n \"metadata\": {\n  \"kernelspec\": {\n   \"display_name\": \"Python 3\",\n   \"language\": \"python\",\n   \"name\": \"python3\"\n  },\n  \"widgets\": {\n   \"application/vnd.jupyter.widget-state+json\": {\n    \"state\": {},\n    \"version_major\": 2,\n    \"version_minor\": 0\n   }\n  },\n  \"calibration\": 0.1234567890123456789\n },\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n","{\n \"cells\": [\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"intro\",\n   \"metadata\": {},\n   \"source\": [\n    \"# Sensor calibration\\n\",\n    \"![Readings](attachment:readings.svg)\"\n   ],\n   \"attachments\": {\n    \"readings.svg\": {\n     \"image/svg+xml\": \"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCAxNjAgNTAiPjxwYXRoIGQ9Ik0xNCAzOEgxNDZNMjAgMjlMNzggMTJMMTM5IDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwODYyNTQiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==\"\n    }\n   }\n  },\n  {\n   \"cell_type\": \"code\",\n   \"id\": \"step-1\",\n   \"metadata\": {\n    \"tags\": [\n     \"lesson\"\n    ]\n   },\n   \"execution_count\": null,\n   \"source\": [\n    \"gain = 3\\n\",\n    \"readings = [3, 5, 4]\"\n   ],\n   \"outputs\": []\n  },\n  {\n   \"cell_type\": \"code\",\n   \"id\": \"step-2\",\n   \"metadata\": {\n    \"tags\": [\n     \"lesson\"\n    ]\n   },\n   \"execution_count\": null,\n   \"source\": [\n    \"scaled = [gain * n for n in readings]\\n\",\n    \"print(scaled)\"\n   ],\n   \"outputs\": []\n  },\n  {\n   \"cell_type\": \"code\",\n   \"id\": \"step-3\",\n   \"metadata\": {\n    \"tags\": [\n     \"lesson\"\n    ]\n   },\n   \"execution_count\": null,\n   \"source\": [\n    \"sum(scaled) / len(scaled)\"\n   ],\n   \"outputs\": []\n  }\n ],\n \"metadata\": {\n  \"kernelspec\": {\n   \"display_name\": \"Python 3\",\n   \"language\": \"python\",\n   \"name\": \"python3\"\n  },\n  \"calibration\": 0.1234567890123456789\n },\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n","{\n \"cells\": [\n  {\n   \"cell_type\": \"markdown\",\n   \"id\": \"intro\",\n   \"metadata\": {},\n   \"source\": [\n    \"# Sensor calibration\\n\",\n    \"![Readings](attachment:readings.svg)\"\n   ],\n   \"attachments\": {\n    \"readings.svg\": {\n     \"image/svg+xml\": \"PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNjAiIGhlaWdodD0iNTAiIHZpZXdCb3g9IjAgMCAxNjAgNTAiPjxwYXRoIGQ9Ik0xNCAzOEgxNDZNMjAgMjlMNzggMTJMMTM5IDIwIiBmaWxsPSJub25lIiBzdHJva2U9IiMwODYyNTQiIHN0cm9rZS13aWR0aD0iMyIvPjwvc3ZnPg==\"\n    }\n   }\n  },\n  {\n   \"cell_type\": \"code\",\n   \"id\": \"step-1\",\n   \"metadata\": {\n    \"tags\": [\n     \"lesson\"\n    ]\n   },\n   \"execution_count\": null,\n   \"source\": [\n    \"gain = 2\\n\",\n    \"readings = [3, 5, 4]\"\n   ],\n   \"outputs\": []\n  },\n  {\n   \"cell_type\": \"code\",\n   \"id\": \"step-2\",\n   \"metadata\": {\n    \"tags\": [\n     \"lesson\"\n    ]\n   },\n   \"execution_count\": null,\n   \"source\": [\n    \"scaled = [gain * n for n in readings]\\n\",\n    \"print(scaled)\"\n   ],\n   \"outputs\": []\n  },\n  {\n   \"cell_type\": \"code\",\n   \"id\": \"step-3\",\n   \"metadata\": {\n    \"tags\": [\n     \"lesson\"\n    ]\n   },\n   \"execution_count\": null,\n   \"source\": [\n    \"sum(scaled) / len(scaled)\"\n   ],\n   \"outputs\": []\n  }\n ],\n \"metadata\": {\n  \"kernelspec\": {\n   \"display_name\": \"Python 3\",\n   \"language\": \"python\",\n   \"name\": \"python3\"\n  },\n  \"calibration\": 0.1234567890123456789\n },\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n"]</script>
+<script id="cleanEngine">
+/* Notebook Diff Desk · MIT · independent byte-preserving cleanup for nbformat 4. */
+"use strict";
+const CleanReview=(()=>{
+  const encoder=new TextEncoder();
+  const bytes=text=>encoder.encode(text).length;
+  const limits=Object.freeze({bytes:12*1024*1024,cells:2500,source:4000000,depth:80,values:500000});
+  class CleanError extends Error{
+    constructor(code){super(code);this.code=code;}
+  }
+  function ensure(valid,code="invalid"){
+    if(!valid)throw new CleanError(code);
+  }
+  const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+  const blank=c=>c===" "||c==="\n"||c==="\r"||c==="\t";
+  const string=text=>typeof text==="string"||
+    Array.isArray(text)&&text.every(line=>typeof line==="string");
+  const source=cell=>Array.isArray(cell.source)?cell.source.join(""):cell.source;
+  function decode(data){
+    ensure(data.byteLength<=limits.bytes,"limit");
+    try{
+      // Preserve an existing BOM as a literal character in the cleaned copy.
+      return new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(data);
+    }catch{throw new CleanError("invalid");}
+  }
+  function parse(raw){
+    let doc;
+    try{doc=JSON.parse(raw.replace(/^\uFEFF/,""));}
+    catch{throw new CleanError("invalid");}
+    ensure(object(doc)&&doc.nbformat===4&&Array.isArray(doc.cells));
+    ensure(doc.cells.length<=limits.cells,"limit");
+    ensure(!Object.hasOwn(doc,"metadata")||object(doc.metadata));
+    let chars=0;
+    for(const cell of doc.cells){
+      ensure(object(cell)&&["code","markdown","raw"].includes(cell.cell_type)&&string(cell.source));
+      ensure(!Object.hasOwn(cell,"metadata")||object(cell.metadata));
+      if(cell.cell_type==="code"&&Object.hasOwn(cell,"outputs"))ensure(Array.isArray(cell.outputs));
+      chars+=source(cell).length;
+      ensure(chars<=limits.source,"limit");
+    }
+    return doc;
+  }
+  // Check the original token. For example, 4.0000000000000001 rounds to 4
+  // in binary floating point but is not nbformat 4. Accept 4.0 and 40e-1.
+  function exactFour(token){
+    const [base,exponent="0"]=token.split(/[eE]/);
+    const [whole,fraction=""]=base.split(".");
+    const digits=whole+fraction;
+    return /^0*40*$/.test(digits)&&digits.indexOf("4")+1-whole.length===Number(exponent);
+  }
+  function endString(raw,p){
+    while(++p<raw.length){
+      if(raw[p]==='"')return p+1;
+      if(raw[p]==="\\")p++;
+    }
+    throw new CleanError("invalid");
+  }
+
+  // JSON.parse already checked the syntax. Walk raw tokens once to reject
+  // even escaped duplicate keys and record offsets, without reserializing
+  // sources, attachments, line endings, high-precision numbers or other fields.
+  function editsFor(raw,doc){
+    const edits=[];
+    let pos=raw.startsWith("\uFEFF")?1:0,values=0;
+    const ws=()=>{while(blank(raw[pos]))pos++;};
+    function edit(a,b,value,part,index){
+      edits.push({a,b,value,part,index});
+    }
+    function drop(fields,key,start,index,part){
+      if(!fields.has(key))return;
+      const keys=[...fields.keys()],k=keys.indexOf(key);
+      if(keys.length===1)edit(start+1,pos-1,"",part,index);
+      else if(k===0)edit(fields.get(key).start,fields.get(keys[1]).start,"",part,index);
+      else edit(fields.get(keys[k-1]).end,fields.get(key).end,"",part,index);
+    }
+    function code(fields,start,index){
+      const cell=doc.cells[index],absent=[];
+      for(const [key,value,part] of [["outputs","[]","outputs"],["execution_count","null","counts"]]){
+        const span=fields.get(key);
+        if(!span)absent.push([key,value]);
+        else if(key==="outputs"?cell.outputs.length>0:cell.execution_count!==null)
+          edit(span.value,span.end,value,part,index);
+      }
+      if(absent.length){
+        const spans=[...fields.values()],first=spans[0],end=spans.at(-1).end;
+        const gap=raw.slice(start+1,first.start),colon=raw.slice(first.keyEnd,first.value);
+        const additions=absent.map(([key,value])=>","+gap+JSON.stringify(key)+colon+value).join("");
+        edit(end,end,additions,"missing",index);
+      }
+    }
+    function walk(role,index,depth){
+      ensure(++values<=limits.values&&depth<=limits.depth,"limit");
+      ws();
+      const start=pos,token=raw[pos];
+      if(token==='"'){pos=endString(raw,pos);return;}
+      if(token==="["){
+        pos++;ws();
+        let n=0;
+        while(raw[pos]!=="]"){
+          const item=role==="cells"&&doc.cells[n]?.cell_type==="code"?"code":"other";
+          walk(item,n++,depth+1);ws();
+          if(raw[pos]===","){pos++;ws();}
+        }
+        pos++;return;
+      }
+      if(token==="{"){
+        pos++;ws();
+        const fields=new Map();
+        while(raw[pos]!=="}"){
+          const offset=pos,keyEnd=endString(raw,pos);
+          const key=JSON.parse(raw.slice(pos,keyEnd));
+          ensure(!fields.has(key),"duplicate");
+          pos=keyEnd;ws();pos++;ws(); // colon
+          const value=pos;
+          let next="other";
+          if(role==="root"&&key==="cells")next="cells";
+          if(role==="root"&&key==="metadata")next="rootMeta";
+          if(role==="code"&&key==="metadata")next="cellMeta";
+          walk(next,index,depth+1);
+          if(role==="root"&&key==="nbformat")ensure(exactFour(raw.slice(value,pos)));
+          fields.set(key,role==="other"?null:{start:offset,keyEnd,value,end:pos});
+          ws();
+          if(raw[pos]===","){pos++;ws();}
+        }
+        pos++;
+        if(role==="rootMeta")drop(fields,"widgets",start,-1,"widgets");
+        if(role==="cellMeta")drop(fields,"execution",start,index,"timing");
+        if(role==="code")code(fields,start,index);
+        return;
+      }
+      while(pos<raw.length&&!blank(raw[pos])&&!",]}".includes(raw[pos]))pos++;
+      const literal=raw.slice(start,pos);
+      ensure(["true","false","null"].includes(literal)||Number.isFinite(Number(literal)),"number");
+    }
+    walk("root",-1,0);
+    ws();ensure(pos===raw.length);
+    return edits.sort((a,b)=>a.a-b.a);
+  }
+
+  function prepare(raw){
+    ensure(typeof raw==="string");
+    ensure(raw.length<=limits.bytes,"limit");
+    const beforeBytes=bytes(raw);
+    ensure(beforeBytes<=limits.bytes,"limit");
+    const doc=parse(raw),edits=editsFor(raw,doc);
+    const rows=new Map(),parts={outputs:0,counts:0,timing:0,widgets:0,missing:0};
+    const segments=[];
+    let pos=0;
+    for(const {a,b,value,part,index} of edits){
+      ensure(a>=pos&&b>=a&&b<=raw.length,"boundary");
+      const delta=bytes(raw.slice(a,b))-bytes(value);
+      parts[part]+=delta;
+      if(index>=0){
+        if(!rows.has(index))rows.set(index,{cell:index+1,outputs:0,changes:[],savedBytes:0});
+        const row=rows.get(index);
+        row.changes.push(part);
+        row.savedBytes+=delta;
+        if(part==="outputs")row.outputs=doc.cells[index].outputs.length;
+      }
+      segments.push(raw.slice(pos,a),value);
+      pos=b;
+    }
+    segments.push(raw.slice(pos));
+    const text=segments.join(""),afterBytes=bytes(text);
+    ensure(afterBytes<=limits.bytes,"limit");
+    const widgetState=!!doc.metadata&&Object.hasOwn(doc.metadata,"widgets");
+    if(widgetState)delete doc.metadata.widgets;
+    let codeCells=0,outputBlocks=0,attachments=0;
+    for(const cell of doc.cells){
+      if(object(cell.attachments)&&Object.keys(cell.attachments).length)attachments++;
+      if(cell.cell_type!=="code")continue;
+      codeCells++;
+      outputBlocks+=cell.outputs?.length||0;
+      cell.outputs=[];
+      cell.execution_count=null;
+      if(cell.metadata)delete cell.metadata.execution;
+    }
+    // Check the byte ledger and a separate object-level transform.
+    ensure(Object.values(parts).reduce((a,b)=>a+b,0)===beforeBytes-afterBytes,"boundary");
+    const checked=parse(text);
+    ensure(JSON.stringify(doc)===JSON.stringify(checked),"boundary");
+    // Adding missing fields can push a borderline document beyond the value
+    // budget. Refuse any result that we cannot read back and clean again.
+    if(parts.missing)ensure(editsFor(text,checked).length===0,"boundary");
+    const summary={format:"notebook-clean-review/1",cells:doc.cells.length,codeCells,
+      changedCells:rows.size,outputBlocks,widgetState,attachments,beforeBytes,afterBytes,
+      changed:edits.length>0,parts,rows:[...rows.values()]};
+    return {text,summary};
+  }
+
+  // Ignore only JSON whitespace outside strings and the leading BOM. Do
+  // not conflate two numeric spellings, normalize source, or reorder keys.
+  function compact(raw){
+    const pieces=[];
+    let i=raw.startsWith("\uFEFF")?1:0,start=i;
+    while(i<raw.length){
+      if(raw[i]==='"'){i=endString(raw,i);continue;}
+      if(!blank(raw[i])){i++;continue;}
+      if(i>start)pieces.push(raw.slice(start,i));
+      while(blank(raw[i]))i++;
+      start=i;
+    }
+    pieces.push(raw.slice(start));
+    return pieces.join("");
+  }
+  function verify(draft,copy){
+    const candidate=prepare(copy);
+    const a=parse(draft.text),b=parse(copy);
+    const kind=candidate.summary.changed?"remaining":draft.text===copy?"exact":
+      compact(draft.text)===compact(copy)?"whitespace":"different";
+    const sourceCells=[],typeCells=[],idCells=[];
+    for(let i=0;i<Math.max(a.cells.length,b.cells.length);i++){
+      const x=a.cells[i],y=b.cells[i];
+      if(!x||!y||source(x)!==source(y))sourceCells.push(i+1);
+      if(!x||!y||x.cell_type!==y.cell_type)typeCells.push(i+1);
+      if(!x||!y||JSON.stringify(x.id)!==JSON.stringify(y.id))idCells.push(i+1);
+    }
+    return {kind,bytes:candidate.summary.beforeBytes,sourceCells,typeCells,idCells,
+      dirtyCells:candidate.summary.changedCells,widgetState:candidate.summary.widgetState};
+  }
+  return Object.freeze({prepare,verify,decode,limits,CleanError});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=CleanReview;
+</script>
+<script id="cleanApp">
+/* Notebook Diff Desk · MIT · no raw output is retained after the local review. */
+function setupCleanup(){
+  const labels={
+    diff:["Compare","对比"],clean:["Clean & verify","清理与核对"],
+    title:["What did the cleanup change?","清理后，哪些内容变了？"],
+    subtitle:["Clear execution state. Check a second copy against the expected result.","清除执行状态，核对另一份副本是否只改了该改的内容。"],
+    original:["Original notebook","清理前"],candidate:["Copy to check · optional","待核对副本 · 可选"],
+    open:["Open original","打开原件"],verify:["Check a copy","核对副本"],sample:["Load example","载入示例"],
+    reset:["Clear both views","清空两个视图"],rail:["Bytes removed by category","各项移除的字节"],example:["EXAMPLE","示例"],
+    sampleStory:["Two copies have the same size. Only one keeps the code.","两份副本大小相同，只有一份保留了原代码。"],
+    right:["Expected copy","预期副本"],wrong:["One digit changed","改了一个数字"],
+    empty:["Open one notebook to clean it, or drop a pair here with the original first.","打开一本笔记本生成清理版，或把两份文件一起拖到这里，原件在前。"],
+    planned:["Clean copy of A","A 的清理版"],download:["Save clean .ipynb","保存清理版 .ipynb"],
+    counts:["Save counts","导出统计"],impact:["Cells changed by cleanup","清理涉及的单元格"],
+    check:["Does B match?","B 与预期相同吗？"],
+    preserved:["Review code, text, attachments and custom metadata before sharing. They stay in the cleaned notebook.","清理版仍保留代码、文本、附件和自定义元数据。请在分享前检查这些内容。"],
+    privacy:["Runs locally. The counts file omits source, output values, paths, IDs and metadata.","在本机处理。统计不含源码、输出值、路径、单元格 ID 或元数据内容。"],
+    git:["Clean staged notebooks","清理 Git 暂存区中的笔记本"],help:["What is checked?","核对范围"],
+    use:["The download always comes from A. Each code cell loses outputs, execution counts and execution timing. Notebook widget state is removed. Missing output or count fields are added. The byte breakdown includes punctuation and formatting around removed fields.",
+      "下载始终以 A 为准。清空代码单元的输出、执行计数和计时信息，移除笔记本的小组件状态，同时补齐缺少的输出或计数字段。字节数包括移除字段时涉及的分隔符与空白。"],
+    limits:["Use UTF-8 nbformat 4 files, up to 12 MiB each, 2,500 cells, 4 million source characters, 500,000 values and depth 80. Duplicate keys and non-finite numbers stop cleanup. This check does not validate the full Jupyter schema.",
+      "使用 UTF-8 编码的 nbformat 4 文件，每份最多 12 MiB、2,500 个单元格、400 万源码字符、50 万个值，嵌套深度上限 80。遇到重复键或非有限数值时停止。不校验完整 Jupyter 格式。"],
+    discipline:["Byte equality includes the UTF-8 marker and line endings. The whitespace check ignores only that leading marker and JSON whitespace outside strings. Source, type and ID checks use cell positions. Compare opens the pair for a separate review with cell matching.",
+      "完全一致要求 UTF-8 文件头和换行也相同。空白核对只忽略开头的 UTF-8 标记与字符串外的 JSON 空白。源码、类型和 ID 按单元格位置核对。「对比」可另用单元格匹配方式查看两份文件。"],
+    outputs:["Outputs","输出"],countsPart:["Execution counts","执行计数"],timing:["Cell timing","单元格计时"],
+    widgets:["Widget state","小组件状态"],missing:["Added fields","补齐字段"],kept:["Retained bytes","保留部分"],
+    previous:["Previous","上一页"],next:["Next","下一页"],choose:["Choose a file","请选择文件"],
+    reading:["Reading locally…","本机读取中…"],same:["No size change","大小不变"],none:["No code cells need edits.","无需改动代码单元。"],
+    idle:["Optional","可选"],review:["Review","需要复核"],match:["Match","内容一致"],spacing:["Formatting","格式差异"],
+    absent:["Check a cleaned notebook","核对已清理的笔记本"],
+    unavailable:["Could not check B","未能核对 B"],
+    retry:["Choose a different copy. A and its download are unchanged.","请重新选择待核对的副本。A 和可下载的清理版仍然保留。"],
+    waiting:["Choose a second file to check it. You can already compare A with its generated copy.","可选择第二份文件核对，也可以直接对比 A 和自动生成的清理版。"],
+    equal:["Byte for byte, identical","逐字节完全一致"],
+    checked:["B matches the expected cleanup of A, including formatting. This does not guarantee the contents are safe to share.","B 与 A 的预期清理版完全相同，包括格式。分享前仍需检查保留下来的内容。"],
+    spaced:["Only formatting differs","只有格式不同"],
+    whitespace:["The only differences are JSON whitespace outside strings or a leading UTF-8 marker. Token spelling and order match.","差异仅限于字符串外的 JSON 空白或开头的 UTF-8 标记。各项写法和排列顺序一致。"],
+    sameSize:["Same size, different source","大小相同，源码变了"],
+    edited:["Source changed in B","B 的源码有变化"],other:["Other differences remain","仍有其他差异"],
+    rest:["Execution state remains","仍有执行状态"],
+    reviewText:["Inspect B before committing. Downloads always use A.","提交前请检查 B。下载的清理版始终来自 A。"],
+    more:["Review metadata, attachments, cell order and token spelling. Object order and number representation count as differences.",
+      "请检查元数据、附件、单元格顺序和原始写法。键顺序和数字表示方式也会计入差异。"],
+    source:["Source","源码"],type:["Cell type","单元格类型"],id:["Cell ID","单元格 ID"],
+    compare:["Compare A and B","对比 A 和 B"],pair:["Compare A with clean copy","对比 A 和清理版"],
+    replace:["Replace comparison with A and B","用 A 和 B 替换当前对比"],
+    replacePair:["Replace comparison with A and its clean copy","用 A 和清理版替换当前对比"],
+    inputName:["Original","原件"],copyName:["Candidate","待核对副本"],
+    cleanName:["Generated clean copy","生成的清理版"],data:["Choose one file or a pair with A first.","请选择一份文件或一对文件，A 在前。"],
+    invalid:["Choose a UTF-8 nbformat 4 notebook with valid cells and metadata.","请选择包含有效单元格和元数据的 UTF-8 nbformat 4 笔记本。"],
+    duplicate:["Duplicate JSON key. Cleanup stopped to avoid silently discarding data.","JSON 存在重复键。为防丢失数据，已停止清理。"],
+    limit:["Notebook exceeds a size, source, value or depth limit. See the checks below.","笔记本超过大小、源码、字段数或嵌套上限。详见下方核对范围。"],
+    number:["A numeric value is outside the supported range.","存在超出支持范围的数字。"],
+    boundary:["The two cleanup checks disagreed. No download was created.","两种清理检查结果不一致，已停用下载。"]
+  };
+  const L=key=>labels[key][+zh];
+  const n=value=>value.toLocaleString(zh?"zh-CN":"en-US");
+  const size=value=>n(value)+(zh?" 字节":" B");
+  const delta=value=>(value>0?"−":value<0?"+":"")+size(Math.abs(value));
+  const set=(id,value)=>{$(id).textContent=value;};
+  const data=JSON.parse($("cleanExamples").textContent);
+  let active=false,epoch=0,loading=false,started=false,problem="";
+  let draft=null,verification=null,original=null,copy=null;
+  let sample="",page=0,offerComparison=location.hash==="#clean";
+  const perPage=8;
+  function blank(){
+    epoch++;loading=false;problem="";sample="";
+    draft=verification=original=copy=null;page=0;
+    $("cleanHelp").open=false;
+  }
+  function assigned(){
+    return !!draft&&!!original;
+  }
+  async function handle(files,target="original",example=""){
+    const checking=target==="copy";
+    if(checking&&(!assigned()||loading))return;
+    if(!checking)blank();
+    verification=null;copy=null;sample="";
+    const serial=++epoch;
+    const cancelled=()=>serial!==epoch;
+    loading=true;problem="";render();
+    try{
+      if(!example&&(!files.length||files.length>(checking?1:2)))throw new CleanReview.CleanError("data");
+      const read=async f=>{
+        if(f.size>CleanReview.limits.bytes)throw new CleanReview.CleanError("limit");
+        return CleanReview.decode(await f.arrayBuffer());
+      };
+      let item=draft,first=original;
+      if(!checking){
+        const text=example?data[0]:await read(files[0]);
+        if(cancelled())return;
+        item=CleanReview.prepare(text);
+        first=await readForReview(text,"",outputKey,cancelled);
+        if(cancelled())return;
+      }
+      const candidate=checking||example||files.length===2;
+      const compared=example?(example==="wrong"?data[1]:data[2]):candidate?await read(files.at(-1)):item.text;
+      if(cancelled())return;
+      const check=candidate?CleanReview.verify(item,compared):null;
+      const second=await readForReview(compared,"",outputKey,cancelled);
+      if(cancelled())return;
+      draft=item;original=first;copy=second;verification=check;sample=example;
+    }catch(e){
+      if(cancelled())return;
+      if(!checking)draft=original=null;
+      problem=e instanceof CleanReview.CleanError?e.code:"invalid";
+      verification=copy=null;
+    }finally{
+      if(!cancelled()){loading=false;render();}
+    }
+  }
+
+  function figures(){
+    const s=draft.summary,amount=s.beforeBytes-s.afterBytes;
+    set("cleanDelta",amount?delta(amount):L("same"));
+    const equation=$("cleanEquation");
+    equation.replaceChildren(el("span",null,size(s.beforeBytes)),el("span","goArrow","→"),el("strong",null,size(s.afterBytes)));
+    const rail=$("byteRail"),parts=$("itemSizes");
+    rail.replaceChildren();parts.replaceChildren();
+    const total=Object.values(s.parts).reduce((a,b)=>a+Math.max(0,b),0);
+    for(const [part,value] of Object.entries(s.parts)){
+      if(part==="missing"&&!value)continue;
+      if(value>0){
+        const seg=el("i",part);seg.style.width=(100*value/total)+"%";rail.append(seg);
+      }
+      const line=el("div","itemSize "+part);
+      let label=L(part==="counts"?"countsPart":part);
+      if(part==="outputs")label+=" · "+n(s.outputBlocks);
+      line.append(el("span",null,label),el("b",null,delta(value)));
+      parts.append(line);
+    }
+    rail.hidden=$("railTitle").hidden=!total;
+    const title=zh?n(s.attachments)+" 个单元格保留附件":
+      n(s.attachments)+(s.attachments===1?" cell retains attachments":" cells retain attachments");
+    set("retainTitle",title);
+  }
+
+  function outcome(){
+    const v=verification;
+    let tone="idle",headline="absent",explain="waiting";
+    if(problem){tone="review";headline="unavailable";explain="retry";}
+    if(v){
+      tone="review";headline="other";explain="more";
+      if(v.kind==="exact"){tone="match";headline="equal";explain="checked";}
+      else if(v.kind==="whitespace"){tone="spacing";headline="spaced";explain="whitespace";}
+      else if(v.sourceCells.length){
+        headline=v.bytes===draft.summary.afterBytes?"sameSize":"edited";explain="reviewText";
+      }else if(v.kind==="remaining"){headline="rest";explain="reviewText";}
+    }
+    $("verifyPanel").dataset.tone=tone;
+    set("verifyStatus",L(tone));
+    set("copyTitle",L(headline));
+    set("copyExplanation",L(explain));
+    const detail=$("copyChanges");
+    detail.replaceChildren();
+    if(v){
+      for(const [field,value] of [["source",v.sourceCells],["type",v.typeCells],["id",v.idCells]]){
+        if(!value.length)continue;
+        const tags=value.slice(0,4).map(id=>"#"+n(id)).join(", ");
+        detail.append(el("span",null,L(field)+" · "+tags+(value.length>4?" …":"")));
+      }
+      if(v.kind==="remaining")detail.append(el("span",null,L("rest")));
+    }
+    set("compareCopy",L(!demo&&books.some(Boolean)?(v?"replace":"replacePair"):v?"compare":"pair"));
+    $("compareCopy").disabled=loading||!copy||pending.some(Boolean);
+  }
+
+  function impact(){
+    const box=$("impactRows"),s=draft.summary;
+    box.replaceChildren();
+    set("impactTotal",n(s.changedCells)+" / "+n(s.codeCells));
+    if(!s.rows.length)box.append(el("p","emptyNote",L("none")));
+    for(const entry of s.rows.slice(page,page+perPage)){
+      const line=el("div","changeRow");
+      const label=entry.changes.map(part=>L(part==="counts"?"countsPart":part)).join(" · ");
+      line.append(el("b",null,"#"+n(entry.cell)),el("span",null,label),el("span",null,delta(entry.savedBytes)));
+      box.append(line);
+    }
+    $("impactPager").hidden=s.rows.length<=perPage;
+    const end=Math.min(s.rows.length,page+perPage);
+    set("impactPage",n(page+1)+"–"+n(end)+" / "+n(s.rows.length));
+    $("impactBack").disabled=page===0;
+    $("impactNext").disabled=end>=s.rows.length;
+  }
+
+  function render(){
+    for(const node of document.querySelectorAll("[data-c]"))node.textContent=L(node.dataset.c);
+    const ready=assigned();
+    $("toCompare").setAttribute("aria-pressed",String(!active));
+    $("toCleanup").setAttribute("aria-pressed",String(active));
+    $("diffPane").hidden=active;
+    $("cleanPane").hidden=!active;
+    $("cleanDemoBar").hidden=!sample;
+    $("testWrong").setAttribute("aria-pressed",String(sample==="wrong"));
+    $("testRight").setAttribute("aria-pressed",String(sample==="right"));
+    $("cleanNotice").hidden=!problem&&!loading;
+    set("cleanNotice",loading?L("reading"):problem?L(problem):"");
+    $("cleanGrid").hidden=!ready||loading;
+    $("cleanEmpty").hidden=ready||loading;
+    $("getClean").disabled=$("cleanCounts").disabled=loading||!ready;
+    $("verifyPick").disabled=loading||!ready;
+    $("cleanReset").disabled=!loading&&!ready&&!problem&&!books.some(Boolean);
+    set("cleanInputCount",ready?size(draft.summary.beforeBytes):L("choose"));
+    set("copyInputCount",verification?size(verification.bytes):L("choose"));
+    if(ready&&!loading){figures();outcome();impact();}
+    else for(const id of ["cleanDelta","cleanEquation","itemSizes","retainTitle","byteRail","copyChanges",
+      "copyTitle","copyExplanation","verifyStatus","impactRows","impactTotal","impactPage"])$(id).replaceChildren();
+  }
+
+  function route(){
+    const next=location.hash==="#clean";
+    if(active===next){render();return;}
+    if($("modal").open)$("modal").close();
+    if(next)resetRequests();
+    if(!next&&loading)blank();
+    active=next;render();
+    if(active&&!started){started=true;handle([],"original","wrong");}
+    if(!active&&offerComparison&&!books.some(Boolean))example();
+    if(!active)offerComparison=false;
+  }
+  function change(next){
+    location.hash=next?"clean":"compare";
+    route();
+  }
+  $("toCompare").onclick=()=>change(false);
+  $("toCleanup").onclick=()=>change(true);
+  window.addEventListener("hashchange",route);
+  $("cleanPick").onclick=()=>$("cleanFile").click();
+  $("verifyPick").onclick=()=>$("verifyFile").click();
+  for(const [id,target] of [["cleanFile","original"],["verifyFile","copy"]]){
+    $(id).onchange=e=>{
+      const files=Array.from(e.target.files);
+      e.target.value="";
+      if(files.length)handle(files,target);
+    };
+  }
+  for(const id of ["cleanBox","copyBox"]){
+    $(id).ondragover=e=>{e.preventDefault();$(id).classList.add("active");};
+    $(id).ondragleave=()=>$(id).classList.remove("active");
+  }
+  function drop(e){
+    for(const id of ["cleanBox","copyBox"])$(id).classList.remove("active");
+    const files=Array.from(e.dataTransfer.files);
+    const second=assigned()&&files.length===1&&e.target.closest("#copyBox");
+    handle(files,second?"copy":"original");
+  }
+  $("testRight").onclick=()=>handle([],"original","right");
+  $("testWrong").onclick=$("cleanDemo").onclick=()=>handle([],"original","wrong");
+  function clear(){offerComparison=false;started=true;blank();render();}
+  $("cleanReset").onclick=()=>{resetRequests();books=[null,null];demo=false;recompute();clear();};
+  $("getClean").onclick=()=>{
+    if(assigned()&&!loading)save(draft.text,"application/x-ipynb+json","clean.ipynb");
+  };
+  $("cleanCounts").onclick=()=>{
+    if(!assigned()||loading)return;
+    const data={...draft.summary,verification};
+    save(JSON.stringify(data,null,2)+"\n","application/json","cleanup-review.json");
+  };
+  $("impactBack").onclick=()=>{page=Math.max(0,page-perPage);impact();};
+  $("impactNext").onclick=()=>{page+=perPage;impact();};
+  $("compareCopy").onclick=()=>{
+    if(!assigned()||!copy||loading)return;
+    resetRequests();
+    const pair=[{...original,name:L("inputName")},{...copy,name:L(verification?"copyName":"cleanName")}];
+    demo=false;books=pair;
+    change(false);recompute();
+    if(result.every(p=>p.status==="same")&&ledger.counts.total)$("saved").open=true;
+    $("toCompare").focus();
+  };
+  route();
+  return {get active(){return active;},paint:render,drop,clear};
+}
+</script>
 <script id="engine">
 "use strict";
 // Only source and type affect edits. Count storage containers without retaining payloads.
@@ -649,7 +1344,7 @@ const words = {
 
  local:["Runs locally","本机处理"], offline:["↓ Save app","↓ 离线版"], title:["Compare two notebooks","比较两份 Jupyter 笔记本"],
  sub:["Drop two .ipynb files to compare source and check saved results separately.","拖入两份 .ipynb 文件。分别查看源码差异和保存的输出变化。"],
- example:["Load example","载入示例"],reset:["Clear","清空"],before:["Before","修改前"],after:["After","修改后"],
+ example:["Load example","载入示例"],reset:["Clear both views","清空两个视图"],before:["Before","修改前"],after:["After","修改后"],
  open:["Open file","选文件"],paste:["Paste","粘贴"],sample:["EXAMPLE","示例"],guess:["Pair edits in equal gaps","推测等长区间内的修改"],
  md:["Markdown summary","Markdown 摘要"], json:["↓ Review JSON","↓ 审阅 JSON"],swap:["Swap files","交换文件"],
  cells:["Cells","单元格"],filter:["Filter cells","筛选单元格"],split:["Split","并排"],unified:["Unified","合并"],
@@ -1069,7 +1764,7 @@ function markdown(rows) {
 }
 
 $("example").onclick = example;
-$("reset").onclick = () => { resetRequests(); books = [null,null]; demo = false; recompute(); };
+$("reset").onclick = () => { resetRequests(); books = [null,null]; demo = false; cleaning.clear(); recompute(); };
 $("guess").onchange = recompute;
 $("swap").onclick = () => { resetRequests(); books.reverse(); recompute(); };
 $("filter").onchange = () => {
@@ -1110,7 +1805,7 @@ $("prev").onclick = () => choose(selected-1,true);
 $("next").onclick = () => choose(selected+1,true);
 $("split").onclick = () => { split = true; choose(selected); };
 $("unified").onclick = () => { split = false; choose(selected); };
-$("lang").onclick = () => { zh = !zh; paint(); };
+$("lang").onclick = () => { zh = !zh; paint(); cleaning.paint(); };
 $("json").onclick = () => save(JSON.stringify(summary(result),null,2)+"\n","application/json","notebook-review.json");
 $("md").onclick = () => save(markdown(result),"text/markdown;charset=utf-8","notebook-review.md");
 $("offline").onclick = () => save(pageHTML,"text/html;charset=utf-8","ipynb-diff-desk.html");
@@ -1146,10 +1841,11 @@ document.addEventListener("drop",e=>{
   if (!e.dataTransfer.files.length) return;
   e.preventDefault();
   for (const i of [0,1]) $("box"+i).classList.remove("active");
+  if(cleaning.active){cleaning.drop(e);return;}
   if (!$("modal").open) readFiles(e.dataTransfer.files,e.target.closest("#box1") ? 1 : 0);
 });
 document.addEventListener("keydown", e=>{
-  if (e.isComposing || $("modal").open || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || $("work").hidden ||
+  if (cleaning.active || e.isComposing || $("modal").open || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || $("work").hidden ||
       ["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)) return;
   if(e.key==="/"){e.preventDefault();$("search").focus();$("search").select();return;}
   if(e.key==="r" && !e.repeat && !$("done").hidden){e.preventDefault();$("done").click();return;}
@@ -1157,7 +1853,8 @@ document.addEventListener("keydown", e=>{
     e.preventDefault(); choose(selected + (e.key === "j" ? 1 : -1),true);
   }
 });
-example();
+const cleaning=setupCleanup();
+if(cleaning.active)paint();else example();
 </script>
 </body>
 </html>

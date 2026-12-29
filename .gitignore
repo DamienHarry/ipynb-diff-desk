@@ -1,0 +1,9 @@
+.ipynb_checkpoints/
+__pycache__/
+node_modules/
+*.ipynb
+!examples/river.ipynb
+!examples/river-revised.ipynb
+!examples/staged.ipynb
+!examples/clean.ipynb
+!examples/wrong-clean.ipynb

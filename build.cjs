@@ -1,5 +1,5 @@
 "use strict";
-// Keep the CLI and standalone page on the same engine and the same two synthetic notebooks.
+// Keep the CLIs and standalone page on the same engines and synthetic notebooks.
 const fs=require("node:fs");
 const path=require("node:path");
 const file=name=>path.join(__dirname,name);
@@ -17,6 +17,25 @@ function replace(text,open,data){
 }
 let out=replace(page,'<script id="engine">',"\n"+engine);
 out=replace(out,'<script type="application/json" id="river">',sample);
+const cleanData=["staged","wrong-clean","clean"].map(n=>read("examples/"+n+".ipynb"));
+const blocks=[
+  ['<script type="application/json" id="cleanExamples">',JSON.stringify(cleanData).replaceAll("<","\\u003c")],
+  ['<script id="cleanEngine">',"\n"+read("lib/clean.cjs")],
+  ['<script id="cleanApp">',"\n"+read("lib/cleanup-ui.js")]
+];
+for(const [marker,data] of blocks){
+  if(/<\/script/i.test(data))throw Error("Unexpected script ending");
+  out=replace(out,marker,data);
+}
+for(const [open,close,asset] of [
+  ["/* clean styles */","/* end clean styles */","lib/cleanup.css"],
+  ["<!-- clean pane -->","<!-- end clean pane -->","lib/cleanup.html"]
+]){
+  const begin=out.indexOf(open),end=out.indexOf(close);
+  if(begin<0||end<=begin||begin!==out.lastIndexOf(open)||end!==out.lastIndexOf(close))
+    throw Error("Expected one "+open);
+  out=out.slice(0,begin+open.length)+"\n"+read(asset)+out.slice(end);
+}
 if(process.argv.includes("--check")){
   if(page!==out)throw Error("Run node build.cjs to refresh the embedded engine and examples");
   console.log("Verified embedded engine and example notebooks.");
