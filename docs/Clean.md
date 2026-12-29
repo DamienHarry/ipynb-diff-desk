@@ -1,6 +1,6 @@
 # Verify a cleaned Jupyter notebook
 
-[Open the example](https://damienharry.github.io/ipynb-diff-desk/#clean) · [中文](#清理与核对) · [Back to Notebook Diff Desk](../README.md)
+[Open the example](https://damienharry.github.io/ipynb-diff-desk/#clean) · [中文](#clean-and-compare) · [Back to Notebook Diff Desk](../README.md)
 
 The question is small and consequential. **Did the cleanup change my code?** Compare one source notebook with an expected transformation, including the bytes that should have stayed untouched. No Jupyter server or kernel is used.
 
@@ -49,7 +49,7 @@ Invalid arguments, unreadable or unsupported inputs produce exit 2. A valid repo
 - The hints `sourceCells`, `typeCells` and `idCells` compare **positions**. Source arrays are joined, with line endings preserved. Reordering cells may flag several positions. The separate Compare view pairs cells by ID or content and normalizes line endings for reading. If no hint explains a difference, review metadata, attachments, ordering and token spelling.
 - Both inputs and the generated copy must fit the page limits of 12 MiB, 2,500 cells, 4 million UTF-16 source units, depth 80 and 500,000 JSON values. Use UTF-8 nbformat 4. Duplicate keys, including escaped duplicates, non-finite numeric values and malformed cell shapes stop cleanup. This is a limited structural check. It cannot certify the safety, scientific accuracy or freshness of a notebook.
 
-## 清理与核对
+## <a name="clean-and-compare"></a>清理与核对
 
 [打开内置示例](https://damienharry.github.io/ipynb-diff-desk/#clean)。设想清理笔记本时拿错了版本。文件大小完全一致，代码中一个参数却变了。
 

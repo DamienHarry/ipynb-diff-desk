@@ -2,7 +2,7 @@
 
 **Compare two Jupyter notebooks, cell by cell, without reading the JSON.** Drop two `.ipynb` files into one local page. Review the source, then [find a new error in code that never changed](https://damienharry.github.io/ipynb-diff-desk/#outputs). [Clean a notebook and spot a single changed digit](https://damienharry.github.io/ipynb-diff-desk/#clean) before you commit. The page never runs notebook code.
 
-[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [v1.0.0 HTML](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) · [Current source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#中文说明) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
+[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [v1.0.0 HTML](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) · [Current source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#chinese-guide) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
 
 [![The river notebook example edits A3, moves the chart from A5 to B6, removes A4 and adds B7.](example.svg)](https://damienharry.github.io/ipynb-diff-desk/)
 
@@ -111,7 +111,7 @@ Accepts UTF-8 Jupyter [format 4](https://nbformat.readthedocs.io/en/latest/forma
 
 Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. A cell preview is limited to 90,000 code units and 1,400 lines per side. The complete cell is still compared. For large line differences the viewer shows a replacement block instead of computing a minimal diff.
 
-## 中文说明
+## <a name="chinese-guide"></a>中文说明
 
 如需清理与核对、审阅清单、源码搜索和已保存输出对比，请从在线示例选择「离线版」，或使用当前 ZIP。也可[下载旧版 v1.0.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html)后，用浏览器直接打开。也可以先用内置示例试用。
 
