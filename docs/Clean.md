@@ -32,12 +32,12 @@ node verify-clean.cjs examples/staged.ipynb examples/wrong-clean.ipynb
 
 The first exits 0. The second exits 1 and its JSON reports `"sourceCells": [2]`. The browser and CLI use the same comparison. Put `--` before a filename starting with a hyphen.
 
-| `verification.kind` | Meaning | Exit |
-| --- | --- | ---: |
-| `exact` | Every byte agrees with the expected copy. | 0 |
-| `whitespace` | Only JSON whitespace outside strings or a leading UTF-8 BOM differs. | 1, or 0 with `--allow-whitespace` |
-| `different` | The candidate is clean but other tokens differ. | 1 |
-| `remaining` | Execution data remains, or an output or count field needs to be added. | 1 |
+Read `verification.kind` to decide what needs attention.
+
+- **`exact`** returns 0. Every byte agrees with the expected copy.
+- **`whitespace`** returns 1, or 0 with `--allow-whitespace`. Only JSON whitespace outside strings or a leading UTF-8 BOM differs.
+- **`different`** returns 1. The candidate is clean but other tokens differ.
+- **`remaining`** returns 1. Execution data remains, or an output or count field needs to be added.
 
 Invalid arguments, unreadable or unsupported inputs produce exit 2. A valid report goes to stdout. Error messages omit paths and notebook contents. When B is omitted in the browser, `verification` is `null`. The CLI requires both files.
 
@@ -70,12 +70,12 @@ Invalid arguments, unreadable or unsupported inputs produce exit 2. A valid repo
 
 使用 Node.js 18+ 在可信仓库中执行上方两条命令，无需安装 npm 包。原件在前，副本在后。正确副本返回 0。错误副本返回 1，JSON 中的 `"sourceCells": [2]` 标明源码变化位置。文件名以短横线开头时，请在文件名前加 `--`。
 
-| `verification.kind` | 含义 | 退出码 |
-| --- | --- | ---: |
-| `exact` | 与预期副本逐字节一致 | 0 |
-| `whitespace` | 仅字符串外的 JSON 空白或起始 UTF-8 标记有差异 | 1，加 `--allow-whitespace` 时为 0 |
-| `different` | 副本已清理，仍有其他差异 | 1 |
-| `remaining` | 仍有执行状态，或须补齐输出或计数字段 | 1 |
+根据 `verification.kind` 判断下一步。
+
+- **`exact`** 代表与预期副本逐字节一致，返回 0。
+- **`whitespace`** 代表仅字符串外的 JSON 空白或起始 UTF-8 标记有差异，返回 1。加 `--allow-whitespace` 可按 0 处理。
+- **`different`** 代表副本已清理，仍有其他差异，返回 1。
+- **`remaining`** 代表仍有执行状态，或须补齐输出或计数字段，返回 1。
 
 参数、读取或格式错误返回 2。报告写入标准输出，错误提示省略路径和笔记本内容。网页未选择 B 时 `verification` 为 `null`，命令行则必须提供两份文件。
 
