@@ -120,6 +120,64 @@ mark{background:#fce897;color:#482d09;border-radius:2px;outline:1px solid #d9b85
 #sharing summary{color:#694511}
 #sharing p{max-width:820px}
 @media(max-width:740px){.asideTop{flex-wrap:wrap}#search{margin:0;flex:1 0 100%}.asideTop>div{max-width:48%}#cellhead .flex{flex-wrap:wrap}.item .bar{gap:3px}}
+#saved{margin:0 0 14px;overflow:hidden;background:white;border:1px solid #c2d5cd;border-radius:12px}
+#savedHeading{display:flex;align-items:center;gap:10px;list-style:none;width:100%;padding:12px 16px;background:#eef7f2;line-height:1.35}
+#savedHeading::-webkit-details-marker{display:none}
+#savedHeading:hover{background:#e4f2eb}
+#savedHeading:focus-visible,#saved .resItem:focus-visible{outline-offset:-3px}
+#savedHeading .chevron{margin-left:auto;font-size:23px;line-height:1;position:relative;top:-3px}
+#saved[open] .chevron{transform:rotate(180deg);top:2px}
+.resultIcon{display:grid;place-items:center}
+#savedStats{color:#435f55;font-size:13px;font-weight:500;min-width:0}
+#savedBody{padding:14px 18px 12px}
+#resultFilters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#resultFilters button{transition:border-color .13s;display:flex;align-items:start;justify-content:start;flex-direction:column;gap:5px;padding:11px 13px;line-height:1.32;color:#415d54;background:#f8faf9;font-size:13px;font-weight:550;text-align:left;min-width:0;overflow-wrap:anywhere}
+#resultFilters b{font:600 25px/1.1 var(--mono);letter-spacing:-1px}
+#resultFilters button[aria-pressed=true]{background:#075d50;color:white;border-color:#075d50}
+#resultFilters button[data-mode=newError][aria-pressed=false]:not([data-zero]){background:#fff2eb;color:#8b351a;border-color:#f0d2c5}
+#resultFilters button[data-mode=retained][aria-pressed=false]:not([data-zero]){background:#fff9ea;color:#794c0c;border-color:#e9d7af}
+#resultFilters button:hover{box-shadow:inset 0 0 0 1px currentColor}
+#saved .resultTools{margin:12px 0 10px;gap:9px}
+#resultCount{font-size:14px;font-weight:550;color:var(--ink);margin:0}
+#saved .actions{gap:6px}
+#saved .actions button,#resultPager button,#resReturn{font-size:13px;min-height:34px;padding:6px 10px}
+#resReturn{color:var(--green)}
+.resGrid{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.96fr) minmax(0,.96fr) minmax(0,1.4fr) 17px;align-items:center;column-gap:15px;width:100%;text-align:left}
+.resultHead{font-size:12px;font-weight:650;color:var(--soft);padding:9px 13px;background:#f1f4f3;border-radius:7px 7px 0 0}
+#resultList{max-height:408px;overflow:auto;overscroll-behavior:contain}
+#resultList .resItem{font-size:14px;font-weight:500;border:none;border-bottom:1px solid #dce6e1;border-radius:0;padding:12px 13px;color:#243a37;overflow-wrap:anywhere;line-height:1.42}
+#resultList .resItem:hover{background:#f2f8f6}
+.resPair{display:flex;flex-direction:column;gap:3px}
+.resPair b{font:600 14px/1.35 var(--mono)}
+.resGrid small{font-size:12px;color:#526665}
+.resGrid .resAlert{color:#863414;font-weight:650}
+.resGrid .resWarn{color:#754607;font-weight:650}
+.resGrid .resChange{color:#0a5b4c;font-weight:650}
+.resArrow{width:9px;height:9px;border-top:2px solid var(--green);border-right:2px solid var(--green);transform:rotate(45deg);margin-inline-start:1px}
+.resKinds{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.resKind{display:inline-block;border-radius:5px;background:#e9f2ee;padding:3px 7px;color:#295348;font-size:13px;line-height:1.3;font-weight:550}
+.resKind.error{color:#8d3615;background:#fff0e8}.resKind.image{color:#42487c;background:#eef0fd}
+.resGone{color:#5d706b;font-size:13px}.resPrefix,.resOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.resultNotes{padding-top:11px;color:#526665;font-size:13px;line-height:1.5}
+#saved .resultNotes p,#saved .resEmpty{margin:2px 0}
+#resultPager{margin-top:10px}
+#saved .resEmpty{text-align:center;padding:23px 10px;font-size:14px;color:var(--soft)}
+@media(max-width:960px){#resultFilters{grid-template-columns:repeat(3,minmax(0,1fr))}#resultFilters button{padding:9px 10px}#resultFilters b{font-size:21px}.resGrid{gap:8px}}
+@media(max-width:720px){
+ #savedBody{padding:12px}#savedHeading{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;padding:10px 12px}
+ #savedStats{grid-column:2/3;grid-row:2}#savedHeading .chevron{grid-column:3;grid-row:1}
+ .resultHead{display:none}
+ .resGrid{grid-template-columns:minmax(0,1fr) auto;gap:6px 9px}
+ #resultList .resItem{padding:12px 5px}
+ .resPair{grid-column:1;flex-direction:row;align-items:center;gap:9px;flex-wrap:wrap}
+ .resKinds,.resFlag{grid-column:1}
+ .resPrefix{position:static;width:auto;height:auto;clip-path:none;white-space:normal;color:var(--soft);font-size:12px;font-weight:650;min-width:18px}
+ .resArrow{grid-column:2;grid-row:1/span 4}
+ .resKind{font-size:12px}
+ #saved .actions{gap:5px}
+ #saved .actions button{padding:6px 8px}
+}
+@media(max-width:510px){#resultFilters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#resultFilters button{line-height:1.2;font-size:12px}#savedBody{padding:10px}#saved .actions{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -151,6 +209,28 @@ mark{background:#fce897;color:#482d09;border-radius:2px;outline:1px solid #d9b85
     <div class="flex"><span id="sample" class="chip" data-i="sample"></span><label class="meta"><input type="checkbox" id="guess" checked><span data-i="guess"></span></label></div>
     <div class="actions"><span id="progress" role="status"></span><button id="checklist" data-i="checklist"></button><button id="md" data-i="md"></button><button class="solid" id="json" data-i="json"></button></div>
   </div>
+  <details id="saved" hidden>
+    <summary id="savedHeading">
+      <span class="resultIcon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h4m-4 4h2m9-2-4 4-2-2"/></svg></span>
+      <strong data-i="results"></strong><span id="savedStats"></span>
+      <span class="chevron" aria-hidden="true">⌄</span>
+    </summary>
+    <div id="savedBody">
+      <div id="resultFilters" role="group"></div>
+      <div class="bar resultTools">
+        <p id="resultCount" role="status"></p>
+        <div class="actions"><button id="resultMD" data-i="resultMD"></button><button id="resultJSON" data-i="resultJSON"></button></div>
+      </div>
+      <div class="resultHead resGrid" aria-hidden="true">
+        <span data-i="resultWith"></span><span>A · <span data-i="before"></span></span><span>B · <span data-i="after"></span></span><span data-i="resultFlag"></span><span></span>
+      </div>
+      <div id="resultList"></div>
+      <div id="resultPager" class="bar" hidden>
+        <button id="resPrev">←</button><span id="resPage" class="meta"></span><button id="resNext">→</button>
+      </div>
+      <div class="resultNotes"><p data-i="resultReview"></p><p data-i="resultNote"></p><p id="resultDetails" data-i="resultDetails"></p></div>
+    </div>
+  </details>
   <details id="sharing" hidden>
     <summary id="sharingTitle"></summary>
     <p id="stored"></p>
@@ -170,6 +250,7 @@ mark{background:#fce897;color:#482d09;border-radius:2px;outline:1px solid #d9b85
         <div class="bar">
           <div class="flex"><h2 id="cellTitle" aria-live="polite"></h2><span class="badge" id="cellBadge"></span></div>
           <div class="actions">
+            <button id="resReturn" data-i="resultReturn" hidden></button>
             <button id="done" aria-pressed="false"></button>
             <div class="tabs"><button id="split" data-i="split"></button><button id="unified" data-i="unified"></button></div>
             <button id="prev" class="movebtn">↑</button><button id="next" class="movebtn">↓</button>
@@ -194,12 +275,13 @@ mark{background:#fce897;color:#482d09;border-radius:2px;outline:1px solid #d9b85
   <div class="bar"><button id="cancel" data-i="cancel"></button><button id="accept" class="solid" data-i="load"></button></div>
 </dialog>
 <noscript>This local tool needs JavaScript. 请启用 JavaScript。</noscript>
+<script type="application/json" id="river">[{"cells":[{"id":"title","source":"# River temperature\nCompare afternoon sensor readings.","cell_type":"markdown","metadata":{}},{"id":"data","source":"import pandas as pd\nraw = pd.read_csv(\"river.csv\")","cell_type":"code","metadata":{},"execution_count":1,"outputs":[]},{"id":"daily","source":["def daily_mean(frame):\n","    daily = frame.groupby('day')\n","    return daily['temp_c'].mean()\n","\n","series = daily_mean(raw)\n","series.head()"],"cell_type":"code","metadata":{},"execution_count":2,"outputs":[{"output_type":"execute_result","execution_count":2,"metadata":{},"data":{"text/plain":["day\n","Mon    13.4\n","Tue    13.7\n","Wed    14.1\n","Name: temp_c, dtype: float64"]}}]},{"id":"debug","source":"print(raw.to_string())","cell_type":"code","metadata":{},"execution_count":3,"outputs":[{"output_type":"stream","name":"stdout","text":["day  temp_c\n","Mon  13.4\nTue  13.7\nWed  14.1\n"]}]},{"id":"chart","source":"series.plot(title=\"Daily mean (°C)\")","cell_type":"code","metadata":{},"execution_count":4,"outputs":[{"output_type":"execute_result","execution_count":4,"metadata":{},"data":{"text/plain":"\u003cAxes: title={'center': 'Daily mean (°C)'}>","image/svg+xml":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"120\">\u003cpolyline fill=\"none\" stroke=\"#086254\" stroke-width=\"3\" points=\"10,91 150,87 280,81\"/>\u003c/svg>"}}]},{"id":"caption","source":"## Quality checks","cell_type":"markdown","metadata":{}},{"id":"bounds","source":"assert series.between(-2, 40).all()","cell_type":"code","metadata":{},"execution_count":5,"outputs":[]}],"metadata":{"kernelspec":{"name":"python3","display_name":"Python 3","language":"python"}},"nbformat":4,"nbformat_minor":5},{"cells":[{"id":"title","source":"# River temperature\nCompare afternoon sensor readings.","cell_type":"markdown","metadata":{}},{"id":"data","source":"import pandas as pd\nraw = pd.read_csv(\"river.csv\")","cell_type":"code","metadata":{},"execution_count":10,"outputs":[]},{"id":"daily","source":["def daily_mean(frame):\n","    clean = frame.dropna(subset=['temp_c'])\n","    daily = clean.groupby('day', sort=True)\n","    return daily['temp_c'].mean()\n","\n","series = daily_mean(raw)\n","series.tail(7)"],"cell_type":"code","metadata":{},"execution_count":11,"outputs":[{"output_type":"execute_result","execution_count":11,"metadata":{},"data":{"text/plain":["day\n","Mon    13.4\n","Tue    13.7\n","Wed    14.1\n","Name: temp_c, dtype: float64"]}}]},{"id":"caption","source":"## Quality checks","cell_type":"markdown","metadata":{}},{"id":"bounds","source":"assert series.between(-2, 40).all()","cell_type":"code","metadata":{},"execution_count":12,"outputs":[{"output_type":"error","ename":"AssertionError","evalue":"","traceback":["AssertionError"]}]},{"id":"chart","source":"series.plot(title=\"Daily mean (°C)\")","cell_type":"code","metadata":{},"execution_count":13,"outputs":[{"output_type":"execute_result","execution_count":13,"metadata":{},"data":{"text/plain":"\u003cAxes: title={'center': 'Daily mean (°C)'}>","image/svg+xml":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"120\">\u003cpolyline fill=\"none\" stroke=\"#086254\" stroke-width=\"3\" points=\"10,91 150,87 280,13\"/>\u003c/svg>"}}]},{"id":"save","source":"series.to_csv(\"daily.csv\")","cell_type":"code","metadata":{},"execution_count":14,"outputs":[]}],"metadata":{"kernelspec":{"name":"python3","display_name":"Python 3","language":"python"}},"nbformat":4,"nbformat_minor":5}]</script>
 <script id="engine">
 "use strict";
 // Only source and type affect edits. Count storage containers without retaining payloads.
 const limits = {bytes: 12 * 1024 * 1024, cells: 2500, source: 4000000, lines: 1400};
 
-function parseNotebook(raw, inventory=null) {
+function parseNotebook(raw, inventory=null, payloads=null) {
   let data;
   try { data = JSON.parse(raw.replace(/^\uFEFF/, "")); }
   catch { throw Error("badJSON"); }
@@ -215,6 +297,7 @@ function parseNotebook(raw, inventory=null) {
     chars += text.length;
     if (chars > limits.source) throw Error("bigBook");
     const id = typeof row.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(row.id) ? row.id : null;
+    if(payloads)payloads.push(Object.hasOwn(row,"outputs") ? row.outputs : []);
     return {index, type: row.cell_type, id, text};
   });
   if(inventory){
@@ -400,6 +483,147 @@ function sideBySide(ops) {
   flush();
   return result;
 }
+
+// Only fixed categories enter the saved-output report. Keep comparison data private to the cell.
+const outputMemory = new WeakMap();
+const absent = Object.freeze({state:"empty",blocks:0,kinds:[]});
+const unresolved = Object.freeze({state:"unknown",blocks:null,kinds:[]});
+const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+function requirePart(condition) { if(!condition)throw Error("unsupportedOutput"); }
+function multiLine(v){
+  if(typeof v==="string")return v;
+  requirePart(Array.isArray(v)&&v.every(s=>typeof s==="string"));
+  return v.join("");
+}
+// Preserve JSON types and array order. Sorted key/value pairs avoid inherited and special keys.
+function stableJson(v,budget,depth=0){
+  requirePart(depth<50&&--budget.nodes>=0);
+  if(Array.isArray(v)){
+    requirePart(v.length<=budget.nodes);
+    return ["array",v.map(x=>stableJson(x,budget,depth+1))];
+  }
+  if(record(v)){
+    const keys=Object.keys(v);
+    requirePart(keys.length<=budget.nodes);
+    return ["object",keys.sort().map(k=>[k,stableJson(v[k],budget,depth+1)])];
+  }
+  if(typeof v==="number")requirePart(Number.isFinite(v)&&Math.abs(v)<=Number.MAX_SAFE_INTEGER);
+  return v;
+}
+function normalizedOutput(outputs){
+  requirePart(Array.isArray(outputs)&&outputs.length<=10000);
+  const blocks=[],kinds=new Set(),budget={nodes:100000};
+  for(const item of outputs){
+    requirePart(record(item));
+    const type=item.output_type;
+    if(type==="stream"){
+      requirePart(item.name==="stdout"||item.name==="stderr");
+      const text=multiLine(item.text),previous=blocks.at(-1);
+      // Frontends may split one write across several stream objects.
+      if(previous?.[0]==="stream"&&previous[1]===item.name)previous[2].push(text);
+      else blocks.push([type,item.name,[text]]);
+      kinds.add(item.name);
+    }else if(type==="error"){
+      requirePart(typeof item.ename==="string"&&typeof item.evalue==="string"&&Array.isArray(item.traceback)&&
+        item.traceback.every(line=>typeof line==="string"));
+      blocks.push([type,item.ename,item.evalue,item.traceback]);
+      kinds.add("error");
+    }else if(type==="display_data"||type==="execute_result"){
+      requirePart(record(item.data));
+      const keys=Object.keys(item.data);
+      requirePart(keys.length>0&&keys.length<=128);
+      const bundle=keys.sort().map(mime=>{
+        const value=item.data[mime];
+        requirePart(mime.length<=256&&mime.includes("/"));
+        if(mime==="application/json"||mime.endsWith("+json")){
+          kinds.add("json");
+          return [mime,stableJson(value,budget)];
+        }
+        const data=multiLine(value);
+        if(mime.startsWith("image/"))kinds.add("image");
+        else if(mime==="text/plain")kinds.add("text");
+        else if(["text/html","text/markdown","text/latex"].includes(mime))kinds.add("rich");
+        else kinds.add("other");
+        return [mime,data];
+      });
+      // Output metadata and execute_result.execution_count do not belong to the displayed data.
+      blocks.push([type,bundle]);
+    }else throw Error("unsupportedOutput");
+  }
+  for(const block of blocks)if(block[0]==="stream")block[2]=block[2].join("");
+  return {blocks,kinds:[...kinds].sort()};
+}
+async function outputKey(value){
+  const bytes=new TextEncoder().encode(JSON.stringify(value));
+  const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
+  return new Uint8Array(digest);
+}
+async function attachOutput(cell,outputs,key){
+  if(Array.isArray(outputs)&&outputs.length===0)return;
+  try{
+    requirePart(cell.type==="code");
+    const {blocks,kinds}=normalizedOutput(outputs);
+    const value=await key(blocks);
+    requirePart(value instanceof Uint8Array&&value.length===32);
+    outputMemory.set(cell,{state:"saved",blocks:blocks.length,kinds,value});
+  }catch{
+    // An unsupported shape or unavailable digest is never silently treated as an empty/equal result.
+    outputMemory.set(cell,unresolved);
+  }
+}
+async function readForReview(raw,name,key=outputKey,cancel=()=>false){
+  const inventory={},payloads=[],cells=parseNotebook(raw,inventory,payloads);
+  for(let i=0;i<cells.length;i+=8){
+    if(cancel())throw Error("cancelled");
+    await Promise.all(cells.slice(i,i+8).map((cell,j)=>attachOutput(cell,payloads[i+j],key)));
+    payloads.fill(null,i,i+8);
+  }
+  return {name,cells,inventory};
+}
+function outputView(item){
+  return {state:item.state,blocks:item.blocks,kinds:[...item.kinds]};
+}
+function outputLedger(pairs){
+  const rows=[],counts={total:0,changed:0,sameSource:0,newError:0,retained:0,cleared:0,unknown:0};
+  for(const pair of pairs){
+    const {a,b,edited,status,via,moved}=pair;
+    const old=outputMemory.get(a)||absent,now=outputMemory.get(b)||absent;
+    if(old===absent&&now===absent)continue;
+    let change;
+    if(old===unresolved||now===unresolved)change="unknown";
+    else if(old===absent)change="appeared";
+    else if(now===absent)change="cleared";
+    else change=old.value.every((byte,i)=>byte===now.value[i])?"same":"different";
+    const changed=["appeared","cleared","different"].includes(change);
+    const sameSource=Boolean(a&&b&&!edited&&changed);
+    const retained=Boolean(edited&&change==="same");
+    const newError=change!=="unknown"&&!old.kinds.includes("error")&&now.kinds.includes("error");
+    const row={before:a?a.index+1:null,after:b?b.index+1:null,via,source:status,moved,
+      change,sameSource,newError,retained,old:outputView(old),now:outputView(now)};
+    rows.push(row);
+    counts.total++;
+    for(const [key,val] of Object.entries({changed,sameSource,newError,retained,cleared:change==="cleared",unknown:change==="unknown"}))
+      if(val)counts[key]++;
+  }
+  return {format:"ipynb-diff-desk/outputs-1",counts,rows};
+}
+function outputMarkdown(report){
+  const {counts:c,rows}=report;
+  const lines=["# Saved output review","",
+    "Cells in review · "+c.total+"  ", "Changed results · "+c.changed+"  ",
+    "Changes with identical source · "+c.sameSource+"  ", "Newly visible errors · "+c.newError+"  ",
+    "Edits retaining the same result · "+c.retained+"  ", "Unable to compare · "+c.unknown,"",
+    "These flags overlap. A retained result can be valid. Cleared output does not prove a fix. Check guessed and repeated matches.","",
+    "| Cell | Match | Source | Before | After | Saved output |","| --- | --- | --- | --- | --- | --- |"];
+  const kinds=item=>item.state==="saved"?item.kinds.join(", "):item.state;
+  for(const r of rows){
+    const ref=(r.before?"A"+r.before:"–")+" → "+(r.after?"B"+r.after:"–");
+    const flags=[r.change,r.newError?"new error":"",r.sameSource?"same source":"",r.retained?"check rerun":""].filter(Boolean);
+    lines.push("| "+[ref,r.via,r.source+(r.moved&&r.source!=="moved"?" + moved":""),kinds(r.old),kinds(r.now),flags.join(" · ")].join(" | ")+" |");
+  }
+  return lines.join("\n")+"\n";
+}
+if(typeof module==="object"&&module.exports)module.exports={limits,parseNotebook,readForReview,compare,summary,outputLedger,outputMarkdown};
 </script>
 <script>
 "use strict";
@@ -407,8 +631,24 @@ const $ = id => document.getElementById(id);
 const pageHTML = "<!doctype html>\n" + document.documentElement.outerHTML;
 let zh = /^zh/i.test(navigator.language);
 const words = {
+ results:["Saved outputs","保存的输出"],resultFull:["Review saved outputs","查看保存的输出"],
+ resultAll:["All results","全部结果"],resultStable:["Change, same code","源码未改，输出变了"],resultError:["New errors","新增错误"],
+ resultKept:["Edit, same output","源码改了，输出相同"],resultGone:["Cleared","已清除"],resultUnknown:["Uncomparable","无法比较"],
+ resultStableLong:["Different output, same source","源码相同，输出改变"],resultErrorLong:["New saved error","新增错误输出"],
+ resultKeptLong:["Same output after edit","修改后输出相同"],resultEmpty:["No matching output changes.","没有符合条件的输出。"],
+ resultAction:["Go to source","查看源码"],resultMD:["↓ Markdown","↓ Markdown"],resultJSON:["↓ JSON","↓ JSON"],
+ resultWith:["Source & match","源码及配对"],resultFlag:["What changed","变化"],
+ resultReview:["Check guesses and repeats. Different inputs can change a result. The same output after an edit can also be valid.","请核对推测或重复配对。输入不同可能改变输出，源码修改后输出相同也可能合理。"],
+ resultNote:["The checks can overlap. Execution counters and metadata are ignored. Reports exclude output values, code, filenames and fingerprints.","各项可重叠。忽略执行计数和元数据，报告不包含输出内容、源码、文件名或指纹。"],
+ resultDetails:["A missing digest, unsupported output or malformed field is marked uncomparable. This view compares saved content only. It cannot tell which cells ran or when.","无法计算摘要、格式不支持或字段异常时标记为无法比较。此处仅对比已保存的输出，无法确认实际执行了哪些单元格或执行时间。"],
+ resultReturn:["↑ Back to outputs","↑ 返回输出对比"],appeared:["Output added","新增输出"],cleared:["Output cleared","已清除输出"],
+ different:["Output changed","输出改变"],outputSame:["Same output","输出相同"],noOutput:["No output","无输出"],
+ kindError:["Error","错误"],kindImage:["Image","图片"],kindRich:["Rich text","富文本"],kindText:["Text","文字"],kindOther:["Other","其他"],
+ kindOut:["stdout","标准输出"],kindErr:["stderr","标准错误"],matchUnique:["ID","ID"],matchSource:["Source","源码"],
+ matchRepeat:["Repeat","重复"],matchGuess:["Guess","推测"],
+
  local:["Runs locally","本机处理"], offline:["↓ Save app","↓ 离线版"], title:["Compare two notebooks","比较两份 Jupyter 笔记本"],
- sub:["Review cells without execution counts or outputs. Drop two .ipynb files here, or load them one at a time.","只看单元格内容与类型，忽略执行次数和输出。可拖入两个 .ipynb 文件，或分别打开。"],
+ sub:["Drop two .ipynb files to compare source and check saved results separately.","拖入两份 .ipynb 文件。分别查看源码差异和保存的输出变化。"],
  example:["Load example","载入示例"],reset:["Clear","清空"],before:["Before","修改前"],after:["After","修改后"],
  open:["Open file","选文件"],paste:["Paste","粘贴"],sample:["EXAMPLE","示例"],guess:["Pair edits in equal gaps","推测等长区间内的修改"],
  md:["Markdown summary","Markdown 摘要"], json:["↓ Review JSON","↓ 审阅 JSON"],swap:["Swap files","交换文件"],
@@ -421,10 +661,10 @@ const words = {
  complete:["No items left to review.","所有待审阅项均已完成。"],
  shareWarn:["Counts only. Check original notebooks for private source, outputs, attachments and metadata before sharing. For a separate cleaned copy, see","仅统计数量。分享原件前请检查源码、输出、附件和元数据。若需要另存清理后的副本，可参考"],
  reviewHint:["Changes, positional guesses and repeated matches. Progress stays in this tab until inputs or matching rules change.","范围含变更、推测及重复配对。审阅进度仅保存在此标签页，更换输入或匹配方式会重置。"],
- scope:["Only source text and cell type are compared. Reports omit source, filenames and cell IDs.","只比较源码和单元格类型。报告不含源码、文件名及单元格 ID。"],
+ scope:["The cell list compares source and type. Reports omit code, filenames, cell IDs and output values.","单元格列表比较源码和类型。报告不含源码、文件名、单元格 ID 或输出内容。"],
  repo:["Source & feedback ↗","源码与反馈 ↗"],help:["Matching, privacy & limits","匹配方式、隐私和限制"],
  matching:["Unique IDs match first, then identical sources of the same type. Repeats pair in occurrence order. A longest ordered group stays in place, so a move is one possible explanation of a reorder. Equal gaps can pair same-type edits by position. Turn that option off to inspect uncertain edits as additions and removals. A moved edit counts under Edited.","优先按唯一 ID 匹配，随后按相同类型和源码匹配。重复项按出现顺序配对。保留一个最长有序子序列，所以移动只是重排的一种解释。可选按位置推测等长区间内同类型的修改，关闭后显示为增删。移动且修改的单元格归入「已修改」。"],
- privacy:["No uploads, external libraries or saved sessions. Notebooks stay in the tab. Their code and HTML never run. Markdown and JSON reports cover all cells, regardless of filter. Review the structure before sharing. Save app downloads a standalone copy without your notebooks.","无上传、外部依赖或会话存储。文件只在当前标签页处理，不执行代码或 HTML。两种报告均包含全部单元格的结构，不受筛选影响。分享前请检查。离线版不含你的笔记本。"],
+ privacy:["No uploads, external libraries or saved sessions. Notebooks stay in the tab. Their code and HTML never run. Source reports cover the entire comparison. Output reports cover all saved or uncomparable results. Filters do not limit downloads. Review the structure before sharing. Save app downloads a standalone copy without your notebooks.","无上传、外部依赖或会话存储。文件只在当前标签页处理，不执行代码或 HTML。源码报告包含全部单元格结构，输出报告包含所有有输出或无法比较的单元格，均不受筛选影响。分享前请检查。离线版不含你的笔记本。"],
  limit:["UTF-8, notebook format 4, up to 12 MiB, 2,500 cells and 4 million source characters per file. CR and CRLF become LF. Large changes may show whole replaced blocks. Only a bounded preview is drawn. The review is not a patch or a full notebook validation.","每个文件须为 UTF-8、格式 4，最多 12 MiB、2500 格、400 万源码字符。换行符统一为 LF。大改动可能整块显示，过长预览会截断。本工具不生成补丁，也不完整校验笔记本。"],
  cancel:["Cancel","取消"],load:["Use notebook","载入笔记本"],waiting:["Load both versions to review changes.","载入前后两个版本即可比较。"],
  placeholder:["Drop an .ipynb file","拖放 .ipynb 文件"],pasteTitle:["Paste notebook JSON","粘贴笔记本 JSON"],
@@ -465,35 +705,28 @@ let split = !matchMedia("(max-width: 740px)").matches;
 const statuses = ["changes","pending","ambiguous","all","edited","added","removed","moved","same"];
 const marked=new Set(), pageSize=100;
 let pattern=null, searchTimer, batch=0;
-function example() {
-  const cell = (id,text,cell_type="code") => ({id,source:text,cell_type});
-  const title = cell("title","# River temperature\nCompare afternoon sensor readings.","markdown");
-  const load = cell("data",'import pandas as pd\nraw = pd.read_csv("river.csv")');
-  const calc = cell("daily",[
-    "def daily_mean(frame):\n",
-    "    daily = frame.groupby('day')\n",
-    "    return daily['temp_c'].mean()\n",
-    "\n",
-    "series = daily_mean(raw)\n",
-    "series.head()"
-  ]);
-  const changed = cell("daily",[
-    "def daily_mean(frame):\n",
-    "    clean = frame.dropna(subset=['temp_c'])\n",
-    "    daily = clean.groupby('day', sort=True)\n",
-    "    return daily['temp_c'].mean()\n",
-    "\n",
-    "series = daily_mean(raw)\n",
-    "series.tail(7)"
-  ]);
-  const caption = cell("caption","## Quality checks","markdown");
-  const graph = cell("chart",'series.plot(title="Daily mean (°C)")');
-  const plot = cell("bounds","assert series.between(-2, 40).all()");
-  const debug = cell("debug","print(raw.to_string())");
-  const newCell = cell("save",'series.to_csv("daily.csv")');
-  const pair = [[title,load,calc,debug,graph,caption,plot],[title,load,changed,caption,plot,graph,newCell]];
-  books = pair.map((cells,i)=>readNotebook(JSON.stringify({nbformat:4,cells}),i?"river-revised.ipynb":"river.ipynb"));
-  demo = true; sequence++; recompute();
+const pending=[null,null];
+function busyState(){
+  const busy=pending.some(Boolean);
+  $("work").setAttribute("aria-busy",String(busy));
+  for(const id of ["checklist","json","md","resultMD","resultJSON"])$(id).disabled=busy||!books.every(Boolean);
+  $("swap").disabled=busy||!books.some(Boolean);
+}
+function resetRequests(){
+  sequence++;pending.fill(null);busyState();
+}
+async function example(){
+  resetRequests();
+  const serial=sequence;
+  const specimens=JSON.parse($("river").textContent);
+  const pair=await Promise.all(specimens.map((value,i)=>readForReview(JSON.stringify(value),
+    i?"river-revised.ipynb":"river.ipynb")));
+  if(serial!==sequence)return;
+  books=pair;demo=true;recompute();
+  if(location.hash==="#outputs"&&ledger.counts.total){
+    $("saved").open=true;
+    $("saved").scrollIntoView({block:"start"});
+  }
 }
 function recompute() {
   clearTimeout(searchTimer);
@@ -502,6 +735,8 @@ function recompute() {
   $("items").scrollTop=$("items").scrollLeft=0;
   $("notice").hidden = true;
   result = books.every(Boolean) ? compare(books[0].cells,books[1].cells,$("guess").checked) : [];
+  ledger=outputLedger(result);resultOffset=0;resultMode="total";returnRow=null;
+  $("saved").open=false;
   filter = result.some(p => p.status !== "same") ? "changes" : "all";
   selected = 0; paint();
 }
@@ -512,32 +747,135 @@ function addBooks(batch) {
   recompute();
 }
 async function readFiles(fileList,side) {
-  const files = Array.from(fileList);
-  if (!files.length) return;
-  const serial = ++sequence;
-  $("notice").hidden = false;
-  $("notice").textContent = t("read");
-  try {
-    if (files.length > 2) throw Error("tooMany");
-    const batch = [];
-    for (let i = 0; i < files.length; i++) {
-      const f = files[i];
-      if (f.size > limits.bytes) throw Error("bigBook");
-      const raw = new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
-      batch.push([files.length === 2 ? i : side, readNotebook(raw,f.name)]);
+  const files=Array.from(fileList);
+  if(!files.length)return;
+  const sides=files.length===1?[side]:[0,1];
+  const serial=++sequence;
+  for(const pos of sides)pending[pos]=serial;
+  // Two independent single-file reads may finish in either order. A two-file drop is atomic.
+  const cancelled=()=>sides.some(pos=>pending[pos]!==serial);
+  $("notice").hidden=false;$("notice").textContent=t("read");busyState();
+  try{
+    if(files.length>2)throw Error("tooMany");
+    const batch=[];
+    for(const [i,f] of files.entries()){
+      if(f.size>limits.bytes)throw Error("bigBook");
+      const raw=new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
+      if(cancelled())return;
+      batch.push([sides[i],await readForReview(raw,f.name,outputKey,cancelled)]);
     }
-    if (serial === sequence) addBooks(batch);
-  } catch (e) {
-    if (serial === sequence) $("notice").textContent = issue(e);
+    if(!cancelled())addBooks(batch);
+  }catch(e){
+    if(!cancelled()){
+      $("notice").hidden=false;$("notice").textContent=issue(e);
+    }
+  }finally{
+    for(const pos of sides)if(pending[pos]===serial)pending[pos]=null;
+    busyState();
   }
 }
-
 function position(p) {
   return (p.a ? "A"+(p.a.index+1) : "—") + " → " + (p.b ? "B"+(p.b.index+1) : "—");
 }
 function statusText(p) {
   return t(p.status) + (p.moved && p.edited ? " · "+t("moved") : "");
 }
+let ledger=outputLedger([]),resultMode="total",resultOffset=0,returnRow=null;
+const outputPage=40;
+const resultModes={total:"resultAll",sameSource:"resultStable",newError:"resultError",retained:"resultKept",cleared:"resultGone",unknown:"resultUnknown"};
+const kindKeys={image:"kindImage",text:"kindText",rich:"kindRich",stdout:"kindOut",stderr:"kindErr",error:"kindError",other:"kindOther"};
+function displayKinds(item,side){
+  const span=el("span","resKinds");
+  span.append(el("span","resPrefix",side+" · "));
+  if(item.state!=="saved")span.append(el("span","resGone",t(item.state==="unknown"?"resultUnknown":"noOutput")));
+  for(const kind of item.kinds)span.append(el("span","resKind "+kind,kind==="json"?"JSON":t(kindKeys[kind])));
+  if(item.blocks>1)span.append(el("small",null,zh?item.blocks+" 段":item.blocks+" blocks"));
+  return span;
+}
+function outputPosition(r){
+  return (r.before?"A"+r.before:"—")+" → "+(r.after?"B"+r.after:"—");
+}
+function showResultSource(r){
+  const index=result.findIndex(p=>(p.a?p.a.index+1:null)===r.before&&(p.b?p.b.index+1:null)===r.after);
+  if(index<0)return;
+  clearTimeout(searchTimer);$("search").value="";pattern=null;
+  filter="all";selected=index;
+  returnRow=r;$("resReturn").hidden=false;
+  $("saved").open=false;
+  refreshReview();
+  $("codeWrap").focus({preventScroll:true});
+  $("viewer").scrollIntoView({block:"start"});
+  const active=$("items").querySelector("[aria-current]");
+  if(active)$("items").scrollTop=active.offsetTop-$("items").firstElementChild.offsetTop;
+}
+function resultButton(r){
+  const row=el("button","resItem resGrid");
+  const pos=el("span","resPair");
+  const via=({id:"matchUnique",source:"matchSource",repeat:"matchRepeat",guess:"matchGuess"})[r.via];
+  const source=t(r.source)+(r.source==="edited"&&r.moved?" + "+t("moved"):"");
+  pos.append(el("b",null,outputPosition(r)),el("small",null,source+(via?" · "+t(via):"")));
+  const flag=r.newError?"resultErrorLong":r.retained?"resultKeptLong":r.change==="unknown"?"resultUnknown":
+    r.sameSource&&r.change==="different"?"resultStableLong":r.change==="same"?"outputSame":r.change;
+  const tone=r.newError?"resAlert":r.retained||r.change==="unknown"?"resWarn":r.change==="same"?"":"resChange";
+  const icon=el("span","resArrow");
+  icon.setAttribute("aria-hidden","true");
+  row.append(pos,displayKinds(r.old,"A"),displayKinds(r.now,"B"),el("span","resFlag "+tone,t(flag)),icon);
+  row.title=t("resultAction")+" · "+outputPosition(r);
+  row.append(el("span","resOnly",t("resultAction")));
+  row.onclick=()=>showResultSource(r);
+  row.dataset.ref=outputPosition(r);
+  return row;
+}
+function paintOutputRows(){
+  for(const b of $("resultFilters").children)b.setAttribute("aria-pressed",String(b.dataset.mode===resultMode));
+  const rows=ledger.rows.filter(r=>resultMode==="total"||r[resultMode]||r.change===resultMode);
+  const end=Math.min(rows.length,resultOffset+outputPage);
+  const group=resultMode==="sameSource"?"resultStableLong":resultModes[resultMode];
+  $("resultCount").textContent=t(group)+" · "+count(rows.length)+(rows.length?(zh?" · 选择一行查看源码":" · Select a row to review source"):"");
+  $("resultList").replaceChildren(...rows.slice(resultOffset,end).map(resultButton));
+  $("resultList").scrollTop=0;
+  if(!rows.length)$("resultList").append(el("p","resEmpty",t("resultEmpty")));
+  $("resultPager").hidden=rows.length<=outputPage;
+  $("resPrev").disabled=resultOffset===0;
+  $("resNext").disabled=end>=rows.length;
+  $("resPage").textContent=(resultOffset+1)+"–"+end+" / "+rows.length;
+}
+function showOutputs(){
+  const c=ledger.counts;
+  $("saved").hidden=!c.total;
+  $("resReturn").hidden=!returnRow;
+  $("resultDetails").hidden=!c.unknown;
+  $("resultFilters").replaceChildren();
+  $("resultList").replaceChildren();
+  $("savedStats").textContent=$("resultCount").textContent=$("resPage").textContent="";
+  if(!c.total)return;
+  const info=[count(c.total),zh?c.changed+" 格有变化":c.changed+" changed"];
+  if(c.newError)info.push(zh?c.newError+" 格新增错误":c.newError+" new error"+(c.newError===1?"":"s"));
+  if(c.unknown)info.push(zh?c.unknown+" 格无法比较":c.unknown+" uncomparable");
+  $("savedStats").textContent=info.join("   ·   ");
+  $("resultFilters").setAttribute("aria-label",t("resultFull"));
+  for(const id of ["resultMD","resultJSON"])$(id).setAttribute("aria-label",t("results")+" · "+t(id));
+  $("resPrev").setAttribute("aria-label",t("back"));$("resNext").setAttribute("aria-label",t("forward"));
+  for(const [mode,label] of Object.entries(resultModes)){
+    const btn=el("button");
+    btn.dataset.mode=mode;
+    if(!c[mode])btn.dataset.zero="true";
+    btn.append(el("b",null,String(c[mode])),el("span",null,t(label)));
+    btn.onclick=()=>{resultMode=mode;resultOffset=0;paintOutputRows();};
+    $("resultFilters").append(btn);
+  }
+  paintOutputRows();
+}
+$("resPrev").onclick=()=>{resultOffset-=outputPage;paintOutputRows();};
+$("resNext").onclick=()=>{resultOffset+=outputPage;paintOutputRows();};
+$("resReturn").onclick=()=>{
+  $("saved").open=true;
+  const active=[...$("resultList").children].find(b=>b.dataset.ref===outputPosition(returnRow));
+  (active||$("savedHeading")).focus();
+  (active||$("savedHeading")).scrollIntoView({block:"center"});
+};
+$("resultJSON").onclick=()=>save(JSON.stringify(ledger,null,2)+"\n","application/json","notebook-outputs.json");
+$("resultMD").onclick=()=>save(outputMarkdown(ledger),"text/markdown;charset=utf-8","notebook-outputs.md");
 function showInventory(){
   const rows=books.filter(book=>book && Object.values(book.inventory).some(Boolean));
   $("sharing").hidden=!rows.length;
@@ -574,7 +912,7 @@ function paint() {
   $("search").placeholder=t("search");
   $("checklist").disabled=!ready;
   $("progress").title=t("reviewHint");
-  showInventory();
+  showInventory();showOutputs();busyState();
   if (!ready) {
     visible=[];selected=0;
     for(const id of ["items","diff","cellTitle","cellBadge","identity","note","stats","counts","filter","batchInfo","progress"])
@@ -731,9 +1069,9 @@ function markdown(rows) {
 }
 
 $("example").onclick = example;
-$("reset").onclick = () => { sequence++; books = [null,null]; demo = false; recompute(); };
+$("reset").onclick = () => { resetRequests(); books = [null,null]; demo = false; recompute(); };
 $("guess").onchange = recompute;
-$("swap").onclick = () => { sequence++; books.reverse(); recompute(); };
+$("swap").onclick = () => { resetRequests(); books.reverse(); recompute(); };
 $("filter").onchange = () => {
   filter = $("filter").value; selected = 0;
   $("items").scrollTop = $("items").scrollLeft = 0; refreshReview();
@@ -777,22 +1115,26 @@ $("json").onclick = () => save(JSON.stringify(summary(result),null,2)+"\n","appl
 $("md").onclick = () => save(markdown(result),"text/markdown;charset=utf-8","notebook-review.md");
 $("offline").onclick = () => save(pageHTML,"text/html;charset=utf-8","ipynb-diff-desk.html");
 $("cancel").onclick = () => $("modal").close();
-$("modal").onclose = () => { $("raw").value = ""; };
-$("accept").onclick = () => {
+$("modal").onclose = () => { $("raw").value = ""; $("pasteError").textContent=""; };
+$("accept").onclick = async () => {
+  const serial=++sequence;
+  $("accept").disabled=true;
   try {
     const s = $("raw").value;
     if (new Blob([s]).size > limits.bytes) throw Error("bigBook");
-    const book = readNotebook(s,"");
-    sequence++; addBooks([[pasteSide,book]]);
+    const book=await readForReview(s,"",outputKey,()=>!$("modal").open||serial!==sequence);
+    if(!$("modal").open||serial!==sequence)return;
+    addBooks([[pasteSide,book]]);
     $("modal").close();
-  } catch (e) { $("pasteError").hidden = false; $("pasteError").textContent = issue(e); }
+  } catch (e) { if(serial===sequence){$("pasteError").hidden = false; $("pasteError").textContent = issue(e);} }
+  finally { $("accept").disabled=false; }
 };
 for (const i of [0,1]) {
   const input = $("file"+i), box = $("box"+i);
   $("pick"+i).onclick = () => input.click();
   input.onchange = () => { readFiles(input.files,i); input.value = ""; };
   $("paste"+i).onclick = () => {
-    pasteSide = i; $("pasteError").hidden = true;
+    resetRequests();$("notice").hidden=true;pasteSide = i; $("pasteError").hidden = true;
     $("pasteTitle").textContent = t("pasteTitle")+" · "+t(i ? "after" : "before");
     $("modal").showModal(); $("raw").focus();
   };

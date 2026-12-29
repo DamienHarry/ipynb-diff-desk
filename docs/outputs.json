@@ -1,0 +1,112 @@
+{
+  "format": "ipynb-diff-desk/outputs-1",
+  "counts": {
+    "total": 4,
+    "changed": 3,
+    "sameSource": 2,
+    "newError": 1,
+    "retained": 1,
+    "cleared": 1,
+    "unknown": 0
+  },
+  "rows": [
+    {
+      "before": 3,
+      "after": 3,
+      "via": "id",
+      "source": "edited",
+      "moved": false,
+      "change": "same",
+      "sameSource": false,
+      "newError": false,
+      "retained": true,
+      "old": {
+        "state": "saved",
+        "blocks": 1,
+        "kinds": [
+          "text"
+        ]
+      },
+      "now": {
+        "state": "saved",
+        "blocks": 1,
+        "kinds": [
+          "text"
+        ]
+      }
+    },
+    {
+      "before": 7,
+      "after": 5,
+      "via": "id",
+      "source": "same",
+      "moved": false,
+      "change": "appeared",
+      "sameSource": true,
+      "newError": true,
+      "retained": false,
+      "old": {
+        "state": "empty",
+        "blocks": 0,
+        "kinds": []
+      },
+      "now": {
+        "state": "saved",
+        "blocks": 1,
+        "kinds": [
+          "error"
+        ]
+      }
+    },
+    {
+      "before": 5,
+      "after": 6,
+      "via": "id",
+      "source": "moved",
+      "moved": true,
+      "change": "different",
+      "sameSource": true,
+      "newError": false,
+      "retained": false,
+      "old": {
+        "state": "saved",
+        "blocks": 1,
+        "kinds": [
+          "image",
+          "text"
+        ]
+      },
+      "now": {
+        "state": "saved",
+        "blocks": 1,
+        "kinds": [
+          "image",
+          "text"
+        ]
+      }
+    },
+    {
+      "before": 4,
+      "after": null,
+      "via": "none",
+      "source": "removed",
+      "moved": false,
+      "change": "cleared",
+      "sameSource": false,
+      "newError": false,
+      "retained": false,
+      "old": {
+        "state": "saved",
+        "blocks": 1,
+        "kinds": [
+          "stdout"
+        ]
+      },
+      "now": {
+        "state": "empty",
+        "blocks": 0,
+        "kinds": []
+      }
+    }
+  ]
+}

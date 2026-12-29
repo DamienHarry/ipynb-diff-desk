@@ -2,9 +2,9 @@ name: Verify and package
 on:
   push:
     branches: [main]
-    paths: [index.html, test.cjs, .github/workflows/verify.yml]
+    paths: [index.html, test.cjs, outputs.test.cjs, outputs.cjs, lib/engine.cjs, build.cjs, docs/outputs.json, "examples/**", .github/workflows/verify.yml]
   pull_request:
-    paths: [index.html, test.cjs, .github/workflows/verify.yml]
+    paths: [index.html, test.cjs, outputs.test.cjs, outputs.cjs, lib/engine.cjs, build.cjs, docs/outputs.json, "examples/**", .github/workflows/verify.yml]
   workflow_dispatch:
     inputs:
       tag:
@@ -39,7 +39,13 @@ jobs:
           git checkout --quiet --detach FETCH_HEAD
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Run the tests against the bundled page
-        run: node --test test.cjs
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && ! -f build.cjs ]]; then
+            node --test test.cjs
+          else
+            node build.cjs --check
+            node --test test.cjs outputs.test.cjs
+          fi
 
   package:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
