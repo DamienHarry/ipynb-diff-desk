@@ -9,9 +9,9 @@ const page = readFileSync(join(__dirname, "index.html"), "utf8");
 const engine = page.split('<script id="engine">')[1].split("</script>")[0];
 const ui = page.split("<script>")[1].split("</script>")[0];
 new vm.Script(ui);
-const {parseNotebook: parse, compare, summary, lineDiff, sideBySide, markdown} = vm.runInNewContext(
+const {parseNotebook: parse, compare, summary, lineDiff, sideBySide, markdown, readNotebook, needsReview, includes, literalSearch, matchesSource, reviewChecklist} = vm.runInNewContext(
   engine + "\n" + ui.slice(ui.indexOf("function markdown("),ui.indexOf('$("example").onclick')) +
-  "\n({parseNotebook,compare,summary,lineDiff,sideBySide,markdown})"
+  "\n({parseNotebook,compare,summary,lineDiff,sideBySide,markdown,readNotebook,needsReview,includes,literalSearch,matchesSource,reviewChecklist})"
 );
 const plain = a => JSON.parse(JSON.stringify(a));
 const cell = (id, source, cell_type = "code") => ({id, cell_type, source});
@@ -114,4 +114,58 @@ test("seeded review invariants across insertions, duplicates and reorderings",()
     }
     checkLines(a.map(x=>x.source).join("\n"), b.map(x=>x.source).join("\n"));
   }
+});
+
+test("search covers either version, treats metacharacters literally and preserves case",()=>{
+  const [row]=diff([cell("a","原始 f(X) [.*]")],[cell("a","下一版 🐈 $1")]);
+  assert.ok(matchesSource(row,literalSearch("  F(x) ")));
+  assert.ok(matchesSource(row,literalSearch("[.*]")));
+  assert.ok(matchesSource(row,literalSearch("🐈 $1")));
+  assert.ok(matchesSource(row,literalSearch("")));
+  assert.equal(matchesSource(row,literalSearch("^原始")),false);
+  assert.equal(matchesSource(row,literalSearch("f(.)")),false);
+  for(const s of ["[","]","\\","?","*","+","^","$","(",")","|","}",".","{"]){
+    const re=literalSearch(s);
+    assert.ok(re.test(s));assert.ok(!re.test("Z"));
+  }
+  assert.equal(row.a.text,"原始 f(X) [.*]");
+});
+test("only the checklist reflects progress and matching uncertainty",()=>{
+  const a=[cell(null,"same"),cell(null,"same"),cell(null,"SECRET_BEFORE"),cell("keep","untouched")];
+  const b=[cell(null,"same"),cell(null,"same"),cell(null,"SECRET_AFTER"),cell("keep","untouched")];
+  const rows=diff(a,b), reviewed=new Set([rows[0],rows[2]]);
+  assert.equal(rows.filter(needsReview).length,3);
+  assert.equal(rows.filter(p=>includes(p,"ambiguous",reviewed)).length,3);
+  assert.equal(rows.filter(p=>includes(p,"pending",reviewed)).length,1);
+  assert.deepEqual(flags(rows.filter(p=>includes(p,"changes",reviewed))),["edited"]);
+  const out=reviewChecklist(rows,reviewed);
+  assert.match(out,/2 \/ 3 reviewed/);
+  assert.match(out,/- \[x\] A3 → B3 · code · edited · guess/);
+  assert.match(out,/- \[ \] A2 → B2 · code · same · repeat/);
+  assert.doesNotMatch(out,/SECRET|untouched|A4|keep/);
+  assert.doesNotMatch(markdown(rows),/\[x\]/);
+  assert.doesNotMatch(JSON.stringify(summary(rows)),/reviewed|SECRET/);
+  assert.match(reviewChecklist(diff(a,b),reviewed),/0 \/ 3 reviewed/);
+});
+test("sharing hint counts cells and widget metadata without retaining original payloads",()=>{
+  const raw={nbformat:4,metadata:{widgets:{id:"SECRET_ID"}},cells:[
+    {...cell("shown","x"),outputs:[{text:"PRIVATE_VALUE"},{text:"SECOND"}]},
+    {...cell("note","ok","markdown"),attachments:{"PRIVATE_NAME":{"image/png":"PAYLOAD"}}},
+    {...cell("empty","blank"),outputs:[],attachments:{}}
+  ]};
+  const data=readNotebook(JSON.stringify(raw),"before.ipynb");
+  assert.deepEqual(plain(data.inventory),{outputs:1,attachments:1,widgets:true});
+  assert.doesNotMatch(JSON.stringify(data),/SECRET|PRIVATE|SECOND|PAYLOAD/);
+  const same=readNotebook(book(raw.cells.map(({source,id,cell_type})=>cell(id,source,cell_type))),"after.ipynb");
+  assert.deepEqual(flags(compare(data.cells,same.cells)),["same","same","same"]);
+  assert.deepEqual(plain(same.inventory),{outputs:0,attachments:0,widgets:false});
+});
+test("the checklist covers moved edits once and omits unambiguous unchanged cells",()=>{
+  const a=[cell("a","private"),cell("b","private2"),cell("c","private3")];
+  const rows=diff(a,[a[1],a[2],cell("a","revised","markdown")]);
+  const out=reviewChecklist(rows,new Set());
+  assert.match(out,/0 \/ 1 reviewed/);
+  assert.match(out,/code → markdown · edited \+ moved/);
+  assert.doesNotMatch(out,/revised|private/);
+  assert.match(reviewChecklist([],new Set()),/0 \/ 0 reviewed/);
 });

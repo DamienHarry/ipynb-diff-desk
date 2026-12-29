@@ -109,6 +109,17 @@ textarea{display:block;width:100%;height:30vh;border:1px solid #a5bbb3;border-ra
  #codeWrap{min-height:160px}#cellhead .bar{gap:9px}#identity{font-size:12px}
 }
 @media(max-width:460px){.logo{font-size:15px;gap:6px}#offline{font-size:12px;padding:6px}.source button{min-width:40%}.fileInfo{flex:1 1 100%}.mark{display:none}}
+#search{border:1px solid #b9cbc3;padding:8px 10px;width:100%;border-radius:7px;margin-top:9px;font-size:14px}
+#progress{font-size:13px;font-weight:600;color:var(--green)}
+#done[aria-pressed=true]{color:#056044;border-color:#9fcdbb;background:#e4f4ec}
+.reviewed{color:#086254;font-weight:bold}
+mark{background:#fce897;color:#482d09;border-radius:2px;outline:1px solid #d9b857}
+#batch{border-top:1px solid var(--line);padding:7px 12px}
+#batch button{padding:4px 10px;min-height:32px}
+#sharing{padding:11px 15px;border:1px solid #e9d7af;border-radius:9px;background:#fff9ee;font-size:13px;color:#755621;margin-bottom:12px}
+#sharing summary{color:#694511}
+#sharing p{max-width:820px}
+@media(max-width:740px){.asideTop{flex-wrap:wrap}#search{margin:0;flex:1 0 100%}.asideTop>div{max-width:48%}#cellhead .flex{flex-wrap:wrap}.item .bar{gap:3px}}
 </style>
 </head>
 <body>
@@ -138,19 +149,28 @@ textarea{display:block;width:100%;height:30vh;border:1px solid #a5bbb3;border-ra
   <div id="notice" role="alert" hidden></div>
   <div class="bar tools">
     <div class="flex"><span id="sample" class="chip" data-i="sample"></span><label class="meta"><input type="checkbox" id="guess" checked><span data-i="guess"></span></label></div>
-    <div class="actions"><button id="md" data-i="md"></button><button class="solid" id="json" data-i="json"></button></div>
+    <div class="actions"><span id="progress" role="status"></span><button id="checklist" data-i="checklist"></button><button id="md" data-i="md"></button><button class="solid" id="json" data-i="json"></button></div>
   </div>
+  <details id="sharing" hidden>
+    <summary id="sharingTitle"></summary>
+    <p id="stored"></p>
+    <p><span data-i="shareWarn"></span> <a href="https://github.com/DamienHarry/notebook-output-cleaner" target="_blank" rel="noopener noreferrer">Notebook Output Cleaner ↗</a></p>
+  </details>
   <div id="waiting" data-i="waiting" hidden></div>
   <section id="work" class="work">
     <aside>
-      <div class="asideTop"><div><h2 data-i="cells"></h2><p id="counts" aria-live="polite"></p></div><select id="filter"></select></div>
+      <div class="asideTop"><div><h2 data-i="cells"></h2><p id="counts" aria-live="polite"></p></div><select id="filter"></select>
+        <input type="search" id="search" spellcheck="false" autocomplete="off" maxlength="180">
+      </div>
       <div id="items"></div>
+      <div class="bar" id="batch" hidden><button id="back">←</button><span id="batchInfo" class="meta"></span><button id="forward">→</button></div>
     </aside>
     <section id="viewer">
       <div id="cellhead">
         <div class="bar">
           <div class="flex"><h2 id="cellTitle" aria-live="polite"></h2><span class="badge" id="cellBadge"></span></div>
           <div class="actions">
+            <button id="done" aria-pressed="false"></button>
             <div class="tabs"><button id="split" data-i="split"></button><button id="unified" data-i="unified"></button></div>
             <button id="prev" class="movebtn">↑</button><button id="next" class="movebtn">↓</button>
           </div>
@@ -176,10 +196,10 @@ textarea{display:block;width:100%;height:30vh;border:1px solid #a5bbb3;border-ra
 <noscript>This local tool needs JavaScript. 请启用 JavaScript。</noscript>
 <script id="engine">
 "use strict";
-// The comparison engine does not render Markdown, run cells or read output data.
+// Only source and type affect edits. Count storage containers without retaining payloads.
 const limits = {bytes: 12 * 1024 * 1024, cells: 2500, source: 4000000, lines: 1400};
 
-function parseNotebook(raw) {
+function parseNotebook(raw, inventory=null) {
   let data;
   try { data = JSON.parse(raw.replace(/^\uFEFF/, "")); }
   catch { throw Error("badJSON"); }
@@ -197,7 +217,52 @@ function parseNotebook(raw) {
     const id = typeof row.id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(row.id) ? row.id : null;
     return {index, type: row.cell_type, id, text};
   });
+  if(inventory){
+    inventory.outputs = data.cells.filter(c=>Array.isArray(c.outputs) && c.outputs.length).length;
+    inventory.attachments = data.cells.filter(c=>c.attachments && typeof c.attachments==="object" &&
+      !Array.isArray(c.attachments) && Object.keys(c.attachments).length).length;
+    inventory.widgets = Boolean(data.metadata && Object.hasOwn(data.metadata,"widgets"));
+  }
   return cells;
+}
+
+function readNotebook(raw,name) {
+  const inventory={};
+  return {name,cells:parseNotebook(raw,inventory),inventory};
+}
+function needsReview(row) {
+  return row.status!=="same" || uncertain(row);
+}
+function uncertain(row) {
+  return row.via==="guess" || row.via==="repeat";
+}
+function includes(row,filter,marked) {
+  if(filter==="pending") return needsReview(row) && !marked.has(row);
+  if(filter==="ambiguous") return uncertain(row);
+  return filter==="all" || (filter==="changes" ? row.status!=="same" : row.status===filter);
+}
+// The query is literal. It never enters a report or becomes executable markup.
+function literalSearch(query) {
+  const q=query.trim();
+  if(!q)return null;
+  return new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"iu");
+}
+function matchesSource(row,pattern) {
+  return !pattern || Boolean((row.a && pattern.test(row.a.text)) || (row.b && pattern.test(row.b.text)));
+}
+function reviewChecklist(rows,marked) {
+  const list=rows.filter(needsReview);
+  const done=list.filter(p=>marked.has(p)).length;
+  const out=["# Notebook review checklist","",
+    done+" / "+list.length+" reviewed. Includes changes, positional guesses and repeated matches.",
+    "The list covers both notebooks. Cell positions start at 1.",""];
+  for(const p of list){
+    const a=p.a?"A"+(p.a.index+1):"—", b=p.b?"B"+(p.b.index+1):"—";
+    const type=p.a&&p.b&&p.a.type!==p.b.type ? p.a.type+" → "+p.b.type : (p.b||p.a).type;
+    const move=p.moved&&p.edited?" + moved":"";
+    out.push("- ["+(marked.has(p)?"x":" ")+"] "+a+" → "+b+" · "+type+" · "+p.status+move+" · "+p.via);
+  }
+  return out.join("\n")+"\n";
 }
 
 function groups(rows, key) {
@@ -349,7 +414,13 @@ const words = {
  md:["Markdown summary","Markdown 摘要"], json:["↓ Review JSON","↓ 审阅 JSON"],swap:["Swap files","交换文件"],
  cells:["Cells","单元格"],filter:["Filter cells","筛选单元格"],split:["Split","并排"],unified:["Unified","合并"],
  prev:["Previous cell (K)","上一格 (K)"],next:["Next cell (J)","下一格 (J)"],
- hint:["J / K  ·  Next / previous cell","J / K  ·  下一格 / 上一格"],
+ hint:["J / K  Navigate   ·   R  Review   ·   /  Search","J / K 切换  ·  R 标记  ·  / 搜索"],
+ search:["Search both sources…","搜索两侧源码…"],done:["Mark reviewed","标为已审阅"],undo:["✓ Reviewed","✓ 已审阅"],
+ pending:["To review","待审阅"],ambiguous:["Uncertain matches","需核对的配对"],checklist:["↓ Checklist","↓ 审阅清单"],
+ back:["Previous results","上一页结果"],forward:["Next results","下一页结果"],
+ complete:["No items left to review.","所有待审阅项均已完成。"],
+ shareWarn:["Counts only. Check original notebooks for private source, outputs, attachments and metadata before sharing. For a separate cleaned copy, see","仅统计数量。分享原件前请检查源码、输出、附件和元数据。若需要另存清理后的副本，可参考"],
+ reviewHint:["Changes, positional guesses and repeated matches. Progress stays in this tab until inputs or matching rules change.","范围含变更、推测及重复配对。审阅进度仅保存在此标签页，更换输入或匹配方式会重置。"],
  scope:["Only source text and cell type are compared. Reports omit source, filenames and cell IDs.","只比较源码和单元格类型。报告不含源码、文件名及单元格 ID。"],
  repo:["Source & feedback ↗","源码与反馈 ↗"],help:["Matching, privacy & limits","匹配方式、隐私和限制"],
  matching:["Unique IDs match first, then identical sources of the same type. Repeats pair in occurrence order. A longest ordered group stays in place, so a move is one possible explanation of a reorder. Equal gaps can pair same-type edits by position. Turn that option off to inspect uncertain edits as additions and removals. A moved edit counts under Edited.","优先按唯一 ID 匹配，随后按相同类型和源码匹配。重复项按出现顺序配对。保留一个最长有序子序列，所以移动只是重排的一种解释。可选按位置推测等长区间内同类型的修改，关闭后显示为增删。移动且修改的单元格归入「已修改」。"],
@@ -391,7 +462,9 @@ function issue(e) {
 let books = [null,null], demo = false, sequence = 0, pasteSide = 0;
 let result = [], visible = [], selected = 0, filter = "changes";
 let split = !matchMedia("(max-width: 740px)").matches;
-const statuses = ["changes","all","edited","added","removed","moved","same"];
+const statuses = ["changes","pending","ambiguous","all","edited","added","removed","moved","same"];
+const marked=new Set(), pageSize=100;
+let pattern=null, searchTimer, batch=0;
 function example() {
   const cell = (id,text,cell_type="code") => ({id,source:text,cell_type});
   const title = cell("title","# River temperature\nCompare afternoon sensor readings.","markdown");
@@ -419,10 +492,14 @@ function example() {
   const debug = cell("debug","print(raw.to_string())");
   const newCell = cell("save",'series.to_csv("daily.csv")');
   const pair = [[title,load,calc,debug,graph,caption,plot],[title,load,changed,caption,plot,graph,newCell]];
-  books = pair.map((cells,i)=>({name:i?"river-revised.ipynb":"river.ipynb", cells:parseNotebook(JSON.stringify({nbformat:4,cells}))}));
+  books = pair.map((cells,i)=>readNotebook(JSON.stringify({nbformat:4,cells}),i?"river-revised.ipynb":"river.ipynb"));
   demo = true; sequence++; recompute();
 }
 function recompute() {
+  clearTimeout(searchTimer);
+  marked.clear();pattern=null;batch=0;
+  $("search").value="";$("sharing").open=false;
+  $("items").scrollTop=$("items").scrollLeft=0;
   $("notice").hidden = true;
   result = books.every(Boolean) ? compare(books[0].cells,books[1].cells,$("guess").checked) : [];
   filter = result.some(p => p.status !== "same") ? "changes" : "all";
@@ -447,7 +524,7 @@ async function readFiles(fileList,side) {
       const f = files[i];
       if (f.size > limits.bytes) throw Error("bigBook");
       const raw = new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
-      batch.push([files.length === 2 ? i : side, {name:f.name,cells:parseNotebook(raw)}]);
+      batch.push([files.length === 2 ? i : side, readNotebook(raw,f.name)]);
     }
     if (serial === sequence) addBooks(batch);
   } catch (e) {
@@ -461,14 +538,23 @@ function position(p) {
 function statusText(p) {
   return t(p.status) + (p.moved && p.edited ? " · "+t("moved") : "");
 }
-function includes(p,k) {
-  return k === "all" || (k === "changes" ? p.status !== "same" : p.status === k);
+function showInventory(){
+  const rows=books.filter(book=>book && Object.values(book.inventory).some(Boolean));
+  $("sharing").hidden=!rows.length;
+  $("sharingTitle").textContent=rows.length?(zh?"分享原文件前请检查保存的内容":"Check stored data before sharing the original files"):"";
+  $("stored").textContent=rows.length?books.map((book,i)=>{
+    if(!book)return "";
+    const {outputs,attachments,widgets}=book.inventory;
+    const values=zh?["带输出的单元格 "+outputs,"带附件的单元格 "+attachments]:[count(outputs)+" with outputs",count(attachments)+" with attachments"];
+    if(widgets)values.push(zh?"存在 widgets 元数据":"widget metadata present");
+    return (i?"B":"A")+" · "+values.join(zh?"，":", ");
+  }).filter(Boolean).join("   /   "):"";
 }
 function paint() {
   document.documentElement.lang = zh ? "zh" : "en";
   document.querySelectorAll("[data-i]").forEach(node => { node.textContent = t(node.dataset.i); });
   $("lang").textContent = zh ? "English" : "中文";
-  for (const id of ["swap","filter","prev","next"]) {
+  for (const id of ["swap","filter","prev","next","search","back","forward"]) {
     $(id).setAttribute("aria-label",t(id)); $(id).title = t(id);
   }
   $("raw").setAttribute("aria-label",t("pasteTitle"));
@@ -485,40 +571,73 @@ function paint() {
   $("work").hidden = !ready;
   $("md").disabled = $("json").disabled = !ready;
   $("swap").disabled = !books.some(Boolean);
-  if (!ready) return;
+  $("search").placeholder=t("search");
+  $("checklist").disabled=!ready;
+  $("progress").title=t("reviewHint");
+  showInventory();
+  if (!ready) {
+    visible=[];selected=0;
+    for(const id of ["items","diff","cellTitle","cellBadge","identity","note","stats","counts","filter","batchInfo","progress"])
+      $(id).replaceChildren();
+    return;
+  }
+  refreshReview();
+}
+function refreshReview() {
+  const total=result.filter(needsReview).length;
+  $("progress").textContent=marked.size+" / "+total+(zh?" 已审阅":" reviewed");
+  const searchRows=pattern ? result.filter(p=>matchesSource(p,pattern)) : result;
   $("filter").replaceChildren();
   for (const id of statuses) {
-    const opt = el("option",null,t(id)+" · "+result.filter(p=>includes(p,id)).length);
+    const opt = el("option",null,t(id)+" · "+searchRows.filter(p=>includes(p,id,marked)).length);
     opt.value = id; $("filter").append(opt);
   }
   $("filter").value = filter;
   $("counts").textContent = count(books[0].cells.length)+" → "+count(books[1].cells.length);
-  drawList();
+  visible=searchRows.filter(p=>includes(p,filter,marked));
+  selected=visible.length?Math.min(selected,visible.length-1):0;
+  drawList(selected);
+  choose(selected);
 }
-function drawList() {
-  visible = result.filter(p => includes(p,filter));
+function emptyReason(){
+  return !result.length?"noCells":filter==="pending"&&!pattern?"complete":"none";
+}
+function drawList(index) {
+  batch=Math.floor(index/pageSize)*pageSize;
+  const end=Math.min(batch+pageSize,visible.length);
+  $("batch").hidden=visible.length<=pageSize;
+  $("batchInfo").textContent=(batch+1)+"–"+end+" / "+visible.length;
+  $("back").disabled=!batch;$("forward").disabled=end>=visible.length;
   $("items").replaceChildren();
-  if (!visible.length) $("items").append(el("div","empty",t(result.length ? "none" : "noCells")));
+  if (!visible.length) $("items").append(el("div","empty",t(emptyReason())));
   const frag = document.createDocumentFragment();
-  visible.forEach((p,i) => {
+  visible.slice(batch,end).forEach((p,k) => {
+    const i=batch+k;
     const button = el("button","item");
     const top = el("div","bar");
-    top.append(el("span","pos",position(p)),el("span","badge "+p.status,statusText(p)));
+    const pos=el("span","pos",position(p));
+    if(marked.has(p)){
+      const check=el("span","reviewed","✓ ");
+      check.setAttribute("aria-label",t("undo"));pos.prepend(check);
+    }
+    top.append(pos,el("span","badge "+p.status,statusText(p)));
     const snippet = (p.b || p.a).text.slice(0,300).trim().split("\n")[0];
     button.append(top,el("span","snippet",snippet.slice(0,80) || t("empty")));
     button.onclick = () => choose(i);
     frag.append(button);
   });
   $("items").append(frag);
-  choose(visible.length ? Math.min(selected,visible.length-1) : 0);
+
 }
 function choose(index,scroll=false) {
   const n = visible.length;
-  if (n && (index < 0 || index >= n)) return;
+  if (!n)index=0;
+  if (index<0 || (n && index>=n))return;
+  if(index<batch || index>=batch+pageSize)drawList(index);
   selected = index;
   $("items").querySelector("[aria-current]")?.removeAttribute("aria-current");
   if (n) {
-    const item = $("items").children[index];
+    const item = $("items").children[index-batch];
     item.setAttribute("aria-current","true");
     if (scroll) item.scrollIntoView({block:"nearest",inline:"nearest"});
   }
@@ -531,8 +650,12 @@ function choose(index,scroll=false) {
   $("identity").textContent = $("stats").textContent = "";
   $("note").hidden = true;
   $("codeWrap").scrollTop = 0;
-  if (!n) { $("cellTitle").textContent = t(result.length ? "none" : "noCells"); return; }
+  $("done").hidden=!n || !needsReview(visible[index]);
+  if (!n) { $("cellTitle").textContent = t(emptyReason()); return; }
   const p = visible[index];
+  $("done").setAttribute("aria-pressed",String(marked.has(p)));
+  $("done").textContent=t(marked.has(p)?"undo":"done");
+  $("done").title=t("reviewHint");
   $("cellTitle").textContent = position(p);
   $("cellBadge").className = "badge "+p.status;
   $("cellBadge").textContent = statusText(p);
@@ -567,7 +690,12 @@ function renderDiff(p) {
     const box = el("div","line "+(op.kind === "+" ? "plus" : op.kind === "-" ? "minus" : ""));
     if (side !== "r") box.append(el("span","num",op.l || ""));
     if (side !== "l") box.append(el("span","num",op.r || ""));
-    box.append(el("span","op",op.kind === "=" ? "" : op.kind), el("span","code",op.s));
+    const code=el("span","code");
+    const match=pattern && pattern.exec(op.s);
+    if(match){
+      code.append(op.s.slice(0,match.index),el("mark",null,match[0]),op.s.slice(match.index+match[0].length));
+    }else code.textContent=op.s;
+    box.append(el("span","op",op.kind === "=" ? "" : op.kind),code);
     return box;
   }
   if (split) {
@@ -578,6 +706,15 @@ function renderDiff(p) {
     for (const op of ops) frag.append(line(op));
   }
   view.append(frag);
+  if(pattern){
+    const mark=view.querySelector("mark");
+    if(mark){
+      const area=$("codeWrap");
+      area.scrollTop=Math.max(0,mark.getBoundingClientRect().top-area.getBoundingClientRect().top-64);
+    }else if(clipped){
+      $("note").textContent+=zh?" 命中内容位于预览之外。":" The match falls outside the preview.";
+    }
+  }
 }
 function markdown(rows) {
   const report = summary(rows);
@@ -599,8 +736,38 @@ $("guess").onchange = recompute;
 $("swap").onclick = () => { sequence++; books.reverse(); recompute(); };
 $("filter").onchange = () => {
   filter = $("filter").value; selected = 0;
-  $("items").scrollTop = $("items").scrollLeft = 0; drawList();
+  $("items").scrollTop = $("items").scrollLeft = 0; refreshReview();
 };
+function search(){
+  clearTimeout(searchTimer);
+  pattern=literalSearch($("search").value);selected=0;
+  $("items").scrollTop=$("items").scrollLeft=0;
+  refreshReview();
+}
+$("search").oninput = () => {
+  clearTimeout(searchTimer);
+  searchTimer=setTimeout(search,110);
+};
+$("search").onkeydown = e => {
+  if(e.isComposing)return;
+  if(e.key==="Escape"||e.key==="Enter"){
+    e.preventDefault();
+    if(e.key==="Escape")$("search").value="";
+    search();$("search").blur();
+    $("items").querySelector("[aria-current]")?.focus();
+  }
+};
+$("done").onclick = () => {
+  const row=visible[selected];
+  if(!row || !needsReview(row))return;
+  if(marked.has(row))marked.delete(row);else marked.add(row);
+  refreshReview();
+  const next=$("items").querySelector("[aria-current]");
+  if(next)next.scrollIntoView({block:"nearest",inline:"nearest"});
+};
+$("back").onclick=()=>choose(Math.max(0,batch-pageSize),true);
+$("forward").onclick=()=>choose(batch+pageSize,true);
+$("checklist").onclick=()=>save(reviewChecklist(result,marked),"text/markdown;charset=utf-8","notebook-checklist.md");
 $("prev").onclick = () => choose(selected-1,true);
 $("next").onclick = () => choose(selected+1,true);
 $("split").onclick = () => { split = true; choose(selected); };
@@ -615,8 +782,8 @@ $("accept").onclick = () => {
   try {
     const s = $("raw").value;
     if (new Blob([s]).size > limits.bytes) throw Error("bigBook");
-    const cells = parseNotebook(s);
-    sequence++; addBooks([[pasteSide,{name:"",cells}]]);
+    const book = readNotebook(s,"");
+    sequence++; addBooks([[pasteSide,book]]);
     $("modal").close();
   } catch (e) { $("pasteError").hidden = false; $("pasteError").textContent = issue(e); }
 };
@@ -640,8 +807,10 @@ document.addEventListener("drop",e=>{
   if (!$("modal").open) readFiles(e.dataTransfer.files,e.target.closest("#box1") ? 1 : 0);
 });
 document.addEventListener("keydown", e=>{
-  if ($("modal").open || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || $("work").hidden ||
+  if (e.isComposing || $("modal").open || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || $("work").hidden ||
       ["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)) return;
+  if(e.key==="/"){e.preventDefault();$("search").focus();$("search").select();return;}
+  if(e.key==="r" && !e.repeat && !$("done").hidden){e.preventDefault();$("done").click();return;}
   if (e.key === "j" || e.key === "k") {
     e.preventDefault(); choose(selected + (e.key === "j" ? 1 : -1),true);
   }

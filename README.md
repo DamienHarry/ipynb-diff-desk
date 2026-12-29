@@ -2,11 +2,11 @@
 
 **Compare two Jupyter notebooks, cell by cell, without reading the JSON.** Drop two `.ipynb` files into one local page. See the code and prose that changed, even when cells moved or outputs were regenerated.
 
-[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [**Download HTML**](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) · [Source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/tags/v1.0.0.zip) · [中文说明](#中文说明) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
+[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [v1.0.0 HTML](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) · [Current source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#中文说明) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
 
 [![The river notebook example edits A3, moves the chart from A5 to B6, removes A4 and adds B7.](example.svg)](https://damienharry.github.io/ipynb-diff-desk/)
 
-**Offline use** — Open the downloaded HTML in a browser. The [v1.0.0 release](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.0.0) includes the license and [SHA-256 checksum](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/SHA256SUMS.txt).
+**Offline use** — Choose **Save app** in the demo or extract the current ZIP and open `index.html`. The original v1.0.0 HTML predates the review checklist and source search. The [v1.0.0 release](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.0.0) includes the license and [SHA-256 checksum](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/SHA256SUMS.txt).
 
 ## Try it in a minute
 
@@ -22,6 +22,21 @@
 | Export step | One added cell at B7 |
 | Debug output statement | One removed cell at A4 |
 | Other cells | Four unchanged cells hidden by the default filter |
+
+## Review a pull request
+
+1. Press **/**, enter `head()` and press **Enter**. The search matches literal text on either side. The old code is highlighted even though it was deleted. Use **All cells** to include unchanged sources or **Uncertain matches** to check repeated text and positional guesses.
+2. Press **R** to mark the edit reviewed. Clear your search, select **To review**, then mark each remaining change. The checklist includes changes and potentially ambiguous pairings. Marking an item in this view advances to the next one.
+3. Download **Checklist** and paste its Markdown into a GitHub pull request. The file includes the whole review regardless of search or filter. It omits code, filenames, IDs, outputs, search text and attachment names.
+
+```md
+- [x] A3 → B3 · code · edited · id
+- [ ] A5 → B6 · code · moved · id
+```
+
+Checks live in memory only. Switching languages or display modes preserves them. Replacing or swapping files, changing the pairing rule, reloading or clearing the page starts a new review. Save the checklist first.
+
+The optional sharing notice counts cells with saved outputs or attachments and indicates widget metadata. These are hints about what the original files may contain. They never change the source comparison. Inspect both notebooks before sharing, including files with no notice. You can [check outputs from a terminal](https://github.com/DamienHarry/notebook-output-cleaner#check-notebooks-before-a-commit).
 
 ## How it decides what moved
 
@@ -45,14 +60,15 @@ Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. 
 
 ## 中文说明
 
-[下载单文件离线版](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html)后，用浏览器直接打开。也可以先用内置示例试用。
+如需审阅清单和源码搜索，请从在线示例选择「离线版」，或使用当前 ZIP。也可[下载旧版 v1.0.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html)后，用浏览器直接打开。也可以先用内置示例试用。
 
 在浏览器里比较两份 Jupyter 笔记本，只看源码和单元格类型，忽略输出、运行计数及元数据。可切换中英文、并排或合并视图。支持双文件拖放和粘贴 JSON。
 
-1. [打开示例](https://damienharry.github.io/ipynb-diff-desk/)或[下载 ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/tags/v1.0.0.zip)，解压后直接打开 `index.html`。
+1. [打开示例](https://damienharry.github.io/ipynb-diff-desk/)或[下载 ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip)，解压后直接打开 `index.html`。
 2. 左侧载入修改前版本，右侧载入修改后版本。按 J 和 K 切换单元格。
 3. 缺少稳定 ID 时，请核对标记为「推测修改」的内容。也可以关闭推测配对，逐项查看增删。
-4. 导出 Markdown 或 JSON 结构摘要。两种报告均省略文件名、源码、输出和单元格 ID。应用不会执行笔记本代码。
+4. 按 **/** 搜索两侧源码，**Enter** 定位，**R** 标记已审阅。选择「待审阅」逐项处理。可下载 Markdown 勾选清单，粘贴到 GitHub 拉取请求中。更换文件、交换顺序或更改配对规则会重置审阅进度。
+5. 如原件可能含有输出、附件或组件数据，页面会给出数量提示。导出 Markdown 或 JSON 结构摘要。两种报告均省略文件名、源码、输出和单元格 ID。应用不会执行笔记本代码。
 
 ## Contribute
 
