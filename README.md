@@ -4,11 +4,13 @@
 
 Compare two Jupyter notebooks cell by cell, [find a new error in code that never changed](https://damienharry.github.io/ipynb-diff-desk/#outputs), or [check a cleaned copy](https://damienharry.github.io/ipynb-diff-desk/#clean) before committing. One offline page. No kernel, upload or notebook execution.
 
-[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [v1.0.0 HTML](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) · [Current source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#chinese-guide) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
+[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [**Download HTML · v1.1.0**](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html) · [Current source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#chinese-guide) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
 
 [![The river notebook example edits A3, moves the chart from A5 to B6, removes A4 and adds B7.](example.svg)](https://damienharry.github.io/ipynb-diff-desk/)
 
-**Offline use** — Choose **Save app** in the demo or extract the current ZIP and open `index.html`. The original v1.0.0 HTML predates the review checklist, source search, saved-output, run-order and cleanup views. The [v1.0.0 release](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.0.0) includes the license and [SHA-256 checksum](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/SHA256SUMS.txt).
+**Offline use** · Download `ipynb-diff-desk.html` and open it in a modern browser for saved outputs, execution order and cleanup review. No installation is required. To use the current source ZIP, extract it and open `index.html`.
+
+[Release notes](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.1.0) · [SHA-256 checksums](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/SHA256SUMS.txt) · [Earlier versions](https://github.com/DamienHarry/ipynb-diff-desk/releases)
 
 ## The missing step
 
@@ -137,7 +139,9 @@ Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. 
 
 [试试两种过程](https://damienharry.github.io/ipynb-diff-desk/#points-zh)。两种顺序生成了完全相同的积分文件。把初值从 10 改成 11，试算却分别得到 62 和 64。文件中的编号可用于检查各种语言的执行顺序。试算只支持小型 Python 整数运算，并假设代码没改过、从空白会话开始，不能证明实际历史。[中文说明与命令行检查](docs/order.md#中文实操)
 
-使用在线示例中的「离线版」，或下载当前 ZIP。历史版本 v1.0.0 早于执行顺序、清理核对、审阅清单和输出对比功能。
+[**下载 v1.1.0 单文件版**](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html) · [版本说明](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.1.0) · [SHA-256 校验文件](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/SHA256SUMS.txt)
+
+下载后用现代浏览器直接打开，即可使用已保存输出、执行顺序和清理核对。若选择源码 ZIP，请先解压再打开 `index.html`。
 
 在浏览器里比较两份 Jupyter 笔记本。源码列表只看源码和单元格类型，「保存的输出」单独对比已存结果。可切换中英文、并排或合并视图。支持双文件拖放和粘贴 JSON。
 
