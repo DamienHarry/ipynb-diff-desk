@@ -4,16 +4,14 @@
 
 Both files have eight identical code cells. Both end with **200**. A saved fee of **160** falls to **140** in file order, and the reserve goes from **40** to **60**. Looking at the total alone misses the change.
 
-| File position | Source | Saved counter | Saved result | Fresh result |
-| --- | --- | --- | --- | --- |
-| C1 | `units = 10` | 1 | | |
-| C2 | `rate = 12` | 2 | | |
-| C3 | `rate += 2` | 4 | | |
-| C4 | `charge = units * rate` | 5 | | |
-| C5 | `charge` | 6 | 160 | 140 |
-| C6 | `reserve = 200 - charge` | 7 | | |
-| C7 | `reserve` | 8 | 40 | 60 |
-| C8 | `charge + reserve` | 9 | 200 | 200 |
+The file has four setup cells and three visible results.
+
+- C1 and C2 set `units = 10` and `rate = 12`. C3 adds two to the rate. C4 multiplies the two values to obtain the charge.
+- C5 shows the charge. The saved value is 160 and a fresh pass gives 140.
+- C6 subtracts the charge from 200. C7 shows the reserve. The saved value is 40 and a fresh pass gives 60.
+- C8 adds charge and reserve. Both passes give 200.
+
+The saved execution counters are `1, 2, 4, 5, 6, 7, 8, 9`.
 
 Select **Compare the fare files** to check [the saved notebook](../examples/order/fare-saved.ipynb) against [a fresh one](../examples/order/fare-fresh.ipynb). Open **Run order A** and then **Run order B**. Swapping the two in Compare keeps each order review with its own notebook. A strict reading failure such as a duplicate JSON key makes that side's shortcut unavailable.
 
@@ -26,11 +24,11 @@ The visible counters increase throughout the file. **#3 is missing.** Assume an 
 
 Pick **Total only**. Three paths work in this model.
 
-| #3 | Effect before #4 | Final fee | Final reserve | Total |
-| --- | --- | --- | --- | --- |
-| Idle | Rate stays 12 | 140 | 60 | 200 |
-| C3 | Rate becomes 14 | 160 | 40 | 200 |
-| C4 | A temporary fee of 120 is later replaced | 140 | 60 | 200 |
+| At #3 | Before #4 | Fee + reserve |
+| --- | --- | --- |
+| Idle | Rate stays 12 | 140 + 60 |
+| C3 | Rate becomes 14 | 160 + 40 |
+| C4 | Fee is 120 until #5 | 140 + 60 |
 
 The idle path has the fewest extra executions. The other possibilities still count toward **Compatible**. C1 and C2 already have their last executions. C5 through C8 read values that do not yet exist at #3.
 
@@ -72,11 +70,11 @@ node order.cjs --check-order examples/order/tax.ipynb
 node order.cjs --check - < examples/order/points.ipynb
 ```
 
-| Mode | Exit 0 | Exit 1 |
-| --- | --- | --- |
-| No flag | A readable notebook produced a report | Unused |
-| `--check-order` | At least one modeled code cell, exact consecutive counters 1 through N in file order and no conflicting output counter | A counter condition failed |
-| `--check` | Order passes, the arithmetic model found a history, at least one saved integer was checked and every saved value agrees with a complete fresh pass | Anything else, including unsupported syntax or insufficient evidence |
+- **No flag** prints a report and exits 0 for a readable notebook.
+- **`--check-order`** requires at least one modeled code cell, consecutive counters 1 through N in file order and no conflicting output counter.
+- **`--check`** also requires an arithmetic history with at least one saved integer and a complete fresh pass matching every saved value.
+
+Each check returns 0 if all its conditions hold, or 1 otherwise. That includes an arithmetic check rejected for unsupported syntax or insufficient evidence.
 
 Usage errors, unreadable files, invalid UTF-8, malformed notebook envelopes, duplicate keys and input limits exit **2**. An order-only pass can coexist with an error, an unsupported kernel or a stale value. Applying the arithmetic check to arbitrary notebooks would reject many valid projects.
 
