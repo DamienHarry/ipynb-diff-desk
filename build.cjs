@@ -18,7 +18,14 @@ function replace(text,open,data){
 let out=replace(page,'<script id="engine">',"\n"+engine);
 out=replace(out,'<script type="application/json" id="river">',sample);
 const cleanData=["staged","wrong-clean","clean"].map(n=>read("examples/"+n+".ipynb"));
+const orderData=["fare-saved","points","tax","fare-fresh"].map(n=>read("examples/order/"+n+".ipynb"));
 const blocks=[
+  ['<script type="application/json" id="orderExamples">',JSON.stringify(orderData).replaceAll("<","\\u003c")],
+  ['<script id="orderMath">',"\n"+read("lib/arithmetic.cjs")],
+  ['<script id="orderSpine">',"\n"+read("lib/order-spine.cjs")],
+  ['<script id="orderHistory">',"\n"+read("lib/history.cjs")],
+  ['<script id="orderEngine">',"\n"+read("lib/order.cjs")],
+  ['<script id="orderApp">',"\n"+read("lib/order-ui.js")],
   ['<script type="application/json" id="cleanExamples">',JSON.stringify(cleanData).replaceAll("<","\\u003c")],
   ['<script id="cleanEngine">',"\n"+read("lib/clean.cjs")],
   ['<script id="cleanApp">',"\n"+read("lib/cleanup-ui.js")]
@@ -28,6 +35,8 @@ for(const [marker,data] of blocks){
   out=replace(out,marker,data);
 }
 for(const [open,close,asset] of [
+  ["/* order styles */","/* end order styles */","lib/order.css"],
+  ["<!-- order pane -->","<!-- end order pane -->","lib/order.html"],
   ["/* clean styles */","/* end clean styles */","lib/cleanup.css"],
   ["<!-- clean pane -->","<!-- end clean pane -->","lib/cleanup.html"]
 ]){

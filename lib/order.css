@@ -1,0 +1,142 @@
+/* Execution order. Keep the counter strip readable with or without color. */
+#orderPane{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#orderPane h3{font-size:16px;margin:0 0 9px}
+#orderPane h2,#orderPane h3{text-wrap:balance}
+#deskModes{max-width:100%}
+#deskModes button,#orderSamples button{white-space:normal;line-height:1.24}
+#orderSamples{background:#e4ece7;flex-wrap:wrap}
+#orderSamples button,#orderPane .oTools button,#orderPane .oSamples .actions button{font-size:13px;min-height:34px;padding:7px 12px}
+.oSamples{margin-bottom:15px}
+.oHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.oPanel,#oEmpty,#oNotice{min-width:0;padding:20px 23px;background:#fff;border:1px solid #d4dfda;border-radius:15px;box-shadow:0 2px 4px #1a332d04}
+#oNotice{background:#fff6e5;border-color:#ebd5ae;color:#754016;margin-bottom:14px}
+#oEmpty{text-align:center;padding-block:56px;color:var(--soft)}
+#oHeadline{background:#143e39;color:#fcfffc;border-color:#1a413b;padding:21px 24px 18px}
+#oHeadline .oLead{flex:1 1 300px}
+#oKicker{color:#adddd0;font:600 12px/1.4 var(--mono);letter-spacing:.045em}
+#oHeadline h2{font-size:clamp(20px,2vw,27px);margin:5px 0 1px}
+#oDescription{font-size:14px;color:#e0efea;margin-top:8px;max-width:90ch}
+#oMetrics{display:flex;flex-wrap:wrap;gap:13px 0;align-items:stretch;max-width:100%}
+#oMetrics>div{padding:2px clamp(13px,1.8vw,30px);max-width:100%;border-left:1px solid #48716a}
+#oMetrics>div:last-child{padding-right:2px}
+#oMetrics b{display:block;font:600 23px/1.3 var(--mono);color:#fff8d8}
+#oMetrics span{display:block;font-size:12px;color:#c1e2d9;margin-top:2px}
+#oSteps{margin-top:18px}
+#oStrip,#oTrack{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+#oStrip button,#oTrack button{position:relative;text-align:left;min-width:0;max-width:100%;line-height:1.4}
+#oStrip button{background:#214e47;border-color:#49736a;padding:8px 12px;color:#f2fff9}
+#oStrip button.oGap{color:#ffe7aa;border-color:#ebb865;border-style:dashed;background:#405342}
+#oStrip button:hover,#oStrip button[aria-pressed=true]{background:#ddf7ec;color:#163f37;border-color:#a4dbcd}
+#oStrip button.oGap:hover,#oStrip button.oGap[aria-pressed=true]{background:#ffdf9a;color:#4b341a;border-color:#f5cf79;border-style:solid}
+#oStrip button:focus-visible,#oHeadline button:focus-visible{outline:3px solid #fee9a6}
+#oStrip button b,#oTrack button b{font:600 17px/1.4 var(--mono);display:block}
+#oStrip button span,#oTrack button span{display:block;font-size:12px;font-weight:500}
+#oStrip button[aria-pressed=true]::after,#oTrack button[aria-pressed=true]::after{content:"";position:absolute;bottom:5px;right:5px;width:6px;height:6px;border-radius:50%;background:currentColor}
+#oSteps>.bar{margin-top:9px}
+#oLegend,#oStepPager{font-size:12px;color:#c9e5df}
+#oCaution{margin-top:11px;color:#c9e5df;font-size:13px;border-top:1px solid #41675f;padding-top:11px}
+#oStepPager button{background:#315e56;color:#f4fff9;border-color:#669088;padding:3px 8px;font-size:12px;min-height:30px}
+.oColumns{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:16px;margin-top:16px}
+#orderPane .oColumns.one{grid-template-columns:minmax(0,1fr)}
+.oHelp,#oRecordedMeta,#oTrackPager,#oCoverage{font-size:13px;color:var(--soft)}
+#orderPane .oHelp{margin-top:8px}
+#oSelected,#oKind{border-radius:6px;padding:3px 8px;font-size:12px;color:#075340;background:#e7f3ed;font-weight:650}
+#oInspector.isGap #oKind{color:#7b440e;background:#fff2d6}
+#oValues{margin:12px 0;max-height:290px;overflow:auto}
+.oTable{border-collapse:collapse;width:100%;text-align:right;table-layout:fixed}
+.oTable th,.oTable td{padding:9px 10px;border-bottom:1px solid #e2eae6;vertical-align:middle}
+.oTable th{text-align:right;font-size:12px;font-weight:570;color:var(--soft)}
+.oTable th:first-child,.oTable td:first-child{text-align:left;padding-left:4px}
+.oTable th:last-child,.oTable td:last-child{padding-right:5px}
+.oTable td{font:540 15px/1.5 var(--mono)}
+.oTable td label{display:flex;align-items:center;gap:8px;user-select:none;cursor:pointer}
+.oTable input{margin:2px;accent-color:var(--green);width:17px;height:17px}
+.oTable td.oDelta{color:#963e09;font-weight:670}
+.oTable td.oEqual{color:#116654}
+.oTable .oOff{background:#f6f7f6;color:#586865}
+.oTable .oOff td{text-decoration:line-through}
+#oAction{margin:14px 0 10px;background:#eff5f2;padding:13px 14px;border-radius:9px;border-left:3px solid #589381;font:600 15px/1.55 var(--mono);white-space:pre-wrap}
+#oInspector.isGap #oAction{background:#fff6e2;border-color:#d99534;color:#63421c}
+#oDetails>div{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid #e7edea}
+#oDetails span{flex:none;color:var(--soft);font-size:13px}
+#oDetails code{flex:auto;text-align:right;font:600 14px/1.55 var(--mono)}
+#oChoice{font-size:13px;color:var(--soft);margin-top:11px}
+#orderPane input[type=text]{width:7em;min-width:0;max-width:100%;background:white;border:1px solid #b8ccc2;border-radius:6px;padding:6px 10px;font:500 15px/1.45 var(--mono)}
+#oPathPicker{font-size:13px;margin-top:12px}
+#oPathPicker input[type=text]{width:4em}
+#oPathPicker button,#oProbe button,#oTrackPager button{min-height:32px;font-size:13px;padding:6px 9px}
+#oOmit{margin-top:14px;padding:10px 12px;background:#f5f8f6;border-radius:9px}
+#orderPane #oOmit h3{font-size:14px;margin:0 0 6px}
+#oFallout{display:flex;flex-wrap:wrap;align-items:center;gap:6px 17px;max-height:158px;overflow:auto;color:#67401b}
+#oFallout code{font:560 14px/1.5 var(--mono)}
+#oProbe{border-top:1px solid var(--line);padding-top:15px;margin-top:14px}
+#oSeedName{font:600 14px/1.4 var(--mono)}
+#oResult{font-size:14px;margin-top:9px;color:#155649}
+#oCounters,#oWarnings{margin-top:16px}
+#oWarnings li{font-size:14px;padding-block:3px}
+#oProblems{margin-bottom:0;padding-inline-start:21px}
+#oFacts{margin:12px 0}
+#oFacts p{margin-top:5px;font-size:14px}
+#oTrack{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+#oTrack button{padding:8px 10px;color:#31524c}
+#oTrack button b{margin-block:3px}
+#oTrack button.oSome{border-color:#bfd2e2;background:#f1f6fc;color:#315678}
+#oTrack button.oNone{border-color:#f1d4a2;background:#fff8ea;color:#75461d}
+#oTrack button.oMissing{border-style:dashed}
+#oTrack button[aria-pressed=true]{border-color:#247465;box-shadow:inset 0 0 0 1px #247465}
+#oConflict{font-size:14px;margin-top:12px;color:#1c5346}
+#oConflict:empty{display:none}
+#oTrackPager{margin-top:11px}
+.oExport{margin:16px 0 0}
+#orderPane .oExport p{margin-top:0}
+@media(max-width:1100px){
+  #deskModes button{padding-inline:10px}
+  #oHeadline .bar:first-child{align-items:start}
+  .oPanel{padding:18px}
+  #oHeadline{padding:18px 20px}
+  .oColumns{gap:12px}
+  #oStrip,#oTrack{gap:7px}
+}
+@media(max-width:850px){
+  .oColumns{grid-template-columns:minmax(0,1fr)}
+  #oMetrics{flex:1 0 100%}
+  #oMetrics>div:first-child{padding-left:0;border-left:none}
+  #oStrip{grid-template-columns:repeat(auto-fit,minmax(65px,1fr))}
+  #oStrip button{padding:7px 9px}
+  #orderPane button{min-height:38px}
+}
+@media(max-width:580px){
+  #deskModes button{padding:6px 4px;font-size:13px}
+  .oPanel,#oHeadline{padding:14px;border-radius:12px}
+  .oColumns,#oCounters,#oWarnings{margin-top:12px}
+  #orderSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%}
+  .oSamples>.actions{width:100%;justify-content:space-between}
+  #orderPane .oSamples button{padding:6px;font-size:12px}
+  #orderPane h2{font-size:17px}
+  #oHeadline h2{font-size:21px}
+  #oHeadline .oLead{flex-basis:100%}
+  #oStrip{grid-template-columns:repeat(auto-fit,minmax(51px,1fr));gap:6px}
+  #oStrip button{padding:6px 7px}
+  #oStrip button b,#oTrack button b{font-size:15px}
+  #oTrack{grid-template-columns:repeat(auto-fit,minmax(73px,1fr))}
+  #oMetrics b{font-size:19px}
+  #oMetrics>div{padding:0 10px}
+  #oMetrics span{font-size:11px}
+  .oTable td{font-size:14px}
+  .oTable th,.oTable td{padding:8px 4px}
+  #oValues .oTable th:first-child{width:25%}
+  .oTable td label{gap:4px}
+  .oTable input{width:16px;height:16px}
+  #oDetails code,#oAction{font-size:13px}
+  #oAction{padding:10px 12px}
+  #orderPane .oHelp,#oFacts p,#oDescription,#oCaution{font-size:13px}
+}
+@media(max-width:360px){
+  #deskModes button{font-size:12px;padding-inline:2px}
+  #oMetrics{gap:8px}
+  #oMetrics>div{padding:0 4px}
+  #oStrip{grid-template-columns:repeat(auto-fit,minmax(43px,1fr))}
+}
+@media(forced-colors:active){
+  #oStrip button[aria-pressed=true],#oTrack button[aria-pressed=true]{outline:2px solid Highlight}
+}

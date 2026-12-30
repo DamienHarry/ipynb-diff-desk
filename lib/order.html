@@ -1,0 +1,109 @@
+<div id="orderPane" hidden>
+  <section class="bar hero">
+    <div><h1 data-o="heading"></h1><p data-o="intro"></p></div>
+    <div class="actions">
+      <input type="file" id="orderFile" accept=".ipynb,.json" hidden>
+      <button class="solid" id="orderPick" data-o="open"></button>
+      <button id="orderReset" data-o="reset"></button>
+    </div>
+  </section>
+  <div class="bar oSamples">
+    <div id="orderSamples" class="flex reviewSwitch">
+      <button id="oFare" data-o="fare"></button>
+      <button id="oPoints" data-o="points"></button>
+      <button id="oTax" data-o="tax"></button>
+      <button id="oFresh" data-o="fresh"></button>
+    </div>
+    <div class="actions">
+      <button id="oPair" class="clear" data-o="pair"></button>
+      <button id="oDownload" data-o="download"></button>
+    </div>
+  </div>
+  <div id="oNotice" role="alert" hidden></div>
+  <div id="oEmpty" data-o="emptyState" hidden></div>
+  <div id="oResults" hidden>
+    <section id="oHeadline" class="oPanel">
+      <div class="bar">
+        <div class="oLead"><span id="oKicker"></span><h2 id="oVerdict"></h2></div>
+        <div id="oMetrics"></div>
+      </div>
+      <p id="oDescription"></p>
+      <div id="oSteps" hidden>
+        <div id="oStrip"></div>
+        <div class="bar">
+          <div id="oLegend"></div>
+          <div class="actions" id="oStepPager">
+            <button id="oEarlier" data-o="before"></button>
+            <span id="oRange"></span>
+            <button id="oLater" data-o="after"></button>
+          </div>
+        </div>
+      </div>
+      <p id="oCaution"></p>
+    </section>
+    <div id="oLive" role="status" aria-live="polite" class="oHidden"></div>
+    <div class="oColumns" id="oColumns">
+      <section id="oEvidence" class="oPanel">
+        <div class="bar"><h2 data-o="evidence"></h2><span id="oSelected"></span></div>
+        <p class="oHelp" data-o="toggle"></p>
+        <div id="oValues"></div>
+        <div class="bar oTools">
+          <div class="actions">
+            <button id="oAll" data-o="all"></button>
+            <button id="oLast"></button>
+          </div>
+          <span id="oCoverage"></span>
+        </div>
+        <p class="oHelp" id="oFreshHint"></p>
+        <div id="oProbe" hidden>
+          <h3 data-o="probe"></h3>
+          <div class="actions">
+            <label for="oSeed" id="oSeedName"></label><input id="oSeed" type="text" inputmode="text" maxlength="101" spellcheck="false" autocomplete="off">
+            <button id="oSeedReset" data-o="original"></button>
+          </div>
+          <div id="oResult" aria-live="polite"></div>
+          <p class="oHelp" data-o="probeCaution"></p>
+        </div>
+      </section>
+      <section id="oInspector" class="oPanel">
+        <div class="bar"><h2 id="oFocus"></h2><span id="oKind"></span></div>
+        <div id="oPathPicker" class="actions" hidden>
+          <button id="oPrevPath" data-o="prevPath"></button>
+          <label><span data-o="path"></span> <input type="text" inputmode="numeric" maxlength="30" autocomplete="off" id="oRank"></label>
+          <span id="oRankMax"></span><button id="oGoPath" data-o="go"></button>
+          <button id="oNextPath" data-o="nextPath"></button>
+        </div>
+        <p class="oHelp" id="oRankNote" role="alert" hidden></p>
+        <div id="oAction"></div>
+        <div id="oDetails"></div>
+        <div id="oChoice"></div>
+        <div id="oOmit" hidden>
+          <h3 data-o="omit"></h3>
+          <div id="oFallout"></div>
+        </div>
+      </section>
+    </div>
+    <section id="oWarnings" class="oPanel" hidden>
+      <h2 data-o="why"></h2>
+      <ul id="oProblems"></ul>
+    </section>
+    <section id="oCounters" class="oPanel">
+      <div class="bar"><h2 data-o="recorded"></h2><span id="oRecordedMeta"></span></div>
+      <div id="oFacts"></div>
+      <div id="oTrack"></div>
+      <div class="bar" id="oTrackPager">
+        <button id="oPrevTrack" data-o="prev"></button><span id="oTrackRange"></span>
+        <button id="oNextTrack" data-o="next"></button>
+      </div>
+      <div id="oConflict" aria-live="polite"></div>
+      <p class="oHelp" data-o="counterHelp"></p>
+    </section>
+    <div class="bar oExport"><p class="oHelp" data-o="private"></p><button id="oCounts" data-o="json"></button></div>
+  </div>
+  <footer>
+    <div class="bar"><p data-o="privacy"></p><a href="https://github.com/DamienHarry/ipynb-diff-desk/blob/main/docs/order.md" target="_blank" rel="noopener noreferrer" data-o="guide"></a></div>
+    <details id="oHelp"><summary data-o="help"></summary>
+      <p data-o="model"></p><p data-o="limits"></p><p data-o="holes"></p><p data-o="real"></p>
+    </details>
+  </footer>
+</div>

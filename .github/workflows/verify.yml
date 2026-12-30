@@ -2,9 +2,9 @@ name: Verify and package
 on:
   push:
     branches: [main]
-    paths: [index.html, test.cjs, outputs.test.cjs, outputs.cjs, clean.test.cjs, verify-clean.cjs, "lib/**", build.cjs, docs/outputs.json, "examples/**", .github/workflows/verify.yml]
+    paths: [index.html, test.cjs, outputs.test.cjs, outputs.cjs, clean.test.cjs, verify-clean.cjs, order.cjs, order.test.cjs, dev/order_oracle.cjs, "lib/**", build.cjs, docs/outputs.json, "examples/**", .github/workflows/verify.yml]
   pull_request:
-    paths: [index.html, test.cjs, outputs.test.cjs, outputs.cjs, clean.test.cjs, verify-clean.cjs, "lib/**", build.cjs, docs/outputs.json, "examples/**", .github/workflows/verify.yml]
+    paths: [index.html, test.cjs, outputs.test.cjs, outputs.cjs, clean.test.cjs, verify-clean.cjs, order.cjs, order.test.cjs, dev/order_oracle.cjs, "lib/**", build.cjs, docs/outputs.json, "examples/**", .github/workflows/verify.yml]
   workflow_dispatch:
     inputs:
       tag:
@@ -49,6 +49,11 @@ jobs:
             else
               node --test test.cjs outputs.test.cjs clean.test.cjs
               node verify-clean.cjs examples/staged.ipynb examples/clean.ipynb
+              if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || -f order.test.cjs ]]; then
+                node --test order.test.cjs
+                node dev/order_oracle.cjs
+                node order.cjs --check examples/order/fare-fresh.ipynb
+              fi
             fi
           fi
 

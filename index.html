@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Compare Jupyter source and saved results. Clean a notebook offline and verify that the copy kept its code and attachments.">
+<meta name="description" content="Compare Jupyter source and saved results, investigate execution order and verify a cleaned copy offline.">
 <meta name="color-scheme" content="light">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Notebook Diff Desk · Compare .ipynb files locally</title>
@@ -300,6 +300,150 @@ html[lang=zh] #copyStatus h3,html[lang=zh] .fileSaving{letter-spacing:0}
   .itemSize span:before,.byteRail i{border:1px solid CanvasText}
 }
 /* end clean styles */
+/* order styles */
+/* Execution order. Keep the counter strip readable with or without color. */
+#orderPane{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#orderPane h3{font-size:16px;margin:0 0 9px}
+#orderPane h2,#orderPane h3{text-wrap:balance}
+#deskModes{max-width:100%}
+#deskModes button,#orderSamples button{white-space:normal;line-height:1.24}
+#orderSamples{background:#e4ece7;flex-wrap:wrap}
+#orderSamples button,#orderPane .oTools button,#orderPane .oSamples .actions button{font-size:13px;min-height:34px;padding:7px 12px}
+.oSamples{margin-bottom:15px}
+.oHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.oPanel,#oEmpty,#oNotice{min-width:0;padding:20px 23px;background:#fff;border:1px solid #d4dfda;border-radius:15px;box-shadow:0 2px 4px #1a332d04}
+#oNotice{background:#fff6e5;border-color:#ebd5ae;color:#754016;margin-bottom:14px}
+#oEmpty{text-align:center;padding-block:56px;color:var(--soft)}
+#oHeadline{background:#143e39;color:#fcfffc;border-color:#1a413b;padding:21px 24px 18px}
+#oHeadline .oLead{flex:1 1 300px}
+#oKicker{color:#adddd0;font:600 12px/1.4 var(--mono);letter-spacing:.045em}
+#oHeadline h2{font-size:clamp(20px,2vw,27px);margin:5px 0 1px}
+#oDescription{font-size:14px;color:#e0efea;margin-top:8px;max-width:90ch}
+#oMetrics{display:flex;flex-wrap:wrap;gap:13px 0;align-items:stretch;max-width:100%}
+#oMetrics>div{padding:2px clamp(13px,1.8vw,30px);max-width:100%;border-left:1px solid #48716a}
+#oMetrics>div:last-child{padding-right:2px}
+#oMetrics b{display:block;font:600 23px/1.3 var(--mono);color:#fff8d8}
+#oMetrics span{display:block;font-size:12px;color:#c1e2d9;margin-top:2px}
+#oSteps{margin-top:18px}
+#oStrip,#oTrack{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+#oStrip button,#oTrack button{position:relative;text-align:left;min-width:0;max-width:100%;line-height:1.4}
+#oStrip button{background:#214e47;border-color:#49736a;padding:8px 12px;color:#f2fff9}
+#oStrip button.oGap{color:#ffe7aa;border-color:#ebb865;border-style:dashed;background:#405342}
+#oStrip button:hover,#oStrip button[aria-pressed=true]{background:#ddf7ec;color:#163f37;border-color:#a4dbcd}
+#oStrip button.oGap:hover,#oStrip button.oGap[aria-pressed=true]{background:#ffdf9a;color:#4b341a;border-color:#f5cf79;border-style:solid}
+#oStrip button:focus-visible,#oHeadline button:focus-visible{outline:3px solid #fee9a6}
+#oStrip button b,#oTrack button b{font:600 17px/1.4 var(--mono);display:block}
+#oStrip button span,#oTrack button span{display:block;font-size:12px;font-weight:500}
+#oStrip button[aria-pressed=true]::after,#oTrack button[aria-pressed=true]::after{content:"";position:absolute;bottom:5px;right:5px;width:6px;height:6px;border-radius:50%;background:currentColor}
+#oSteps>.bar{margin-top:9px}
+#oLegend,#oStepPager{font-size:12px;color:#c9e5df}
+#oCaution{margin-top:11px;color:#c9e5df;font-size:13px;border-top:1px solid #41675f;padding-top:11px}
+#oStepPager button{background:#315e56;color:#f4fff9;border-color:#669088;padding:3px 8px;font-size:12px;min-height:30px}
+.oColumns{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:16px;margin-top:16px}
+#orderPane .oColumns.one{grid-template-columns:minmax(0,1fr)}
+.oHelp,#oRecordedMeta,#oTrackPager,#oCoverage{font-size:13px;color:var(--soft)}
+#orderPane .oHelp{margin-top:8px}
+#oSelected,#oKind{border-radius:6px;padding:3px 8px;font-size:12px;color:#075340;background:#e7f3ed;font-weight:650}
+#oInspector.isGap #oKind{color:#7b440e;background:#fff2d6}
+#oValues{margin:12px 0;max-height:290px;overflow:auto}
+.oTable{border-collapse:collapse;width:100%;text-align:right;table-layout:fixed}
+.oTable th,.oTable td{padding:9px 10px;border-bottom:1px solid #e2eae6;vertical-align:middle}
+.oTable th{text-align:right;font-size:12px;font-weight:570;color:var(--soft)}
+.oTable th:first-child,.oTable td:first-child{text-align:left;padding-left:4px}
+.oTable th:last-child,.oTable td:last-child{padding-right:5px}
+.oTable td{font:540 15px/1.5 var(--mono)}
+.oTable td label{display:flex;align-items:center;gap:8px;user-select:none;cursor:pointer}
+.oTable input{margin:2px;accent-color:var(--green);width:17px;height:17px}
+.oTable td.oDelta{color:#963e09;font-weight:670}
+.oTable td.oEqual{color:#116654}
+.oTable .oOff{background:#f6f7f6;color:#586865}
+.oTable .oOff td{text-decoration:line-through}
+#oAction{margin:14px 0 10px;background:#eff5f2;padding:13px 14px;border-radius:9px;border-left:3px solid #589381;font:600 15px/1.55 var(--mono);white-space:pre-wrap}
+#oInspector.isGap #oAction{background:#fff6e2;border-color:#d99534;color:#63421c}
+#oDetails>div{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid #e7edea}
+#oDetails span{flex:none;color:var(--soft);font-size:13px}
+#oDetails code{flex:auto;text-align:right;font:600 14px/1.55 var(--mono)}
+#oChoice{font-size:13px;color:var(--soft);margin-top:11px}
+#orderPane input[type=text]{width:7em;min-width:0;max-width:100%;background:white;border:1px solid #b8ccc2;border-radius:6px;padding:6px 10px;font:500 15px/1.45 var(--mono)}
+#oPathPicker{font-size:13px;margin-top:12px}
+#oPathPicker input[type=text]{width:4em}
+#oPathPicker button,#oProbe button,#oTrackPager button{min-height:32px;font-size:13px;padding:6px 9px}
+#oOmit{margin-top:14px;padding:10px 12px;background:#f5f8f6;border-radius:9px}
+#orderPane #oOmit h3{font-size:14px;margin:0 0 6px}
+#oFallout{display:flex;flex-wrap:wrap;align-items:center;gap:6px 17px;max-height:158px;overflow:auto;color:#67401b}
+#oFallout code{font:560 14px/1.5 var(--mono)}
+#oProbe{border-top:1px solid var(--line);padding-top:15px;margin-top:14px}
+#oSeedName{font:600 14px/1.4 var(--mono)}
+#oResult{font-size:14px;margin-top:9px;color:#155649}
+#oCounters,#oWarnings{margin-top:16px}
+#oWarnings li{font-size:14px;padding-block:3px}
+#oProblems{margin-bottom:0;padding-inline-start:21px}
+#oFacts{margin:12px 0}
+#oFacts p{margin-top:5px;font-size:14px}
+#oTrack{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+#oTrack button{padding:8px 10px;color:#31524c}
+#oTrack button b{margin-block:3px}
+#oTrack button.oSome{border-color:#bfd2e2;background:#f1f6fc;color:#315678}
+#oTrack button.oNone{border-color:#f1d4a2;background:#fff8ea;color:#75461d}
+#oTrack button.oMissing{border-style:dashed}
+#oTrack button[aria-pressed=true]{border-color:#247465;box-shadow:inset 0 0 0 1px #247465}
+#oConflict{font-size:14px;margin-top:12px;color:#1c5346}
+#oConflict:empty{display:none}
+#oTrackPager{margin-top:11px}
+.oExport{margin:16px 0 0}
+#orderPane .oExport p{margin-top:0}
+@media(max-width:1100px){
+  #deskModes button{padding-inline:10px}
+  #oHeadline .bar:first-child{align-items:start}
+  .oPanel{padding:18px}
+  #oHeadline{padding:18px 20px}
+  .oColumns{gap:12px}
+  #oStrip,#oTrack{gap:7px}
+}
+@media(max-width:850px){
+  .oColumns{grid-template-columns:minmax(0,1fr)}
+  #oMetrics{flex:1 0 100%}
+  #oMetrics>div:first-child{padding-left:0;border-left:none}
+  #oStrip{grid-template-columns:repeat(auto-fit,minmax(65px,1fr))}
+  #oStrip button{padding:7px 9px}
+  #orderPane button{min-height:38px}
+}
+@media(max-width:580px){
+  #deskModes button{padding:6px 4px;font-size:13px}
+  .oPanel,#oHeadline{padding:14px;border-radius:12px}
+  .oColumns,#oCounters,#oWarnings{margin-top:12px}
+  #orderSamples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;width:100%}
+  .oSamples>.actions{width:100%;justify-content:space-between}
+  #orderPane .oSamples button{padding:6px;font-size:12px}
+  #orderPane h2{font-size:17px}
+  #oHeadline h2{font-size:21px}
+  #oHeadline .oLead{flex-basis:100%}
+  #oStrip{grid-template-columns:repeat(auto-fit,minmax(51px,1fr));gap:6px}
+  #oStrip button{padding:6px 7px}
+  #oStrip button b,#oTrack button b{font-size:15px}
+  #oTrack{grid-template-columns:repeat(auto-fit,minmax(73px,1fr))}
+  #oMetrics b{font-size:19px}
+  #oMetrics>div{padding:0 10px}
+  #oMetrics span{font-size:11px}
+  .oTable td{font-size:14px}
+  .oTable th,.oTable td{padding:8px 4px}
+  #oValues .oTable th:first-child{width:25%}
+  .oTable td label{gap:4px}
+  .oTable input{width:16px;height:16px}
+  #oDetails code,#oAction{font-size:13px}
+  #oAction{padding:10px 12px}
+  #orderPane .oHelp,#oFacts p,#oDescription,#oCaution{font-size:13px}
+}
+@media(max-width:360px){
+  #deskModes button{font-size:12px;padding-inline:2px}
+  #oMetrics{gap:8px}
+  #oMetrics>div{padding:0 4px}
+  #oStrip{grid-template-columns:repeat(auto-fit,minmax(43px,1fr))}
+}
+@media(forced-colors:active){
+  #oStrip button[aria-pressed=true],#oTrack button[aria-pressed=true]{outline:2px solid Highlight}
+}
+/* end order styles */
 </style>
 </head>
 <body>
@@ -310,6 +454,7 @@ html[lang=zh] #copyStatus h3,html[lang=zh] .fileSaving{letter-spacing:0}
   </div>
   <div class="reviewSwitch flex" id="deskModes">
     <button id="toCompare" data-c="diff" aria-pressed="true"></button>
+    <button id="toOrder" data-o="tab" aria-pressed="false"></button>
     <button id="toCleanup" data-c="clean" aria-pressed="false"></button>
   </div>
   <div class="actions"><span class="privacy" data-i="local"></span><button class="clear" id="lang"></button><button id="offline" data-i="offline"></button></div>
@@ -463,6 +608,117 @@ html[lang=zh] #copyStatus h3,html[lang=zh] .fileSaving{letter-spacing:0}
   </footer>
 </div>
 <!-- end clean pane -->
+<!-- order pane -->
+<div id="orderPane" hidden>
+  <section class="bar hero">
+    <div><h1 data-o="heading"></h1><p data-o="intro"></p></div>
+    <div class="actions">
+      <input type="file" id="orderFile" accept=".ipynb,.json" hidden>
+      <button class="solid" id="orderPick" data-o="open"></button>
+      <button id="orderReset" data-o="reset"></button>
+    </div>
+  </section>
+  <div class="bar oSamples">
+    <div id="orderSamples" class="flex reviewSwitch">
+      <button id="oFare" data-o="fare"></button>
+      <button id="oPoints" data-o="points"></button>
+      <button id="oTax" data-o="tax"></button>
+      <button id="oFresh" data-o="fresh"></button>
+    </div>
+    <div class="actions">
+      <button id="oPair" class="clear" data-o="pair"></button>
+      <button id="oDownload" data-o="download"></button>
+    </div>
+  </div>
+  <div id="oNotice" role="alert" hidden></div>
+  <div id="oEmpty" data-o="emptyState" hidden></div>
+  <div id="oResults" hidden>
+    <section id="oHeadline" class="oPanel">
+      <div class="bar">
+        <div class="oLead"><span id="oKicker"></span><h2 id="oVerdict"></h2></div>
+        <div id="oMetrics"></div>
+      </div>
+      <p id="oDescription"></p>
+      <div id="oSteps" hidden>
+        <div id="oStrip"></div>
+        <div class="bar">
+          <div id="oLegend"></div>
+          <div class="actions" id="oStepPager">
+            <button id="oEarlier" data-o="before"></button>
+            <span id="oRange"></span>
+            <button id="oLater" data-o="after"></button>
+          </div>
+        </div>
+      </div>
+      <p id="oCaution"></p>
+    </section>
+    <div id="oLive" role="status" aria-live="polite" class="oHidden"></div>
+    <div class="oColumns" id="oColumns">
+      <section id="oEvidence" class="oPanel">
+        <div class="bar"><h2 data-o="evidence"></h2><span id="oSelected"></span></div>
+        <p class="oHelp" data-o="toggle"></p>
+        <div id="oValues"></div>
+        <div class="bar oTools">
+          <div class="actions">
+            <button id="oAll" data-o="all"></button>
+            <button id="oLast"></button>
+          </div>
+          <span id="oCoverage"></span>
+        </div>
+        <p class="oHelp" id="oFreshHint"></p>
+        <div id="oProbe" hidden>
+          <h3 data-o="probe"></h3>
+          <div class="actions">
+            <label for="oSeed" id="oSeedName"></label><input id="oSeed" type="text" inputmode="text" maxlength="101" spellcheck="false" autocomplete="off">
+            <button id="oSeedReset" data-o="original"></button>
+          </div>
+          <div id="oResult" aria-live="polite"></div>
+          <p class="oHelp" data-o="probeCaution"></p>
+        </div>
+      </section>
+      <section id="oInspector" class="oPanel">
+        <div class="bar"><h2 id="oFocus"></h2><span id="oKind"></span></div>
+        <div id="oPathPicker" class="actions" hidden>
+          <button id="oPrevPath" data-o="prevPath"></button>
+          <label><span data-o="path"></span> <input type="text" inputmode="numeric" maxlength="30" autocomplete="off" id="oRank"></label>
+          <span id="oRankMax"></span><button id="oGoPath" data-o="go"></button>
+          <button id="oNextPath" data-o="nextPath"></button>
+        </div>
+        <p class="oHelp" id="oRankNote" role="alert" hidden></p>
+        <div id="oAction"></div>
+        <div id="oDetails"></div>
+        <div id="oChoice"></div>
+        <div id="oOmit" hidden>
+          <h3 data-o="omit"></h3>
+          <div id="oFallout"></div>
+        </div>
+      </section>
+    </div>
+    <section id="oWarnings" class="oPanel" hidden>
+      <h2 data-o="why"></h2>
+      <ul id="oProblems"></ul>
+    </section>
+    <section id="oCounters" class="oPanel">
+      <div class="bar"><h2 data-o="recorded"></h2><span id="oRecordedMeta"></span></div>
+      <div id="oFacts"></div>
+      <div id="oTrack"></div>
+      <div class="bar" id="oTrackPager">
+        <button id="oPrevTrack" data-o="prev"></button><span id="oTrackRange"></span>
+        <button id="oNextTrack" data-o="next"></button>
+      </div>
+      <div id="oConflict" aria-live="polite"></div>
+      <p class="oHelp" data-o="counterHelp"></p>
+    </section>
+    <div class="bar oExport"><p class="oHelp" data-o="private"></p><button id="oCounts" data-o="json"></button></div>
+  </div>
+  <footer>
+    <div class="bar"><p data-o="privacy"></p><a href="https://github.com/DamienHarry/ipynb-diff-desk/blob/main/docs/order.md" target="_blank" rel="noopener noreferrer" data-o="guide"></a></div>
+    <details id="oHelp"><summary data-o="help"></summary>
+      <p data-o="model"></p><p data-o="limits"></p><p data-o="holes"></p><p data-o="real"></p>
+    </details>
+  </footer>
+</div>
+<!-- end order pane -->
 </main>
 <dialog id="modal">
   <h2 id="pasteTitle"></h2>
@@ -721,6 +977,1031 @@ const CleanReview=(()=>{
 })();
 if(typeof module!=="undefined"&&module.exports)module.exports=CleanReview;
 </script>
+<script type="application/json" id="orderExamples">["{\n \"cells\": [\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 1,\n   \"id\": \"cell-1\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"units = 10\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 2,\n   \"id\": \"cell-2\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"rate = 12\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 4,\n   \"id\": \"cell-3\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"rate += 2\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 5,\n   \"id\": \"cell-4\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"charge = units * rate\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 6,\n   \"id\": \"cell-5\",\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"data\": {\n      \"text/plain\": [\n       \"160\"\n      ]\n     },\n     \"execution_count\": 6,\n     \"metadata\": {},\n     \"output_type\": \"execute_result\"\n    }\n   ],\n   \"source\": [\n    \"charge\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 7,\n   \"id\": \"cell-6\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"reserve = 200 - charge\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 8,\n   \"id\": \"cell-7\",\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"data\": {\n      \"text/plain\": [\n       \"40\"\n      ]\n     },\n     \"execution_count\": 8,\n     \"metadata\": {},\n     \"output_type\": \"execute_result\"\n    }\n   ],\n   \"source\": [\n    \"reserve\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 9,\n   \"id\": \"cell-8\",\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"data\": {\n      \"text/plain\": [\n       \"200\"\n      ]\n     },\n     \"execution_count\": 9,\n     \"metadata\": {},\n     \"output_type\": \"execute_result\"\n    }\n   ],\n   \"source\": [\n    \"charge + reserve\"\n   ]\n  }\n ],\n \"metadata\": {\n  \"language_info\": {\n   \"name\": \"python\"\n  }\n },\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n","{\n \"cells\": [\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 1,\n   \"id\": \"cell-1\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"points = 10\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 3,\n   \"id\": \"cell-2\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"points += 10\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 4,\n   \"id\": \"cell-3\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"points *= 2\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 5,\n   \"id\": \"cell-4\",\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"data\": {\n      \"text/plain\": [\n       \"60\"\n      ]\n     },\n     \"execution_count\": 5,\n     \"metadata\": {},\n     \"output_type\": \"execute_result\"\n    }\n   ],\n   \"source\": [\n    \"points\"\n   ]\n  }\n ],\n \"metadata\": {\n  \"language_info\": {\n   \"name\": \"python\"\n  }\n },\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n","{\n \"cells\": [\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 1,\n   \"id\": \"cell-1\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"rate = 5\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 4,\n   \"id\": \"cell-2\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"rate = 8\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 2,\n   \"id\": \"cell-3\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"tax = rate * 2\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 3,\n   \"id\": \"cell-4\",\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"data\": {\n      \"text/plain\": [\n       \"10\"\n      ]\n     },\n     \"execution_count\": 3,\n     \"metadata\": {},\n     \"output_type\": \"execute_result\"\n    }\n   ],\n   \"source\": [\n    \"tax\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 5,\n   \"id\": \"cell-5\",\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"data\": {\n      \"text/plain\": [\n       \"110\"\n      ]\n     },\n     \"execution_count\": 5,\n     \"metadata\": {},\n     \"output_type\": \"execute_result\"\n    }\n   ],\n   \"source\": [\n    \"100 + tax\"\n   ]\n  }\n ],\n \"metadata\": {\n  \"language_info\": {\n   \"name\": \"python\"\n  }\n },\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n","{\n \"cells\": [\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 1,\n   \"id\": \"cell-1\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"units = 10\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 2,\n   \"id\": \"cell-2\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"rate = 12\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 3,\n   \"id\": \"cell-3\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"rate += 2\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 4,\n   \"id\": \"cell-4\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"charge = units * rate\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 5,\n   \"id\": \"cell-5\",\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"data\": {\n      \"text/plain\": [\n       \"140\"\n      ]\n     },\n     \"execution_count\": 5,\n     \"metadata\": {},\n     \"output_type\": \"execute_result\"\n    }\n   ],\n   \"source\": [\n    \"charge\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 6,\n   \"id\": \"cell-6\",\n   \"metadata\": {},\n   \"outputs\": [],\n   \"source\": [\n    \"reserve = 200 - charge\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 7,\n   \"id\": \"cell-7\",\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"data\": {\n      \"text/plain\": [\n       \"60\"\n      ]\n     },\n     \"execution_count\": 7,\n     \"metadata\": {},\n     \"output_type\": \"execute_result\"\n    }\n   ],\n   \"source\": [\n    \"reserve\"\n   ]\n  },\n  {\n   \"cell_type\": \"code\",\n   \"execution_count\": 8,\n   \"id\": \"cell-8\",\n   \"metadata\": {},\n   \"outputs\": [\n    {\n     \"data\": {\n      \"text/plain\": [\n       \"200\"\n      ]\n     },\n     \"execution_count\": 8,\n     \"metadata\": {},\n     \"output_type\": \"execute_result\"\n    }\n   ],\n   \"source\": [\n    \"charge + reserve\"\n   ]\n  }\n ],\n \"metadata\": {\n  \"language_info\": {\n   \"name\": \"python\"\n  }\n },\n \"nbformat\": 4,\n \"nbformat_minor\": 5\n}\n"]</script>
+<script id="orderMath">
+/* A closed arithmetic grammar, independent of the host language and runtime.
+ * The only operations are reads, integer writes, unary signs and + - * // %.
+ * No code evaluation, object access, calls, imports or user-defined functions.
+ */
+"use strict";
+const DeskArithmetic=(()=>{
+  const reserved=new Set(("False None True and as assert async await break class continue def del elif "+
+    "else except finally for from global if import in is lambda nonlocal not or pass raise return try "+
+    "while with yield print In Out exit quit get_ipython").split(" "));
+  const limits=Object.freeze({source:2400,statements:20,tokens:140,nesting:24,digits:100});
+  class Unsupported extends Error{constructor(){super("syntax");}}
+  class Bound extends Error{constructor(){super("bound");}}
+  const ensure=ok=>{if(!ok)throw new Unsupported();};
+  const limit=ok=>{if(!ok)throw new Bound();};
+  const max=10n**BigInt(limits.digits);
+  const integer=n=>{limit(n<max && n> -max);return n;};
+  const name=s=>/^[a-zA-Z][a-zA-Z0-9_]*$/.test(s) && !reserved.has(s);
+  const precedence=new Map([["+",1],["-",1],["*",2],["//",2],["%",2]]);
+  function compile(source) {
+    limit(source.length<=limits.source);
+    ensure(!source.includes("\0"));
+    const statements=[],names=new Set();
+    let tokens=0,mode="none";
+    function expression(text) {
+      const parts=[],ops=[];
+      const grammar=/[ \t]+|[a-zA-Z][a-zA-Z_0-9]*|[0-9]+|\/\/|[-+*%()]/y;
+      while(grammar.lastIndex<text.length){
+        const match=grammar.exec(text);
+        ensure(match);
+        if(/^[ \t]/.test(match[0]))continue;
+        limit(++tokens<=limits.tokens);
+        parts.push(match[0]);
+      }
+      let at=0;
+      function read(min,depth) {
+        limit(depth<=limits.nesting);
+        const word=parts[at++];
+        ensure(word!==undefined);
+        if(word==="+"||word==="-"){
+          read(3,depth+1);
+          if(word==="-")ops.push({op:"neg"});
+        }else if(word==="("){
+          read(1,depth+1);ensure(parts[at++]===")");
+        }else if(/^(?:0|[1-9][0-9]*)$/.test(word)){
+          limit(word.length<=limits.digits);
+          ops.push({op:"const",value:BigInt(word)});
+        }else{
+          ensure(name(word));names.add(word);ops.push({op:"load",name:word});
+        }
+        while(precedence.get(parts[at])>=min){
+          const op=parts[at++];
+          read(precedence.get(op)+1,depth+1);ops.push({op});
+        }
+      }
+      read(1,0);ensure(at===parts.length);
+      return ops;
+    }
+    const lines=source.replace(/\r\n?/g,"\n").split("\n");
+    for(const [index,line] of lines.entries()){
+      const body=line.split("#",1)[0].replace(/[ \t]+$/,"");
+      if(!body)continue;
+      ensure(!/^[ \t]/.test(body) && mode==="none" && !body.includes("\0"));
+      limit(statements.length<limits.statements);
+      const set=/^([a-zA-Z][a-zA-Z0-9_]*)[ \t]*(=|\+=|-=|\*=|\/\/=|%=)(.+)$/.exec(body);
+      const print=/^print[ \t]*\((.*)\)$/.exec(body);
+      const target=set?.[1]??null;
+      if(target){ensure(name(target));names.add(target);}
+      const ops=expression(set?set[3]:print?print[1]:body);
+      if(!target)mode=print?"stdout":"display";
+      if(set && set[2]!=="="){
+        ops.unshift({op:"load",name:target});ops.push({op:set[2].slice(0,-1)});
+      }
+      statements.push({line:index+1,target,ops});
+    }
+    ensure(statements.length);
+    return {statements,names,mode,tokens};
+  }
+  function binary(a,b,op) {
+    if(op==="+")return integer(a+b);
+    if(op==="-")return integer(a-b);
+    if(op==="*")return integer(a*b);
+    ensure(op==="//"||op==="%");
+    if(!b)return null;
+    // BigInt division truncates toward zero. Python rounds down, so its
+    // remainder carries the divisor's sign when the signs differ.
+    let q=a/b;
+    if((a<0n)!==(b<0n) && a%b!==0n)q--;
+    return op==="//"?q:a-q*b;
+  }
+  function apply(program,values,trace=false,seed=null){
+    const env=new Map(values);
+    const changes=[],reads=[],stack=[];
+    let output=null;
+    for(const {line,target,ops} of program.statements){
+      for(const part of ops){
+        if(part.op==="const")stack.push(part.value);
+        else if(part.op==="load"){
+          if(!env.has(part.name))return {error:"undefined",name:part.name,line};
+          const value=env.get(part.name);
+          if(trace)reads.push({line,name:part.name,value});
+          stack.push(value);
+        }else if(part.op==="neg")stack.push(-stack.pop());
+        else{
+          const b=stack.pop(),value=binary(stack.pop(),b,part.op);
+          if(value===null)return {error:"zero",line};
+          stack.push(value);
+        }
+      }
+      ensure(stack.length===1);
+      const value=stack.pop();
+      if(target){
+        const next=seed==null?value:integer(seed);
+        if(trace)changes.push({line,name:target,was:env.get(target)??null,value:next});
+        env.set(target,next);
+      }else output=value;
+    }
+    return {env,output,changes,reads};
+  }
+  function constant(program){
+    if(program.statements.length!==1)return null;
+    const [{target,ops}]=program.statements;
+    return target && ops.length===1 && ops[0].op==="const"?{name:target,value:ops[0].value}:null;
+  }
+  return Object.freeze({compile,apply,constant,limits,Unsupported,Bound,integer});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=DeskArithmetic;
+</script>
+<script id="orderSpine">
+/* Language-independent notebook order. These calculations concern only
+ * the recorded execution counters. They make no claim about freshness.
+ */
+"use strict";
+const CounterSpine=(()=>{
+  const combine=(a,b)=>a.length>b.length?a:a.length<b.length?b:
+    {length:a.length,ways:a.ways+b.ways};
+  function measure(rows) {
+    const items=rows.filter(r=>r.counter!==null);
+    const sorted=Array.from(new Set(items.map(r=>r.counter))).sort((a,b)=>a-b);
+    const ranks=new Map(sorted.map((n,i)=>[n,i+1]));
+    const width=sorted.length;
+    // Prefix maxima with a sum for ties. Each increasing chain has one
+    // last row, even when several positions carry the same counter.
+    function scan(order,reverse) {
+      const best=Array.from({length:width+1},()=>({length:0,ways:0n}));
+      const out=new Map();
+      for(const row of order){
+        const rank=ranks.get(row.counter),key=reverse?width+1-rank:rank;
+        let prior={length:0,ways:1n};
+        for(let j=key-1;j>0;j-=j&-j)prior=combine(prior,best[j]);
+        const value={length:prior.length+1,ways:prior.ways};
+        out.set(row.pos,value);
+        for(let j=key;j<=width;j+=j&-j)best[j]=combine(best[j],value);
+      }
+      return out;
+    }
+    const first=scan(items,false),last=scan(items.slice().reverse(),true);
+    const top=Array.from(first.values()).reduce(combine,{length:0,ways:1n});
+    const membership=new Map();
+    let every=0,some=0,none=0;
+    for(const row of items){
+      const p=first.get(row.pos),q=last.get(row.pos);
+      const ways=p.length+q.length-1===top.length?p.ways*q.ways:0n;
+      const role=ways===top.ways?"every":ways===0n?"none":"some";
+      if(role==="every")every++;else if(role==="some")some++;else none++;
+      membership.set(row.pos,{ways,role});
+    }
+    return {length:top.length,ways:top.ways,omit:items.length-top.length,every,some,none,membership};
+  }
+  function conflicts(rows,pos){
+    const selected=rows.find(row=>row.pos===pos);
+    if(!selected||selected.counter===null)return [];
+    return rows.filter(r=>r.counter!==null&&r.pos!==pos&&
+      (r.pos<pos?r.counter>=selected.counter:r.counter<=selected.counter)).map(r=>r.pos);
+  }
+  return Object.freeze({measure,conflicts});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=CounterSpine;
+</script>
+<script id="orderHistory">
+/* Each recorded counter fixes the last use of one cell. Missing counters may
+ * have done nothing visible, or run a cell that has a later recorded use.
+ * Only the last use must match the cell's saved output.
+ */
+"use strict";
+const DeskHistory=(arithmetic=>{
+  const limits=Object.freeze({steps:180,gaps:8,states:12000,edges:120000,keyUnits:2500000,work:1800000});
+  const bounded=()=>{throw new arithmetic.Bound();};
+
+  function solve(rows,observed,budget={}){
+    const left={...limits};
+    for(const name of Object.keys(left))if(Number.isInteger(budget[name]))left[name]=Math.min(left[name],budget[name]);
+    const charge=(what,cost=1)=>{left[what]-=cost;if(left[what]<0)bounded();};
+    const max=Math.max(...rows.map(r=>r.counter));
+    if(max>left.steps||max-rows.length>left.gaps)bounded();
+    const keys=[...new Set(rows.flatMap(r=>Array.from(r.program.names)))].sort();
+    const fixed=new Map(rows.map(r=>[r.counter,r]));
+    const signature=env=>{
+      charge("work",keys.length+1);
+      // Each coordinate is either missing or a signed base-10 integer.
+      const result=keys.map(k=>env.get(k)??"").join(",");
+      charge("keyUnits",result.length);return result;
+    };
+    function node(env){
+      charge("states");
+      return {env,edges:[],min:Infinity,ways:0n,all:0n,suffix:0n};
+    }
+    const root=node(new Map());
+    root.min=0;root.ways=root.all=1n;
+    const levels=[[root]],slots=[];
+    for(let step=1;step<=max;step++){
+      const forced=fixed.get(step),next=new Map();
+      // A gap cannot use a cell *after* its recorded final execution.
+      const options=forced?[forced]:[null,...rows.filter(r=>r.counter>step)];
+      slots.push({step,fixed:forced?.pos??null,choices:new Map()});
+      for(const from of levels.at(-1)){
+        for(const row of options){
+          charge("work",1+(row?.program.tokens||0)+from.env.size);
+          let env=from.env;
+          if(row){
+            const effect=arithmetic.apply(row.program,env);
+            if(effect.error)continue;
+            if(forced && observed.has(row.pos) && effect.output!==row.saved)continue;
+            env=effect.env;
+          }
+          const key=signature(env);
+          if(!next.has(key))next.set(key,node(env));
+          const to=next.get(key);
+          const extra=!forced && row?1:0;
+          const cost=from.min+extra;
+          // Equal states have identical continuations. Keep the count of
+          // every prefix, and separately the cheapest prefixes and their cost.
+          to.all+=from.all;
+          if(cost<to.min){to.min=cost;to.ways=0n;}
+          if(cost===to.min)to.ways+=from.ways;
+          charge("edges");
+          from.edges.push({pos:row?.pos??0,to,extra});
+        }
+        // Traversing a witness later starts with a clean environment.
+        from.env=null;
+      }
+      if(!next.size)return {status:"impossible",step,cell:forced?.pos??null,ways:0n,total:0n};
+      levels.push([...next.values()]);
+    }
+    const last=levels.at(-1),minimum=Math.min(...last.map(n=>n.min));
+    let total=0n,ways=0n;
+    for(const n of last){
+      total+=n.all;n.env=null;
+      if(n.min===minimum){ways+=n.ways;n.suffix=1n;}
+    }
+    // Prune edges off optimal paths. For a given edge any minimum prefix
+    // can precede any minimum suffix. Their product counts that choice.
+    for(let k=max-1;k>=0;k--){
+      const counts=slots[k].choices;
+      for(const n of levels[k]){
+        n.edges=n.edges.filter(e=>e.to.min===n.min+e.extra && e.to.suffix>0n);
+        for(const {pos,to} of n.edges){
+          n.suffix+=to.suffix;
+          counts.set(pos,(counts.get(pos)||0n)+n.ways*to.suffix);
+        }
+      }
+    }
+    if(root.suffix!==ways)throw Error("path count");
+    function path(index=0n){
+      if(typeof index!=="bigint"||index<0n||index>=ways)throw RangeError("history index");
+      let n=root;
+      return slots.map(()=>{
+        for(const edge of n.edges){
+          if(index<edge.to.suffix){n=edge.to;return edge.pos;}
+          index-=edge.to.suffix;
+        }
+        throw Error("missing path");
+      });
+    }
+    return {status:"found",minimum,total,ways,slots,path};
+  }
+
+  function run(rows,path,seed=null){
+    let env=new Map();
+    const byPos=new Map(rows.map(r=>[r.pos,r])),trace=[],outputs=new Map();
+    for(const [k,pos] of path.entries()){
+      const row=byPos.get(pos);
+      if(pos===0){trace.push({step:k+1,pos});continue;}
+      if(!row)throw RangeError("unknown cell");
+      const override=seed?.pos===pos?seed.value:null;
+      if(override!==null&&!arithmetic.constant(row.program))throw RangeError("expected a single literal assignment");
+      const result=arithmetic.apply(row.program,env,true,override);
+      if(result.error)return {trace,outputs,error:result.error,pos,step:k+1,name:result.name,line:result.line};
+      env=result.env;
+      const {reads,changes,output}=result;
+      if(output!==null)outputs.set(pos,output);
+      trace.push({step:k+1,pos,reads,changes,output});
+    }
+    return {trace,outputs};
+  }
+  return Object.freeze({solve,run,limits});
+})(typeof module!=="undefined"&&module.exports?require("./arithmetic.cjs"):DeskArithmetic);
+if(typeof module!=="undefined"&&module.exports)module.exports=DeskHistory;
+</script>
+<script id="orderEngine">
+/* Read saved evidence without executing notebook source or rendering outputs. */
+"use strict";
+const NotebookOrder=((clean,math,history,spine)=>{
+  const object=o=>o!==null && typeof o==="object" && !Array.isArray(o);
+  const value=v=>typeof v==="string"?v:Array.isArray(v)&&v.every(s=>typeof s==="string")?v.join(""):null;
+  const valid=n=>Number.isSafeInteger(n)&&n>0;
+  const blank=s=>s.split("\n").every(line=>/^[ \t]*(?:#.*)?$/.test(line));
+  const outputsOf=c=>Array.isArray(c.outputs)?c.outputs:[];
+  const integer=text=>{
+    if(typeof text!=="string"||!/^(-?[1-9][0-9]*|0)$/.test(text)||text.length>math.limits.digits+1)return null;
+    return math.integer(BigInt(text));
+  };
+  function observedValue(row,cell) {
+    if(!Array.isArray(cell.outputs))return null;
+    const outputs=cell.outputs;
+    if(row.program.mode==="none")return outputs.length?null:{saved:null};
+    if(outputs.length!==1||!object(outputs[0]))return null;
+    const item=outputs[0];
+    let text;
+    if(row.program.mode==="display"){
+      if(item.output_type!=="execute_result"||item.execution_count!==cell.execution_count||
+        !object(item.data)||Object.keys(item.data).length!==1||!Object.hasOwn(item.data,"text/plain"))return null;
+      text=value(item.data["text/plain"]);
+    }else{
+      if(item.output_type!=="stream"||item.name!=="stdout")return null;
+      text=value(item.text);
+      if(!text?.endsWith("\n"))return null;
+      text=text.slice(0,-1);
+    }
+    const saved=integer(text);
+    return saved===null?null:{saved};
+  }
+  function read(raw){
+    const {doc,invalidCounters,invalidResult}=clean.orderedInput(raw);
+    const rows=[],problems=new Map(),byCount=new Map();
+    const issue=(code,pos=0)=>{if(!problems.has(code))problems.set(code,pos);};
+    const languages=[doc.metadata?.language_info?.name,doc.metadata?.kernelspec?.language].filter(x=>x!==undefined);
+    const python=languages.length>0 && languages.every(x=>typeof x==="string"&&/^python(?:3)?$/i.test(x));
+    if(!python)issue("language");
+    if(invalidResult)issue("resultCounter");
+    let empty=0,missing=0,invalid=0,duplicates=0,reversals=0,displayCells=0,errors=0;
+    let previous=0;
+    for(const [index,cell] of doc.cells.entries()){
+      if(cell.cell_type!=="code")continue;
+      const pos=index+1,counter=cell.execution_count,outputs=outputsOf(cell);
+      const source=value(cell.source).replace(/\r\n?/g,"\n");
+      if(counter==null && !outputs.length && (python?blank(source):/^[ \t\n]*$/.test(source))){empty++;continue;}
+      const hasError=outputs.some(o=>o?.output_type==="error");
+      const row={pos,source,outputs:outputs.length,hasError,counter:valid(counter)&&!invalidCounters.has(index)?counter:null,
+        repeated:false,backwards:false,saved:null,program:null};
+      rows.push(row);
+      if(hasError){errors++;issue("error",pos);}
+      if(outputs.length)displayCells++;
+      if(counter==null){missing++;issue("missing",pos);}
+      else if(row.counter===null){invalid++;issue("counter",pos);}
+      else{
+        if(byCount.has(counter)){
+          duplicates++;issue("duplicate",pos);
+          row.repeated=byCount.get(counter).repeated=true;
+        }
+        if(counter<previous){reversals++;row.backwards=true;}
+        previous=counter;byCount.set(counter,row);
+      }
+      if(outputs.some(o=>o?.output_type==="execute_result"&&o.execution_count!==counter))issue("resultCounter",pos);
+      if(!python||rows.length>history.limits.steps)continue;
+      try{
+        row.program=math.compile(source);
+        const saved=observedValue(row,cell);
+        if(!saved)issue("output",pos);
+        else row.saved=saved.saved;
+      }catch(err){
+        if(err instanceof math.Bound)issue("size",pos);
+        else if(err instanceof math.Unsupported)issue("syntax",pos);
+        else throw err;
+      }
+    }
+    if(!rows.length)issue("empty");
+    const counters=Array.from(byCount.keys()).sort((a,b)=>a-b);
+    let end=0;
+    const gaps=[];
+    for(const n of counters){
+      if(n>end+1)gaps.push({from:end+1,to:n-1});
+      end=n;
+    }
+    const unseen=end-counters.length;
+    if(end>history.limits.steps || rows.length>history.limits.steps || unseen>history.limits.gaps)issue("size");
+    const timeline={cells:doc.cells.length,code:rows.length,empty,displayCells,errors,recorded:rows.length-missing-invalid,
+      missing,invalid,duplicates,reversals,unseen,last:end};
+    const order=spine.measure(rows);
+    return {rows,python,gaps,timeline,order,problems,observations:rows.filter(r=>r.saved!==null).map(r=>r.pos)};
+  }
+
+  function fresh(rows){
+    const run=history.run(rows,rows.map(r=>r.pos));
+    const changed=rows.filter(r=>r.saved!==null && run.outputs.has(r.pos) &&
+      run.outputs.get(r.pos)!==r.saved).map(r=>r.pos);
+    return {run,changed};
+  }
+  function analyze(input,selected=input.observations,limits={}){
+    const observed=new Set(selected);
+    if([...observed].some(n=>!input.observations.includes(n)))throw RangeError("invalid evidence selection");
+    const base={input,observed,checked:observed.size,all:observed.size===input.observations.length};
+    if(input.problems.size)return {...base,status:"review"};
+    let freshRun;
+    try{
+      freshRun=fresh(input.rows);
+      const found=history.solve(input.rows,observed,limits);
+      return {...base,fresh:freshRun,status:found.status,found};
+    }catch(e){
+      if(e instanceof math.Bound)return {...base,fresh:freshRun,status:"bounded"};
+      throw e;
+    }
+  }
+  function witness(report,index=0n,seed=null){
+    if(report.status!=="found")throw RangeError("no witness");
+    const path=report.found.path(index);
+    const run=history.run(report.input.rows,path,seed);
+    return {path,run};
+  }
+  // Remove one optional execution while keeping all other choices fixed.
+  // This is a local sensitivity check, not a statement about every path.
+  function omit(report,step,index=0n){
+    if(report.status!=="found"||!Number.isInteger(step)||report.found.slots[step-1]?.fixed!==null)
+      throw RangeError("expected a missing counter");
+    const {path,run}=witness(report,index);
+    if(path[step-1]===0)return {idle:true};
+    path[step-1]=0;
+    let without;
+    try{without=history.run(report.input.rows,path);}
+    catch(error){if(error instanceof math.Bound)return {error:"bound"};throw error;}
+    if(without.error)return {error:without.error,step:without.step,pos:without.pos};
+    const changes=[];
+    for(const pos of report.input.observations){
+      const before=run.outputs.get(pos),after=without.outputs.get(pos);
+      if(before!==after)changes.push({pos,before,after,selected:report.observed.has(pos)});
+    }
+    return {changes};
+  }
+
+  function parameter(report){
+    const row=report.input.rows.find(r=>r.counter===1);
+    if(report.status!=="found"||report.found.ways<2n || !row)return null;
+    const first=math.constant(row.program);
+    return first?{pos:row.pos,...first}:null;
+  }
+
+  // A counterfactual reuses two fixed histories and changes one initial
+  // integer. It is not an inference about what happened in the original.
+  function probe(report,test,left=0n,right=1n){
+    const start=parameter(report);
+    if(!start||left===right)throw RangeError("probe needs two distinct paths");
+    try{
+      const v=integer(test);
+      if(v===null)return {error:"integer"};
+      const seed={pos:start.pos,value:v};
+      const a=witness(report,left,seed).run,b=witness(report,right,seed).run;
+      if(a.error||b.error)return {error:"undefined"};
+      const rows=report.input.observations.map(pos=>({pos,left:a.outputs.get(pos),right:b.outputs.get(pos)}));
+      return {start,value:v,rows,distinct:rows.some(row=>row.left!==row.right)};
+    }catch(e){
+      if(e instanceof math.Bound)return {error:"integer"};
+      throw e;
+    }
+  }
+
+  function summary(report){
+    const {timeline,problems,observations}=report.input;
+    const {cells,code,empty,displayCells,errors,recorded,missing,invalid,duplicates,reversals,unseen,last}=timeline;
+    const h=report.found,f=report.fresh,o=report.input.order;
+    return {format:"ipynb-diff-desk/order-1",status:report.status,
+      timeline:{cells,code,empty,displayCells,errors,recorded,missing,invalid,duplicates,reversals,unseen,last},
+      order:o?{longest:o.length,ways:o.ways.toString(),omit:o.omit,every:o.every,some:o.some,none:o.none}:null,
+      diagnostics:problems.size,observations:observations.length,checked:report.checked,
+      fresh:f?{completed:!f.run.error,compared:f.run.outputs.size,changed:f.changed.length}:null,
+      histories:h?{compatible:h.total.toString(),minimum:h.minimum??null,optimal:h.ways.toString(),
+        forced:h.slots?h.slots.filter(s=>!s.fixed&&s.choices.size===1&&!s.choices.has(0)).length:null}:null};
+  }
+  function ordered(input){
+    const t=input.timeline;
+    return !!input.order&&t.code>0&&t.recorded===t.code&&!t.duplicates&&!t.unseen&&!t.reversals&&
+      !input.problems.has("resultCounter");
+  }
+  function check(r){
+    const t=r.input.timeline;
+    return r.status==="found"&&r.all&&r.checked>0&&!r.fresh.run.error&&!r.fresh.changed.length&&
+      !t.unseen&&!t.reversals;
+  }
+  return Object.freeze({read,analyze,summary,check,ordered,witness,omit,parameter,probe,conflicts:spine.conflicts,limits:history.limits});
+})(...(typeof module!=="undefined"&&module.exports?
+  [require("./clean.cjs"),require("./arithmetic.cjs"),require("./history.cjs"),require("./order-spine.cjs")]:
+  [CleanReview,DeskArithmetic,DeskHistory,CounterSpine]));
+if(typeof module!=="undefined"&&module.exports)module.exports=NotebookOrder;
+</script>
+<script id="orderApp">
+"use strict";
+function orderRoute(){
+  return /^#(order|points|tax|fresh)(-zh)?$/.exec(location.hash);
+}
+function setupOrder(){
+  const O=NotebookOrder;
+  const names=["order","points","tax","fresh"];
+  const buttons=["oFare","oPoints","oTax","oFresh"];
+  const files=["fare-saved","points","tax","fare-fresh"];
+  const data=JSON.parse($("orderExamples").textContent);
+  const words={
+    tab:["Run order","执行顺序"],
+    heading:["Would a fresh run agree?","从头算一遍，结果还一样吗？"],
+    intro:["Inspect a saved notebook without starting a kernel. Try a case below or drop one .ipynb file.","不用启动内核，核对笔记本保存的结果。选一个案例，或拖入一份 .ipynb 文件。"],
+    open:["Open notebook","打开笔记本"],reset:["Reset all","全部清空"],
+    fare:["Same total","总额没变"],points:["Two histories","两种过程"],tax:["Out of order","顺序颠倒"],fresh:["Fresh run","从头运行"],
+    download:["Save example","下载示例"],pair:["Compare the fare files ↗","对比两份费用文件 ↗"],
+    replace:["Replace comparison with fare files ↗","用费用示例替换当前对比 ↗"],
+    emptyState:["Choose an example above or drop one .ipynb file here.","选择上面的示例，或把一份 .ipynb 文件拖到这里。"],
+    single:["Open just one notebook for order review.","执行顺序检查一次只读一份文件。"],
+    invalid:["Could not read this notebook. Use UTF-8 and nbformat 4.","无法读取这份笔记本，请使用 UTF-8 和 nbformat 4。"],
+    limit:["This notebook exceeds a size, depth or value limit. See the limits below.","笔记本超过大小、层级或数据项限制。请查看下方的限制说明。"],
+    duplicateKey:["Duplicate JSON key. The notebook was not loaded.","JSON 键重复，已停止读取。"],
+    reading:["Reading one notebook on this device…","正在本机读取笔记本…"],
+    evidence:["Which outputs matter?","哪些输出能区分这几种过程？"],
+    toggle:["Use the checkboxes to change the evidence. Fresh values always use the full notebook in file order.","勾选要用作证据的输出。重算列始终按文件顺序从头计算。"],
+    check:["Use","采用"],saved:["Saved","已保存"],again:["Fresh","重算"],delta:["Fresh − saved","重算差额"],
+    all:["Use all","全部采用"],total:["Total only","只看总额"],last:["Last only","只看末项"],
+    produced:["Output","输出"],before:["Earlier steps","上一步组"],after:["Later steps","下一步组"],
+    prev:["Previous cells","上一组单元格"],next:["Next cells","下一组单元格"],
+    prevPath:["Previous","上一种"],nextPath:["Next","下一种"],path:["History","过程"],go:["Go","跳转"],
+    badRank:["Enter a history number within the displayed range.","请输入范围内的过程编号。"],
+    repeat:["Extra run","补算"],fixed:["Recorded","已记录"],unused:["Gap left idle","留空"],
+    read:["Reads","读取"],write:["Writes","写入"],
+    noChange:["No effect on the modeled values.","本步不改变模型中的数值。"],
+    noOp:["No modeled cell","未计入任何单元格"],
+    omit:["If we skip just this step","只跳过这一步会怎样？"],
+    probe:["What would separate these histories?","怎样区分这两种过程？"],
+    original:["Restore start","恢复初值"],
+    integer:["Use a signed integer without leading zeros. Every intermediate result must stay within 100 digits.","请输入不带前导零的整数。所有中间结果都要在 100 位以内。"],
+    undefined:["A name is unavailable or a divisor is zero at this input.","这个输入使某步缺少变量或除数为零。"],
+    probeCaution:["This changes one starting value on two fixed paths. It cannot identify the original path.","只在两条固定路径上试改一个初始值。试算无法证明过去实际走了哪条路径。"],
+    recorded:["Recorded counters in file order","文件顺序与执行编号"],
+    counterHelp:["C is the 1-based position including text cells. # is the last saved execution counter. Each badge says how often a cell appears in the longest strictly increasing sequences. A skipped counter does not prove a rerun.","C 是文件中的位置，从 1 开始，包括文本格。# 是最后一次保存的执行编号。标签表示一格出现在多少条最长严格递增序列中。编号有空缺不能证明某格被重复执行。"],
+    every:["All","每条都有"],some:["Some","部分有"],none:["None","都没有"],missingBadge:["Uncounted","无编号"],
+    why:["Why the arithmetic model stopped","为什么没有继续试算"],
+    language:["A Python kernel is not explicitly and consistently identified. Counter analysis works across languages.","内核信息没有一致标明 Python。仍可检查各种语言的执行顺序。"],
+    counter:["An execution counter is not a positive safe integer written in plain decimal.","执行编号不是用普通十进制写出的安全正整数。"],
+    missing:["A code cell has no recorded counter.","有代码格未记录执行编号。"],
+    duplicate:["Two cells share the same counter. A restart can cause this.","执行编号重复，重启内核就可能造成这种情况。"],
+    resultCounter:["An output counter is invalid or disagrees with its cell.","输出编号无效，或与所在格的执行编号不一致。"],
+    error:["At least one cell saved an error.","有单元格保存了错误信息。"],
+    output:["A saved result is missing or outside the single-integer format.","缺少保存结果，或格式超出单个整数的范围。"],
+    size:["The arithmetic model is limited to 180 steps, 8 missing counters and small integer cells.","整数模型最多分析 180 步、8 个空缺和小型整数运算格。"],
+    syntax:["Only short integer assignments and a final integer expression or print are modeled.","模型仅支持简短的整数赋值，最后可写一个整数表达式或 print。"],
+    empty:["No code cells with a counter, source or saved output were found.","没有找到可检查的代码格。"],
+    private:["The JSON includes counts only. Review them before sharing.","JSON 仅含统计数字，分享前请先核对。"],json:["Save counts","导出统计"],
+    privacy:["Local analysis only. No Python execution, network requests or persistent file storage.","只在本机分析，不运行 Python，不发送网络请求，不持久保存导入文件。"],
+    guide:["Method and examples ↗","方法与案例 ↗"],help:["Assumptions and limits","假设与限制"],
+    model:["For arithmetic, assume one empty Python session, unchanged cells and only successful executions. Each recorded counter fixes that cell’s final execution. A missing counter either has no modeled effect or runs a cell whose final appearance is still ahead.","整数模型假设从空白 Python 会话开始，代码没有修改，每次执行都成功。保存的编号固定了每格的最后一次执行。空缺可留空，或填入之后还会执行的格。"],
+    limits:["Use UTF-8 nbformat 4, up to 12 MiB and 2,500 cells. Integer expressions can use names, signs, parentheses, +, −, *, // and %. No modules, rich results, floats, arbitrary calls or hidden kernel state. Resource limits stop the search without a verdict.","文件采用 UTF-8 和 nbformat 4，最多 12 MiB、2,500 格。整数表达式可使用变量、正负号、括号、加减乘、整除与取余。不处理模块、富输出、浮点数、任意函数调用或隐藏内核状态。达到资源上限时停止搜索，不作推断。"],
+    holes:["Only selected outputs constrain a final appearance. Compatible counts include every allowed filling. Minimum histories use the fewest extra cell runs in gaps. A missing counter left idle counts once, however it occurred.","只用选中的输出约束最后一次执行。相容数统计所有允许的填法。最少补算的过程在空缺中额外执行的格数最少。留空只算一种，无法分辨现实中它的成因。"],
+    real:["Edits, restarted kernels, external inputs and deleted cells can explain the same evidence. Inspect trusted code before restarting and running it yourself.","修改过的源码、重启过的内核、外部输入及已删除的格都可能产生相同记录。自行重启和运行前，请先审查代码并确认可信。"]
+  };
+  const L=(en,cn)=>zh?cn:en;
+  const t=k=>L(...words[k]);
+  const put=(id,text)=>{$(id).textContent=text;};
+  const show=(id,yes)=>{$(id).hidden=!yes;};
+  const pressed=(node,yes)=>node.setAttribute("aria-pressed",String(!!yes));
+  const note=(tag,txt,cls="")=>el(tag,cls,txt);
+  const cell=pos=>"C"+pos;
+  const display=v=>v==null?"—":String(v);
+  const pageSize=12,trackSize=20;
+  let active=false,sample=-1,source=null,report=null,epoch=0,busy=false,problem="";
+  let index=0n,step=1,offset=0,track=0,current=null,seed="",routeName="",routeHash="";
+  let needsExample=!!orderRoute();
+  function resetSelection(){
+    index=0n;offset=0;track=0;step=1;current=null;seed="";
+    if(!report)return;
+    const input=report.input;
+    current=(input.rows.find(r=>r.repeated||r.backwards||input.order.membership.get(r.pos)?.role==="none")||input.rows[0])?.pos;
+    track=Math.floor(Math.max(0,input.rows.findIndex(r=>r.pos===current))/trackSize)*trackSize;
+    if(report.status!=="found")return;
+    const gap=report.found.slots.find(s=>s.fixed===null);
+    const changed=report.fresh.changed[0];
+    step=gap?.step||input.rows.find(r=>r.pos===current&&r.backwards)?.counter||
+      input.rows.find(r=>r.pos===changed)?.counter||1;
+    offset=Math.floor((step-1)/pageSize)*pageSize;
+    const p=O.parameter(report);
+    if(p)seed=String(p.value+1n);
+  }
+  function clear(){
+    epoch++;source=null;report=null;sample=-1;problem="";busy=false;needsExample=false;
+    resetSelection();$("oHelp").open=false;
+    render();
+  }
+  function accept(raw,id){
+    const input=O.read(raw);
+    report=O.analyze(input);
+    source=input;sample=id;busy=false;problem="";
+    resetSelection();render();
+  }
+  function specimen(id){
+    epoch++;accept(data[id],id);
+  }
+  async function load(files){
+    const id=++epoch;
+    source=null;report=null;sample=-1;problem="";busy=true;resetSelection();render();
+    try{
+      if(files.length!==1)throw new CleanReview.CleanError("single");
+      const f=files[0];
+      if(f.size>CleanReview.limits.bytes)throw new CleanReview.CleanError("limit");
+      const bytes=await f.arrayBuffer();
+      if(id!==epoch||!active)return;
+      accept(CleanReview.decode(bytes),-1);
+    }catch(e){
+      if(id!==epoch)return;
+      problem=e.code==="duplicate"?"duplicateKey":["single","limit"].includes(e.code)?e.code:"invalid";
+      busy=false;source=null;report=null;render();
+    }
+  }
+
+  function metric(value,label){
+    const node=el("div");
+    node.append(note("b",value),note("span",label));$("oMetrics").append(node);
+  }
+  function headline(){
+    const {status,fresh,found:h}=report;
+    const table=source.timeline;
+    const used=report.checked,total=source.observations.length;
+    const statusText=sample>=0?files[sample]+".ipynb":L("Local notebook","本机文件");
+    put("oKicker",statusText+"  /  "+L(table.cells+" cells · "+table.code+" code",table.cells+" 格 · "+table.code+" 个代码格"));
+    $("oMetrics").replaceChildren();
+    let label,description,caution;
+    if(status==="review"){
+      label=L("Check the counters","先核对执行编号");
+      description=L("The saved counters are still useful when the arithmetic model cannot read a notebook.",
+        "这份笔记本超出了整数模型的范围，仍可核对已保存的执行顺序。");
+      metric(table.recorded,L("With counters","有编号"));
+      metric(table.duplicates,L("Duplicate uses","重复编号"));
+      metric(table.unseen,L("Missing steps","空缺步数"));
+      caution=L("Counters can reveal conflicts in file order. They cannot establish whether a result is current.",
+        "编号可以提示文件顺序中的冲突，无法据此判断保存的结果是否最新。");
+    }else if(status==="bounded"){
+      label=L("Search limit reached","搜索达到上限");
+      description=L("The remaining histories are unknown. Try a smaller notebook.","没有完成所有搜索，暂时无法判断。可尝试更小的笔记本。");
+      caution=L("No partial path count is reported.","未报告不完整的过程数量。");
+    }else{
+      if(status==="impossible"){
+        label=L("No history fits this selection","没有过程能同时符合这些条件");
+        description=L("All paths stop by step "+h.step+" · "+cell(h.cell)+". Review the saved output, edited source and assumptions.",
+          "到第 "+h.step+" 步（"+cell(h.cell)+"）时，所有候选过程都无法继续。请核对保存的输出、代码改动和模型假设。");
+      }else{
+        const n=h.minimum;
+        label=n===0?
+          L("No extra run is needed","无需补算就能解释所选输出"):
+          L("At least "+n+" extra "+(n===1?"run is":"runs are")+" needed","至少需要补算 "+n+" 次");
+        if(!total)label=L("No saved integers to test","没有可核对的整数输出");
+        else if(!used)label=L("No output constraints selected","尚未选用任何输出");
+        if(fresh.run.error)description=L("File order stops at "+cell(fresh.run.pos)+". Inspect the selected history below.",
+          "按文件顺序试算会停在 "+cell(fresh.run.pos)+"，可查看下方相容的执行过程。");
+        else if(!total)description=L("This only checks whether the cells can be evaluated in the modeled order.",
+          "这里只能核对模型能否按该顺序计算这些单元格。");
+        else if(sample===0){
+          description=L("The total stays at 200. A fresh pass moves 20 from the charge to the reserve.",
+            "总额仍是 200。按文件顺序重算，费用少了 20，余额多了 20。");
+        }else if(sample===1){
+          description=L("The saved result is 60. File order gives 40. What happened at step #2?",
+            "保存的是 60，按文件顺序只能得到 40。第 2 步可能发生了什么？");
+        }else if(sample===2){
+          description=L("C2 sets the new rate after C4 has shown the tax. File order changes both amounts.",
+            "C4 已经显示税额，C2 才更新税率。按文件顺序重算，两项金额都会改变。");
+        }else if(fresh.changed.length){
+          description=L("A fresh pass changes "+fresh.changed.length+" of "+total+" saved results.",
+            "按文件顺序重算，"+total+" 项已保存输出中有 "+fresh.changed.length+" 项不同。");
+        }else description=L("Every saved integer agrees with file order.","按文件顺序重算，所有已保存整数都一致。");
+      }
+      metric(h.total,L("Compatible","相容过程"));
+      metric(h.ways,L("At minimum","最少补算的过程"));
+      metric(used+"/"+total,L("Evidence used","采用输出"));
+      caution=L("Assume unchanged code, an empty session and successful runs. This tests possible histories only.",
+        "假设代码没有改动、从空白会话开始、每次执行都成功。这里展示的是可能的过程，无法还原真实历史。");
+      if(!report.all)caution=L("Only selected outputs constrain the search. ","只有选中的输出参与推断。")+caution;
+    }
+    put("oVerdict",label);put("oDescription",description);put("oCaution",caution);
+    put("oLive",label+" · "+$("oMetrics").innerText);
+    show("oSteps",status==="found");
+  }
+  function cellsTable(headers){
+    const table=el("table","oTable"),row=table.createTHead().insertRow();
+    for(const name of headers){
+      const th=note("th",name);th.scope="col";row.append(th);
+    }
+    return table;
+  }
+  function recheck(selected,focus=""){
+    const top=$("oValues").scrollTop;
+    report=O.analyze(source,selected);
+    resetSelection();render();
+    $("oValues").scrollTop=top;
+    if(focus&&$(focus))$(focus).focus({preventScroll:true});
+  }
+  function evidence(){
+    const list=cellsTable([t("check"),t("saved"),t("again"),t("delta")]);
+    const data=list.createTBody();
+    const {run,changed}=report.fresh;
+    for(const row of source.rows){
+      if(row.saved===null)continue;
+      const id="evidence"+row.pos;
+      const tr=data.insertRow(),label=el("label"),pick=el("input");
+      pick.type="checkbox";pick.id=id;pick.checked=report.observed.has(row.pos);
+      if(!pick.checked)tr.className="oOff";
+      pick.onchange=()=>{
+        const next=new Set(report.observed);
+        if(pick.checked)next.add(row.pos);else next.delete(row.pos);
+        recheck(next,id);
+      };
+      label.append(pick,note("span",cell(row.pos)));tr.insertCell().append(label);
+      const fresh=run.outputs.get(row.pos);
+      tr.insertCell().textContent=display(row.saved);tr.insertCell().textContent=display(fresh);
+      const last=tr.insertCell();
+      if(fresh===undefined)last.textContent="—";
+      else{
+        const delta=fresh-row.saved;
+        last.textContent=(delta>0n?"+":"")+String(delta);
+        last.className=delta===0n?"oEqual":"oDelta";
+      }
+    }
+    $("oValues").replaceChildren(list);
+    const total=source.observations.length;
+    put("oSelected",report.checked+" / "+total);
+    $("oAll").disabled=report.all;
+    put("oLast",sample===0||sample===3?t("total"):t("last"));
+    show("oLast",total>1);
+    $("oLast").disabled=report.checked===1&&report.observed.has(source.observations.at(-1));
+    put("oCoverage",L(changed.length+" changed on a fresh pass","重算有 "+changed.length+" 项不同"));
+    const hint=run.error?
+      L("File order stops at "+cell(run.pos)+(run.error==="zero"?" on division by zero.":" on an undefined name."),
+        "按文件顺序试算到 "+cell(run.pos)+(run.error==="zero"?" 时出现除零。":" 时遇到了未定义的变量。")):
+      sample===0?L("Try only the total. Then include either amount to test whether step #3 can stay idle.",
+        "试试只看总额，再加入任一笔明细，观察第 3 步还能否留空。"):
+      sample===1?L("Both minimum histories give 60. Try a different starting value to test how they differ.",
+        "两种过程都能算出 60。试着换一个初值，看两种算法的差别。"):"";
+    put("oFreshHint",hint);show("oFreshHint",!!hint);
+  }
+
+  function inspect(w){
+    const h=report.found,details=$("oDetails");
+    const slot=h.slots[step-1],item=w.run.trace[step-1],pos=item.pos;
+    const gap=!slot.fixed;
+    $("oInspector").classList.toggle("isGap",gap);
+    put("oFocus",L("Step #"+step,"第 "+step+" 步")+(pos?" · "+cell(pos):""));
+    put("oKind",t(!gap?"fixed":pos?"repeat":"unused"));
+    usePicker(h);
+    details.replaceChildren();
+    const line=(key,value)=>{
+      const div=el("div");
+      div.append(note("span",t(key)),note("code",value));details.append(div);
+    };
+    if(!pos){
+      put("oAction",t("noOp"));
+      details.append(note("p",t("noChange"),"oHelp"));
+    }else{
+      const row=source.rows.find(r=>r.pos===pos);
+      put("oAction",sample>=0?row.source:L("Position "+pos+"  /  saved as #"+row.counter,
+        "第 "+pos+" 格  /  记录编号 #"+row.counter));
+      if(item.reads.length)line("read",item.reads.map(r=>r.name+" = "+r.value).join("  ·  "));
+      for(const c of item.changes)line("write",c.name+"   "+(c.was===null?"":c.was+" → ")+c.value);
+      if(item.output!==null)line("produced",String(item.output));
+    }
+    let noteText;
+    if(!gap)noteText=L("The counter fixes this cell’s last run. Earlier runs can still fit in a gap.",
+      "保存的编号固定了本格的最后一次执行。它仍可能在更早的空缺中运行过。");
+    else if(slot.choices.size===1){
+      noteText=pos?L("Every minimum history uses "+cell(pos)+" here. Its saved counter belongs to a later run.",
+        "所有补算次数最少的过程都在这里执行 "+cell(pos)+"。文件中记录的是它后来那次执行的编号。"):
+        L("Every minimum history can leave this step idle. Other histories may give the same evidence.",
+          "所有补算次数最少的过程都把此步留空。还有可能有别的过程符合相同证据。");
+    }else{
+      const options=[...slot.choices].map(([p,n])=>(p?cell(p):t("unused"))+" × "+n);
+      noteText=L("Choices in minimum histories · ","补算次数最少的过程在此步的选择 · ")+options.join("  /  ");
+    }
+    put("oChoice",noteText);
+    show("oOmit",gap&&!!pos);
+    const output=$("oFallout");
+    output.replaceChildren();
+    if(gap&&pos){
+      const omitted=O.omit(report,step,index);
+      if(omitted.error){
+        output.textContent=omitted.error==="bound"?
+          L("An intermediate result exceeds the digit limit.","有中间结果超过位数上限。"):
+          L("The path would stop at step #"+omitted.step+" · "+cell(omitted.pos)+".",
+            "会在第 "+omitted.step+" 步（"+cell(omitted.pos)+"）停下。");
+      }else{
+        for(const {pos,before,after,selected} of omitted.changes){
+          const value=cell(pos)+"   "+before+" → "+after;
+          output.append(note("code",value+(selected?"":L(" (withheld)","（未选用）"))));
+        }
+      }
+    }
+    const p=O.parameter(report);
+    show("oProbe",!!p&&source.observations.length>0);
+    if(p&&source.observations.length){
+      put("oSeedName",p.name+" =");$("oSeed").value=seed;
+      drawProbe();
+    }
+  }
+  function drawProbe(){
+    const other=(index+1n)%report.found.ways;
+    const result=O.probe(report,seed,index,other),holder=$("oResult");
+    holder.replaceChildren();
+    const field=$("oSeed");
+    field.setAttribute("aria-invalid",String(!!result.error));
+    if(result.error){holder.append(note("p",t(result.error)));return;}
+    const table=cellsTable([t("produced"),t("path")+" "+(index+1n),t("path")+" "+(other+1n)]);
+    const body=table.createTBody();
+    for(const {pos,left,right} of result.rows){
+      const tr=body.insertRow();
+      tr.insertCell().textContent=cell(pos);
+      tr.insertCell().textContent=display(left);
+      const end=tr.insertCell();end.textContent=display(right);
+      if(left!==right)end.className="oDelta";
+    }
+    const message=result.distinct?L("At this input their results differ.","这个初值能把两种过程区分开。"):
+      L("These two histories still agree on all saved positions.","两种过程在所有保存输出的位置上仍然相同。");
+    holder.append(table,note("p",message));
+  }
+  function usePicker(h){
+    show("oPathPicker",h.ways>1n);
+    $("oRank").value=String(index+1n);
+    put("oRankMax","/ "+h.ways);
+    $("oPrevPath").disabled=index===0n;
+    $("oNextPath").disabled=index===h.ways-1n;
+    show("oRankNote",false);
+  }
+  function pickPath(value){
+    if(!/^[1-9][0-9]{0,29}$/.test(value)||BigInt(value)>report.found.ways){
+      put("oRankNote",t("badRank"));show("oRankNote",true);return;
+    }
+    index=BigInt(value)-1n;
+    drawSteps();put("oLive",t("path")+" "+(index+1n)+" · "+$("oFocus").textContent);
+  }
+  function drawSteps(focus=false){
+    const h=report.found,w=O.witness(report,index);
+    const max=w.path.length,end=Math.min(max,offset+pageSize);
+    const bar=$("oStrip");
+    bar.replaceChildren();
+    for(let k=offset;k<end;k++){
+      const slot=h.slots[k],pos=w.path[k];
+      const gap=!slot.fixed;
+      const key=gap&&!pos?"unused":gap?"repeat":"fixed";
+      const n=k+1;
+      const btn=el("button",gap?"oGap":"");
+      btn.id="oStep"+n;
+      const id=pos?cell(pos):"—";
+      btn.append(note("span","#"+n+(gap?" *":"")),note("b",id));
+      btn.title=t(key);
+      btn.append(note("span",t(key),"oHidden"));
+      pressed(btn,n===step);
+      btn.onclick=()=>{step=n;drawSteps(true);};
+      bar.append(btn);
+    }
+    show("oStepPager",max>pageSize);
+    put("oRange",offset+1+"–"+end+" / "+max);
+    $("oEarlier").disabled=offset===0;$("oLater").disabled=end===max;
+    put("oLegend",L("# step  ·  C cell in file  ·  * missing counter  ·  Select a step to inspect it",
+      "# 执行编号  ·  C 文件中的位置  ·  * 缺失编号  ·  点选步骤查看计算"));
+    inspect(w);
+    if(focus)$("oStep"+step).focus({preventScroll:true});
+  }
+  function recorded(focus=false){
+    const {timeline:tall,rows,order,gaps}=source;
+    const facts=$("oFacts"),bar=$("oTrack");
+    facts.replaceChildren();bar.replaceChildren();
+    put("oRecordedMeta",L(tall.recorded+" recorded · "+tall.missing+" missing · "+tall.invalid+" invalid",
+      "已记录 "+tall.recorded+" · 无编号 "+tall.missing+" · 无效 "+tall.invalid));
+    if(tall.recorded){
+      facts.append(note("p",L(
+        "Keep "+order.length+" of "+tall.recorded+" counters in strictly increasing order. There "+
+          (order.ways===1n?"is one longest sequence.":"are "+order.ways+" longest sequences."),
+        tall.recorded+" 个编号中，最多保留 "+order.length+" 个就能按文件顺序严格递增。这样的最长序列有 "+order.ways+" 条。")));
+    }
+    const missing=gaps.slice(0,10).map(g=>g.to===g.from?"#"+g.from:"#"+g.from+"–"+g.to);
+    const gapText=missing.length?"  ·  "+missing.join(", ")+(gaps.length>10?" …":""):"";
+    facts.append(note("p",L(tall.unseen+" skipped counter values · "+tall.reversals+" drops · "+tall.duplicates+" repeats",
+      "编号空缺 "+tall.unseen+" 个 · 逆序 "+tall.reversals+" 处 · 重复 "+tall.duplicates+" 次")+gapText,"oHelp"));
+    const end=Math.min(rows.length,track+trackSize);
+    for(const row of rows.slice(track,end)){
+      const data=order.membership.get(row.pos),role=data?.role||"missingBadge";
+      const cls={every:"oEvery",some:"oSome",none:"oNone",missingBadge:"oMissing"}[role];
+      const btn=el("button",cls),counter=row.counter===null?"—":"#"+row.counter;
+      btn.id="oCell"+row.pos;
+      pressed(btn,current===row.pos);
+      btn.append(note("span",cell(row.pos)),note("b",counter),note("span",t(role)));
+      btn.onclick=()=>{current=row.pos;recorded(true);};bar.append(btn);
+    }
+    show("oTrackPager",rows.length>trackSize);
+    put("oTrackRange",track+1+"–"+end+" / "+rows.length);
+    $("oPrevTrack").disabled=track===0;$("oNextTrack").disabled=end===rows.length;
+    const row=rows.find(r=>r.pos===current);
+    let summary="";
+    if(row){
+      const conflicts=O.conflicts(rows,current);
+      summary=cell(current)+"  ·  ";
+      if(row.counter===null)summary+=L("No usable execution counter.","没有可用的执行编号。");
+      else{
+        const count=order.membership.get(row.pos).ways;
+        summary+=L("In "+count+" of "+order.ways+" longest sequences. ",
+          "在 "+order.ways+" 条最长序列中出现 "+count+" 次。");
+        summary+=conflicts.length?
+          L("Conflicts with ","与这些格的编号冲突  ")+conflicts.slice(0,25).map(cell).join(", ")+(conflicts.length>25?" …":""):
+          L("No counter conflicts.","没有编号冲突。");
+      }
+      if(row.hasError)summary+=L(" Saved error."," 保存了错误。");
+    }
+    put("oConflict",summary);
+    if(focus&&row)$("oCell"+row.pos).focus({preventScroll:true});
+  }
+
+  function render(){
+    for(const node of document.querySelectorAll("[data-o]"))node.textContent=t(node.dataset.o);
+    show("orderPane",active);
+    pressed($("toOrder"),active);
+    buttons.forEach((id,k)=>pressed($(id),k===sample));
+    show("oDownload",sample>=0);
+    show("oPair",sample===0||sample===3);
+    put("oPair",t(!demo&&books.some(Boolean)?"replace":"pair"));
+    show("oNotice",busy||!!problem);
+    put("oNotice",busy?t("reading"):problem?t(problem):"");
+    show("oEmpty",!report&&!busy);show("oResults",!!report&&!busy);
+    $("oCounts").disabled=!report||busy;
+    $("oDownload").disabled=sample<0||busy;$("oPair").disabled=sample<0||busy;
+    for(const id of ["oMetrics","oKicker","oVerdict","oDescription","oStrip","oLive","oFocus","oKind",
+      "oChoice","oAction","oDetails","oFallout","oValues","oSeedName","oResult","oProblems","oFacts","oTrack","oConflict"]){
+      $(id).replaceChildren();
+    }
+    $("oSeed").value="";$("oRank").value="";
+    show("oProbe",false);show("oOmit",false);
+    if(!report)return;
+    const found=report.status==="found",hasData=!!report.fresh&&source.observations.length>0;
+    headline();
+    show("oWarnings",report.status==="review");
+    for(const [key,pos] of source.problems){
+      $("oProblems").append(note("li",(pos?cell(pos)+" · ":"")+t(key)));
+    }
+    show("oEvidence",hasData);
+    show("oColumns",found||hasData);
+    $("oColumns").classList.toggle("one",!found||!hasData);
+    show("oInspector",found);
+    if(hasData)evidence();
+    if(found)drawSteps();
+    recorded();
+  }
+  function route(){
+    const next=orderRoute();
+    if(next&&active&&routeHash===next[0])return;
+    const prior=active;
+    active=!!next;
+    if(active){
+      resetRequests();
+      if($("modal").open)$("modal").close();
+      routeHash=next[0];
+      const target=next[1];
+      const replace=target!==routeName;
+      routeName=target;
+      if(next[2]&&!zh){zh=true;paint();cleaning.paint();}
+      if(replace)specimen(names.indexOf(target));else render();
+    }else{
+      if(prior&&busy)clear();
+      if(prior)epoch++;
+      render();
+      if(prior&&needsExample&&location.hash!=="#clean"&&!books.some(Boolean))example();
+      if(prior)needsExample=false;
+    }
+  }
+  function chooseSample(k){
+    const key=names[k];
+    const hash="#"+key+(zh?"-zh":"");
+    if(active&&key===routeName)specimen(k);
+    else{location.hash=hash;route();}
+  }
+  async function comparePair(){
+    if(!active||busy||![0,3].includes(sample))return;
+    const ticket=++epoch;
+    const pair=await Promise.all([0,3].map(k=>readForReview(data[k],files[k]+".ipynb")));
+    if(ticket!==epoch||!active)return;
+    resetRequests();books=pair;demo=false;needsExample=false;
+    $("toCompare").click();recompute();
+    $("saved").open=true;$("toCompare").focus();
+  }
+  $("toOrder").onclick=()=>{
+    if(active)return;
+    location.hash=(routeName||"order")+(zh?"-zh":"");route();
+  };
+  buttons.forEach((id,i)=>{$(id).onclick=()=>chooseSample(i);});
+  $("orderPick").onclick=()=>$("orderFile").click();
+  $("orderFile").onchange=e=>{
+    const files=Array.from(e.target.files);e.target.value="";
+    if(files.length)load(files);
+  };
+  $("orderReset").onclick=()=>{
+    resetRequests();books=[null,null];demo=false;cleaning.clear();clear();recompute();
+  };
+  $("oPair").onclick=comparePair;
+  $("oCounts").onclick=()=>{
+    if(!report||busy)return;
+    save(JSON.stringify(O.summary(report),null,2)+"\n","application/json","notebook-order.json");
+  };
+  $("oDownload").onclick=()=>{
+    if(sample>=0&&!busy)save(data[sample],"application/x-ipynb+json",files[sample]+".ipynb");
+  };
+  $("oEarlier").onclick=()=>{offset=Math.max(0,offset-pageSize);step=offset+1;drawSteps();};
+  $("oLater").onclick=()=>{offset+=pageSize;step=offset+1;drawSteps();};
+  $("oPrevPath").onclick=()=>pickPath(String(index));
+  $("oNextPath").onclick=()=>pickPath(String(index+2n));
+  $("oGoPath").onclick=()=>pickPath($("oRank").value);
+  $("oRank").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();$("oGoPath").click();}};
+  $("oSeed").oninput=e=>{seed=e.target.value;drawProbe();};
+  $("oSeedReset").onclick=()=>{
+    seed=String(O.parameter(report).value);$("oSeed").value=seed;drawProbe();
+  };
+  $("oPrevTrack").onclick=()=>{track=Math.max(0,track-trackSize);current=source.rows[track].pos;recorded();};
+  $("oNextTrack").onclick=()=>{track+=trackSize;current=source.rows[track].pos;recorded();};
+  $("oAll").onclick=()=>recheck(source.observations);
+  $("oLast").onclick=()=>recheck(source.observations.slice(-1));
+  window.addEventListener("hashchange",route);
+  route();
+  return {get active(){return active;},paint:render,drop:e=>load(Array.from(e.dataTransfer.files)),clear};
+}
+</script>
 <script id="cleanApp">
 /* Notebook Diff Desk · MIT · no raw output is retained after the local review. */
 function setupCleanup(){
@@ -910,9 +2191,9 @@ function setupCleanup(){
   function render(){
     for(const node of document.querySelectorAll("[data-c]"))node.textContent=L(node.dataset.c);
     const ready=assigned();
-    $("toCompare").setAttribute("aria-pressed",String(!active));
+    $("toCompare").setAttribute("aria-pressed",String(!active&&!orderRoute()));
     $("toCleanup").setAttribute("aria-pressed",String(active));
-    $("diffPane").hidden=active;
+    $("diffPane").hidden=active||!!orderRoute();
     $("cleanPane").hidden=!active;
     $("cleanDemoBar").hidden=!sample;
     $("testWrong").setAttribute("aria-pressed",String(sample==="wrong"));
@@ -939,7 +2220,7 @@ function setupCleanup(){
     if(!next&&loading)blank();
     active=next;render();
     if(active&&!started){started=true;handle([],"original","wrong");}
-    if(!active&&offerComparison&&!books.some(Boolean))example();
+    if(!active&&!orderRoute()&&offerComparison&&!books.some(Boolean))example();
     if(!active)offerComparison=false;
   }
   function change(next){
@@ -971,7 +2252,7 @@ function setupCleanup(){
   $("testRight").onclick=()=>handle([],"original","right");
   $("testWrong").onclick=$("cleanDemo").onclick=()=>handle([],"original","wrong");
   function clear(){offerComparison=false;started=true;blank();render();}
-  $("cleanReset").onclick=()=>{resetRequests();books=[null,null];demo=false;recompute();clear();};
+  $("cleanReset").onclick=()=>{resetRequests();books=[null,null];demo=false;recompute();clear();ordering.clear();};
   $("getClean").onclick=()=>{
     if(assigned()&&!loading)save(draft.text,"application/x-ipynb+json","clean.ipynb");
   };
@@ -1348,7 +2629,7 @@ if(typeof module==="object"&&module.exports)module.exports={limits,parseNotebook
 "use strict";
 const $ = id => document.getElementById(id);
 const pageHTML = "<!doctype html>\n" + document.documentElement.outerHTML;
-let zh = /^zh/i.test(navigator.language);
+let zh = !!orderRoute()?.[2] || /^zh/i.test(navigator.language);
 const words = {
  results:["Saved outputs","保存的输出"],resultFull:["Review saved outputs","查看保存的输出"],
  resultAll:["All results","全部结果"],resultStable:["Change, same code","源码未改，输出变了"],resultError:["New errors","新增错误"],
@@ -1788,7 +3069,7 @@ function markdown(rows) {
 }
 
 $("example").onclick = example;
-$("reset").onclick = () => { resetRequests(); books = [null,null]; demo = false; cleaning.clear(); recompute(); };
+$("reset").onclick = () => { resetRequests(); books = [null,null]; demo = false; cleaning.clear(); ordering.clear(); recompute(); };
 $("guess").onchange = recompute;
 $("swap").onclick = () => { resetRequests(); books.reverse(); recompute(); };
 $("filter").onchange = () => {
@@ -1829,7 +3110,7 @@ $("prev").onclick = () => choose(selected-1,true);
 $("next").onclick = () => choose(selected+1,true);
 $("split").onclick = () => { split = true; choose(selected); };
 $("unified").onclick = () => { split = false; choose(selected); };
-$("lang").onclick = () => { zh = !zh; paint(); cleaning.paint(); };
+$("lang").onclick = () => { zh = !zh; paint(); cleaning.paint(); ordering.paint(); };
 $("json").onclick = () => save(JSON.stringify(summary(result),null,2)+"\n","application/json","notebook-review.json");
 $("md").onclick = () => save(markdown(result),"text/markdown;charset=utf-8","notebook-review.md");
 $("offline").onclick = () => save(pageHTML,"text/html;charset=utf-8","ipynb-diff-desk.html");
@@ -1865,11 +3146,12 @@ document.addEventListener("drop",e=>{
   if (!e.dataTransfer.files.length) return;
   e.preventDefault();
   for (const i of [0,1]) $("box"+i).classList.remove("active");
+  if(ordering.active){ordering.drop(e);return;}
   if(cleaning.active){cleaning.drop(e);return;}
   if (!$("modal").open) readFiles(e.dataTransfer.files,e.target.closest("#box1") ? 1 : 0);
 });
 document.addEventListener("keydown", e=>{
-  if (cleaning.active || e.isComposing || $("modal").open || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || $("work").hidden ||
+  if (cleaning.active || ordering.active || e.isComposing || $("modal").open || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey || $("work").hidden ||
       ["INPUT","SELECT","TEXTAREA"].includes(e.target.tagName)) return;
   if(e.key==="/"){e.preventDefault();$("search").focus();$("search").select();return;}
   if(e.key==="r" && !e.repeat && !$("done").hidden){e.preventDefault();$("done").click();return;}
@@ -1878,7 +3160,8 @@ document.addEventListener("keydown", e=>{
   }
 });
 const cleaning=setupCleanup();
-if(cleaning.active)paint();else example();
+const ordering=setupOrder();
+if(cleaning.active||ordering.active)paint();else example();
 </script>
 </body>
 </html>

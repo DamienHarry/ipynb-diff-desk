@@ -254,3 +254,21 @@ test("summary and CLI emit no source, labels, paths, filenames or output text",(
   assert.equal(run(["-"],Buffer.from([0xff,0xfe])).status,2);
   assert.equal(run(["--help"]).status,0);
 });
+
+test("omit just one gap on a fixed path and trace exactly which outputs would change",()=>{
+  const report=O.analyze(sample("fare-saved"),[7,8]);
+  assert.deepEqual(O.omit(report,3),{changes:[
+    {pos:5,before:160n,after:140n,selected:false},
+    {pos:7,before:40n,after:60n,selected:true}
+  ]});
+  assert.equal(O.omit(O.analyze(sample("fare-saved"),[8]),3).idle,true);
+  for(const step of [0,1,2,3.1,10])assert.throws(()=>O.omit(report,step),RangeError);
+  for(const k of [0n,1n]){
+    const r=O.analyze(sample("points"));
+    assert.deepEqual(O.omit(r,2,k).changes,[{pos:4,before:60n,after:40n,selected:true}]);
+    assert.equal(O.witness(r,k).run.outputs.get(4),60n);
+  }
+  const r=analyze(code(3,"x=9"),code(2,"x",9));
+  assert.equal(r.status,"found");
+  assert.deepEqual(O.omit(r,1),{error:"undefined",step:2,pos:2});
+});
