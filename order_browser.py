@@ -106,8 +106,24 @@ def check(browser, engine, lang, reports):
     assert output["counts"]["sameSource"] == 2
     assert output["counts"]["changed"] == 2
     assert get("#oResults:visible").count() == 0
+    click("#runSide0")
+    mode("#toOrder")
+    expect(get("#oSide0")).to_have_attribute("aria-pressed", "true")
+    assert counts() == reports[0]
+    click("#oSide1")
+    expect(get("#oSide1")).to_have_attribute("aria-pressed", "true")
+    assert counts() == reports[3]
+    click("#toCompare")
+    click("#swap")
     click("#toOrder")
     mode("#toOrder")
+    expect(get("#oSide0")).to_have_attribute("aria-pressed", "true")
+    assert counts() == reports[3]
+    click("#toCompare")
+    click("#example")
+    expect(get("#name0")).to_contain_text("river")
+    click("#toOrder")
+    expect(get("#oResults")).to_be_hidden()
     click("#oPoints")
     expect(get("#oSeed")).to_have_value("11")
     assert get("#oResult tbody tr td").all_text_contents() == ["C4", "62", "64"]

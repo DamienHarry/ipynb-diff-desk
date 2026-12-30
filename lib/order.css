@@ -7,6 +7,7 @@
 #orderSamples{background:#e4ece7;flex-wrap:wrap}
 #orderSamples button,#orderPane .oTools button,#orderPane .oSamples .actions button{font-size:13px;min-height:34px;padding:7px 12px}
 .oSamples{margin-bottom:15px}
+.oSamples button[aria-pressed=true]:not(#orderSamples button){background:#e4f4ed;border-color:#337160;color:#135e51}
 .oHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .oPanel,#oEmpty,#oNotice{min-width:0;padding:20px 23px;background:#fff;border:1px solid #d4dfda;border-radius:15px;box-shadow:0 2px 4px #1a332d04}
 #oNotice{background:#fff6e5;border-color:#ebd5ae;color:#754016;margin-bottom:14px}
@@ -54,7 +55,7 @@
 .oTable td.oDelta{color:#963e09;font-weight:670}
 .oTable td.oEqual{color:#116654}
 .oTable .oOff{background:#f6f7f6;color:#586865}
-.oTable .oOff td{text-decoration:line-through}
+.oTable .oOff label span{text-decoration:line-through}
 #oAction{margin:14px 0 10px;background:#eff5f2;padding:13px 14px;border-radius:9px;border-left:3px solid #589381;font:600 15px/1.55 var(--mono);white-space:pre-wrap}
 #oInspector.isGap #oAction{background:#fff6e2;border-color:#d99534;color:#63421c}
 #oDetails>div{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid #e7edea}

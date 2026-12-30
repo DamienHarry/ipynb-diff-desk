@@ -310,6 +310,7 @@ html[lang=zh] #copyStatus h3,html[lang=zh] .fileSaving{letter-spacing:0}
 #orderSamples{background:#e4ece7;flex-wrap:wrap}
 #orderSamples button,#orderPane .oTools button,#orderPane .oSamples .actions button{font-size:13px;min-height:34px;padding:7px 12px}
 .oSamples{margin-bottom:15px}
+.oSamples button[aria-pressed=true]:not(#orderSamples button){background:#e4f4ed;border-color:#337160;color:#135e51}
 .oHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .oPanel,#oEmpty,#oNotice{min-width:0;padding:20px 23px;background:#fff;border:1px solid #d4dfda;border-radius:15px;box-shadow:0 2px 4px #1a332d04}
 #oNotice{background:#fff6e5;border-color:#ebd5ae;color:#754016;margin-bottom:14px}
@@ -357,7 +358,7 @@ html[lang=zh] #copyStatus h3,html[lang=zh] .fileSaving{letter-spacing:0}
 .oTable td.oDelta{color:#963e09;font-weight:670}
 .oTable td.oEqual{color:#116654}
 .oTable .oOff{background:#f6f7f6;color:#586865}
-.oTable .oOff td{text-decoration:line-through}
+.oTable .oOff label span{text-decoration:line-through}
 #oAction{margin:14px 0 10px;background:#eff5f2;padding:13px 14px;border-radius:9px;border-left:3px solid #589381;font:600 15px/1.55 var(--mono);white-space:pre-wrap}
 #oInspector.isGap #oAction{background:#fff6e2;border-color:#d99534;color:#63421c}
 #oDetails>div{display:flex;align-items:baseline;gap:12px;padding:7px 0;border-bottom:1px solid #e7edea}
@@ -491,7 +492,10 @@ html[lang=zh] #copyStatus h3,html[lang=zh] .fileSaving{letter-spacing:0}
       <div id="resultFilters" role="group"></div>
       <div class="bar resultTools">
         <p id="resultCount" role="status"></p>
-        <div class="actions"><button id="resultMD" data-i="resultMD"></button><button id="resultJSON" data-i="resultJSON"></button></div>
+        <div class="actions">
+          <button id="runSide0" data-o="inspectA" hidden></button>
+          <button id="runSide1" data-o="inspectB" hidden></button>
+          <button id="resultMD" data-i="resultMD"></button><button id="resultJSON" data-i="resultJSON"></button></div>
       </div>
       <div class="resultHead resGrid" aria-hidden="true">
         <span data-i="resultWith"></span><span>A · <span data-i="before"></span></span><span>B · <span data-i="after"></span></span><span data-i="resultFlag"></span><span></span>
@@ -626,6 +630,8 @@ html[lang=zh] #copyStatus h3,html[lang=zh] .fileSaving{letter-spacing:0}
       <button id="oFresh" data-o="fresh"></button>
     </div>
     <div class="actions">
+      <button id="oSide0" data-o="inspectA" hidden></button>
+      <button id="oSide1" data-o="inspectB" hidden></button>
       <button id="oPair" class="clear" data-o="pair"></button>
       <button id="oDownload" data-o="download"></button>
     </div>
@@ -1473,6 +1479,22 @@ if(typeof module!=="undefined"&&module.exports)module.exports=NotebookOrder;
 </script>
 <script id="orderApp">
 "use strict";
+// Keep only parsed order evidence for the lifetime of a comparison side.
+// A strict order parse may fail even if the source diff is usable. In
+// that case the diff works as before and the shortcut stays unavailable.
+const comparisonOrder=new WeakMap();
+async function deskBook(raw,name,key=outputKey,cancel=()=>false){
+  const book=await readForReview(raw,name,key,cancel);
+  if(cancel())throw Error("cancelled");
+  try{
+    const input=NotebookOrder.read(raw);
+    for(const row of input.rows)row.source="";
+    comparisonOrder.set(book.cells,input);
+  }catch(error){
+    if(!(error instanceof CleanReview.CleanError))throw error;
+  }
+  return book;
+}
 function orderRoute(){
   return /^#(order|points|tax|fresh)(-zh)?$/.exec(location.hash);
 }
@@ -1484,12 +1506,13 @@ function setupOrder(){
   const data=JSON.parse($("orderExamples").textContent);
   const words={
     tab:["Run order","执行顺序"],
+    inspectA:["Run order A","检查 A 的顺序"],inspectB:["Run order B","检查 B 的顺序"],
     heading:["Would a fresh run agree?","从头算一遍，结果还一样吗？"],
     intro:["Inspect a saved notebook without starting a kernel. Try a case below or drop one .ipynb file.","不用启动内核，核对笔记本保存的结果。选一个案例，或拖入一份 .ipynb 文件。"],
     open:["Open notebook","打开笔记本"],reset:["Reset all","全部清空"],
     fare:["Same total","总额没变"],points:["Two histories","两种过程"],tax:["Out of order","顺序颠倒"],fresh:["Fresh run","从头运行"],
-    download:["Save example","下载示例"],pair:["Compare the fare files ↗","对比两份费用文件 ↗"],
-    replace:["Replace comparison with fare files ↗","用费用示例替换当前对比 ↗"],
+    download:["Save example","下载示例"],pair:["Compare the fare files","对比两份费用文件"],
+    replace:["Replace comparison with fare files","用费用示例替换当前对比"],
     emptyState:["Choose an example above or drop one .ipynb file here.","选择上面的示例，或把一份 .ipynb 文件拖到这里。"],
     single:["Open just one notebook for order review.","执行顺序检查一次只读一份文件。"],
     invalid:["Could not read this notebook. Use UTF-8 and nbformat 4.","无法读取这份笔记本，请使用 UTF-8 和 nbformat 4。"],
@@ -1530,7 +1553,7 @@ function setupOrder(){
     empty:["No code cells with a counter, source or saved output were found.","没有找到可检查的代码格。"],
     private:["The JSON includes counts only. Review them before sharing.","JSON 仅含统计数字，分享前请先核对。"],json:["Save counts","导出统计"],
     privacy:["Local analysis only. No Python execution, network requests or persistent file storage.","只在本机分析，不运行 Python，不发送网络请求，不持久保存导入文件。"],
-    guide:["Method and examples ↗","方法与案例 ↗"],help:["Assumptions and limits","假设与限制"],
+    guide:["Method and examples","方法与案例"],help:["Assumptions and limits","假设与限制"],
     model:["For arithmetic, assume one empty Python session, unchanged cells and only successful executions. Each recorded counter fixes that cell’s final execution. A missing counter either has no modeled effect or runs a cell whose final appearance is still ahead.","整数模型假设从空白 Python 会话开始，代码没有修改，每次执行都成功。保存的编号固定了每格的最后一次执行。空缺可留空，或填入之后还会执行的格。"],
     limits:["Use UTF-8 nbformat 4, up to 12 MiB and 2,500 cells. Integer expressions can use names, signs, parentheses, +, −, *, // and %. No modules, rich results, floats, arbitrary calls or hidden kernel state. Resource limits stop the search without a verdict.","文件采用 UTF-8 和 nbformat 4，最多 12 MiB、2,500 格。整数表达式可使用变量、正负号、括号、加减乘、整除与取余。不处理模块、富输出、浮点数、任意函数调用或隐藏内核状态。达到资源上限时停止搜索，不作推断。"],
     holes:["Only selected outputs constrain a final appearance. Compatible counts include every allowed filling. Minimum histories use the fewest extra cell runs in gaps. A missing counter left idle counts once, however it occurred.","只用选中的输出约束最后一次执行。相容数统计所有允许的填法。最少补算的过程在空缺中额外执行的格数最少。留空只算一种，无法分辨现实中它的成因。"],
@@ -1547,7 +1570,7 @@ function setupOrder(){
   const pageSize=12,trackSize=20;
   let active=false,sample=-1,source=null,report=null,epoch=0,busy=false,problem="";
   let index=0n,step=1,offset=0,track=0,current=null,seed="",routeName="",routeHash="";
-  let needsExample=!!orderRoute();
+  let needsExample=!!orderRoute(),linked=-1;
   function resetSelection(){
     index=0n;offset=0;track=0;step=1;current=null;seed="";
     if(!report)return;
@@ -1564,22 +1587,22 @@ function setupOrder(){
     if(p)seed=String(p.value+1n);
   }
   function clear(){
-    epoch++;source=null;report=null;sample=-1;problem="";busy=false;needsExample=false;
+    epoch++;source=null;report=null;sample=-1;linked=-1;problem="";busy=false;needsExample=false;
     resetSelection();$("oHelp").open=false;
     render();
   }
-  function accept(raw,id){
-    const input=O.read(raw);
+  function present(input,id,side=-1){
     report=O.analyze(input);
-    source=input;sample=id;busy=false;problem="";
+    source=input;sample=id;linked=side;busy=false;problem="";
     resetSelection();render();
   }
+  function accept(raw,id){present(O.read(raw),id);}
   function specimen(id){
     epoch++;accept(data[id],id);
   }
   async function load(files){
     const id=++epoch;
-    source=null;report=null;sample=-1;problem="";busy=true;resetSelection();render();
+    source=null;report=null;sample=-1;linked=-1;problem="";busy=true;resetSelection();render();
     try{
       if(files.length!==1)throw new CleanReview.CleanError("single");
       const f=files[0];
@@ -1602,7 +1625,8 @@ function setupOrder(){
     const {status,fresh,found:h}=report;
     const table=source.timeline;
     const used=report.checked,total=source.observations.length;
-    const statusText=sample>=0?files[sample]+".ipynb":L("Local notebook","本机文件");
+    const statusText=sample>=0?files[sample]+".ipynb":linked<0?L("Local notebook","本机文件"):
+      L("Comparison ","对比文件 ")+(linked?"B":"A");
     put("oKicker",statusText+"  /  "+L(table.cells+" cells · "+table.code+" code",table.cells+" 格 · "+table.code+" 个代码格"));
     $("oMetrics").replaceChildren();
     let label,description,caution;
@@ -1713,7 +1737,7 @@ function setupOrder(){
         "按文件顺序试算到 "+cell(run.pos)+(run.error==="zero"?" 时出现除零。":" 时遇到了未定义的变量。")):
       sample===0?L("Try only the total. Then include either amount to test whether step #3 can stay idle.",
         "试试只看总额，再加入任一笔明细，观察第 3 步还能否留空。"):
-      sample===1?L("Both minimum histories give 60. Try a different starting value to test how they differ.",
+      sample===1&&report.checked?L("Both minimum histories give 60. Try a different starting value to test how they differ.",
         "两种过程都能算出 60。试着换一个初值，看两种算法的差别。"):"";
     put("oFreshHint",hint);show("oFreshHint",!!hint);
   }
@@ -1879,7 +1903,8 @@ function setupOrder(){
       if(row.counter===null)summary+=L("No usable execution counter.","没有可用的执行编号。");
       else{
         const count=order.membership.get(row.pos).ways;
-        summary+=L("In "+count+" of "+order.ways+" longest sequences. ",
+        summary+=L(order.ways===1n?(count===1n?"In the only longest sequence. ":"Outside the longest sequence. "):
+          "In "+count+" of "+order.ways+" longest sequences. ",
           "在 "+order.ways+" 条最长序列中出现 "+count+" 次。");
         summary+=conflicts.length?
           L("Conflicts with ","与这些格的编号冲突  ")+conflicts.slice(0,25).map(cell).join(", ")+(conflicts.length>25?" …":""):
@@ -1899,6 +1924,7 @@ function setupOrder(){
     show("oDownload",sample>=0);
     show("oPair",sample===0||sample===3);
     put("oPair",t(!demo&&books.some(Boolean)?"replace":"pair"));
+    for(const k of [0,1])pressed($("oSide"+k),linked===k);
     show("oNotice",busy||!!problem);
     put("oNotice",busy?t("reading"):problem?t(problem):"");
     show("oEmpty",!report&&!busy);show("oResults",!!report&&!busy);
@@ -1956,11 +1982,33 @@ function setupOrder(){
   async function comparePair(){
     if(!active||busy||![0,3].includes(sample))return;
     const ticket=++epoch;
-    const pair=await Promise.all([0,3].map(k=>readForReview(data[k],files[k]+".ipynb")));
+    const pair=await Promise.all([0,3].map(k=>deskBook(data[k],files[k]+".ipynb")));
     if(ticket!==epoch||!active)return;
     resetRequests();books=pair;demo=false;needsExample=false;
     $("toCompare").click();recompute();
     $("saved").open=true;$("toCompare").focus();
+  }
+  function fromComparison(side){
+    const parsed=comparisonOrder.get(books[side]?.cells);
+    if(!parsed||pending.some(Boolean))return;
+    if(!active)$("toOrder").click();
+    epoch++;present(parsed,-1,side);
+    $("toOrder").focus();window.scrollTo(0,0);
+  }
+  function refreshLinks(){
+    for(const k of [0,1]){
+      const ready=comparisonOrder.has(books[k]?.cells);
+      show("oSide"+k,ready);show("runSide"+k,ready);
+      $("runSide"+k).disabled=$("oSide"+k).disabled=pending.some(Boolean);
+    }
+    if(linked!==-1){
+      const k=books.findIndex(b=>comparisonOrder.get(b?.cells)===source);
+      if(k<0)clear();
+      else if(linked!==k){linked=k;render();}
+    }
+  }
+  for(const k of [0,1]){
+    $("runSide"+k).onclick=$("oSide"+k).onclick=()=>fromComparison(k);
   }
   $("toOrder").onclick=()=>{
     if(active)return;
@@ -1998,8 +2046,8 @@ function setupOrder(){
   $("oAll").onclick=()=>recheck(source.observations);
   $("oLast").onclick=()=>recheck(source.observations.slice(-1));
   window.addEventListener("hashchange",route);
-  route();
-  return {get active(){return active;},paint:render,drop:e=>load(Array.from(e.dataTransfer.files)),clear};
+  route();refreshLinks();
+  return {refreshLinks,get active(){return active;},paint:render,drop:e=>load(Array.from(e.dataTransfer.files)),clear};
 }
 </script>
 <script id="cleanApp">
@@ -2095,14 +2143,14 @@ function setupCleanup(){
         const text=example?data[0]:await read(files[0]);
         if(cancelled())return;
         item=CleanReview.prepare(text);
-        first=await readForReview(text,"",outputKey,cancelled);
+        first=await deskBook(text,"",outputKey,cancelled);
         if(cancelled())return;
       }
       const candidate=checking||example||files.length===2;
       const compared=example?(example==="wrong"?data[1]:data[2]):candidate?await read(files.at(-1)):item.text;
       if(cancelled())return;
       const check=candidate?CleanReview.verify(item,compared):null;
-      const second=await readForReview(compared,"",outputKey,cancelled);
+      const second=await deskBook(compared,"",outputKey,cancelled);
       if(cancelled())return;
       draft=item;original=first;copy=second;verification=check;sample=example;
     }catch(e){
@@ -2706,11 +2754,13 @@ const statuses = ["changes","pending","ambiguous","all","edited","added","remove
 const marked=new Set(), pageSize=100;
 let pattern=null, searchTimer, batch=0;
 const pending=[null,null];
+let refreshOrder=()=>{};
 function busyState(){
   const busy=pending.some(Boolean);
   $("work").setAttribute("aria-busy",String(busy));
   for(const id of ["checklist","json","md","resultMD","resultJSON"])$(id).disabled=busy||!books.every(Boolean);
   $("swap").disabled=busy||!books.some(Boolean);
+  refreshOrder();
 }
 function resetRequests(){
   sequence++;pending.fill(null);busyState();
@@ -2719,7 +2769,7 @@ async function example(){
   resetRequests();
   const serial=sequence;
   const specimens=JSON.parse($("river").textContent);
-  const pair=await Promise.all(specimens.map((value,i)=>readForReview(JSON.stringify(value),
+  const pair=await Promise.all(specimens.map((value,i)=>deskBook(JSON.stringify(value),
     i?"river-revised.ipynb":"river.ipynb")));
   if(serial!==sequence)return;
   books=pair;demo=true;recompute();
@@ -2762,7 +2812,7 @@ async function readFiles(fileList,side) {
       if(f.size>limits.bytes)throw Error("bigBook");
       const raw=new TextDecoder("utf-8",{fatal:true}).decode(await f.arrayBuffer());
       if(cancelled())return;
-      batch.push([sides[i],await readForReview(raw,f.name,outputKey,cancelled)]);
+      batch.push([sides[i],await deskBook(raw,f.name,outputKey,cancelled)]);
     }
     if(!cancelled())addBooks(batch);
   }catch(e){
@@ -3122,7 +3172,7 @@ $("accept").onclick = async () => {
   try {
     const s = $("raw").value;
     if (new Blob([s]).size > limits.bytes) throw Error("bigBook");
-    const book=await readForReview(s,"",outputKey,()=>!$("modal").open||serial!==sequence);
+    const book=await deskBook(s,"",outputKey,()=>!$("modal").open||serial!==sequence);
     if(!$("modal").open||serial!==sequence)return;
     addBooks([[pasteSide,book]]);
     $("modal").close();
@@ -3161,6 +3211,7 @@ document.addEventListener("keydown", e=>{
 });
 const cleaning=setupCleanup();
 const ordering=setupOrder();
+refreshOrder=ordering.refreshLinks;
 if(cleaning.active||ordering.active)paint();else example();
 </script>
 </body>
