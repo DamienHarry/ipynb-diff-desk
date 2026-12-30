@@ -1,12 +1,30 @@
 # Notebook Diff Desk
 
-**Compare two Jupyter notebooks, cell by cell, without reading the JSON.** Drop two `.ipynb` files into one local page. Review the source, then [find a new error in code that never changed](https://damienharry.github.io/ipynb-diff-desk/#outputs). [Clean a notebook and spot a single changed digit](https://damienharry.github.io/ipynb-diff-desk/#clean) before you commit. The page never runs notebook code.
+**The code is identical. The total is still 200. Where did 20 go?** [Inspect a missing execution counter](https://damienharry.github.io/ipynb-diff-desk/#order) or [try two histories that produce the same file](https://damienharry.github.io/ipynb-diff-desk/#points).
+
+Compare two Jupyter notebooks cell by cell, [find a new error in code that never changed](https://damienharry.github.io/ipynb-diff-desk/#outputs), or [check a cleaned copy](https://damienharry.github.io/ipynb-diff-desk/#clean) before committing. One offline page. No kernel, upload or notebook execution.
 
 [**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [v1.0.0 HTML](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html) · [Current source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#chinese-guide) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
 
 [![The river notebook example edits A3, moves the chart from A5 to B6, removes A4 and adds B7.](example.svg)](https://damienharry.github.io/ipynb-diff-desk/)
 
-**Offline use** — Choose **Save app** in the demo or extract the current ZIP and open `index.html`. The original v1.0.0 HTML predates the review checklist, source search, saved-output and cleanup views. The [v1.0.0 release](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.0.0) includes the license and [SHA-256 checksum](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/SHA256SUMS.txt).
+**Offline use** — Choose **Save app** in the demo or extract the current ZIP and open `index.html`. The original v1.0.0 HTML predates the review checklist, source search, saved-output, run-order and cleanup views. The [v1.0.0 release](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.0.0) includes the license and [SHA-256 checksum](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/SHA256SUMS.txt).
+
+## The missing step
+
+[![An extra use of C3 changes the fee and reserve by 20 in opposite directions.](docs/order-en.png)](https://damienharry.github.io/ipynb-diff-desk/#order)
+
+1. In **Run order**, choose **Total only**. Three different histories fit the total. None of the visible execution numbers run backward.
+2. Check **C5**. Now only one of the three histories works. Select #3, then #4. The rate goes from 12 to 14 and then 16. Skipping the extra step changes the fee from 160 to 140 and the reserve from 40 to 60.
+3. Select **Compare the fare files**. Both files have the same code. In Saved outputs, choose **Run order A** and **Run order B** to inspect each side.
+4. Open **Two histories**. Change the initial 10 to 11 on two paths that both produced 60. They now predict 62 and 64.
+
+The counter panel works across languages. The optional arithmetic model covers small Python integer examples with unchanged source and an empty starting state. It tests possible explanations. It cannot establish what a real kernel did. [Read the assumptions, reproduce the Jupyter examples and check a file in CI](docs/order.md).
+
+```sh
+node order.cjs examples/order/fare-saved.ipynb
+node order.cjs --check examples/order/fare-fresh.ipynb
+```
 
 ## Try it in a minute
 
@@ -113,7 +131,13 @@ Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. 
 
 ## <a name="chinese-guide"></a>中文说明
 
-如需清理与核对、审阅清单、源码搜索和已保存输出对比，请从在线示例选择「离线版」，或使用当前 ZIP。也可[下载旧版 v1.0.0](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.0.0/ipynb-diff-desk.html)后，用浏览器直接打开。也可以先用内置示例试用。
+**源码完全一样，总额也都是 200，为什么费用和余额各差了 20？** [打开执行顺序示例](https://damienharry.github.io/ipynb-diff-desk/#order-zh)，点「只看总额」，再勾选 C5。相容的过程从 3 种变成 1 种。依次选择第 3、4 步，看费率如何从 12 变成 14，再变成 16。
+
+[![缺失的第 3 步改变了费用和余额，但没有改变总额](docs/order-zh.png)](https://damienharry.github.io/ipynb-diff-desk/#order-zh)
+
+[试试两种过程](https://damienharry.github.io/ipynb-diff-desk/#points-zh)。两种顺序生成了完全相同的积分文件。把初值从 10 改成 11，试算却分别得到 62 和 64。文件中的编号可用于检查各种语言的执行顺序。试算只支持小型 Python 整数运算，并假设代码没改过、从空白会话开始，不能证明实际历史。[中文说明与命令行检查](docs/order.md#中文实操)
+
+使用在线示例中的「离线版」，或下载当前 ZIP。历史版本 v1.0.0 早于执行顺序、清理核对、审阅清单和输出对比功能。
 
 在浏览器里比较两份 Jupyter 笔记本。源码列表只看源码和单元格类型，「保存的输出」单独对比已存结果。可切换中英文、并排或合并视图。支持双文件拖放和粘贴 JSON。
 
@@ -145,9 +169,9 @@ Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. 
 
 ## Contribute
 
-Run `node build.cjs --check` and `node --test test.cjs outputs.test.cjs clean.test.cjs` with Node.js 18 or later. The source tests read the shipped page. The CLIs and browser share `lib/engine.cjs` and `lib/clean.cjs`. Run `node build.cjs` after editing a file in `lib/` or any example. No package installation is required for these checks.
+Run `node build.cjs --check` and `node --test test.cjs outputs.test.cjs clean.test.cjs order.test.cjs` with Node.js 18 or later. The source tests read the shipped page. The CLIs and browser share `lib/engine.cjs`, `lib/clean.cjs` and `lib/order.cjs`. Run `node dev/order_oracle.cjs` to compare the optimized search with full enumeration. Run `node build.cjs` after editing a file in `lib/` or any example. No package installation is required for these checks.
 
-For optional browser tests install Python Playwright and a browser, then run `python3 browser_test.py` and `python3 clean_browser.py`. Select `TEST_ENGINE=chromium`, `firefox` or `webkit`. The tests compare both downloads with the CLI and use only synthetic data.
+For optional browser tests install Python Playwright and a browser, then run `python3 browser_test.py`, `python3 clean_browser.py` and `python3 order_browser.py`. Select `TEST_ENGINE=chromium`, `firefox` or `webkit`. The tests compare both downloads with the CLI and use only synthetic data.
 
 For bugs, include the browser version, expected pairing, actual positions and a **minimal synthetic** pair of notebooks. Keep private research and real outputs out of public issues. Pull requests should include a reproducing test.
 
