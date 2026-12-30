@@ -7,3 +7,7 @@ node_modules/
 !examples/staged.ipynb
 !examples/clean.ipynb
 !examples/wrong-clean.ipynb
+!examples/order/fare-saved.ipynb
+!examples/order/fare-fresh.ipynb
+!examples/order/points.ipynb
+!examples/order/tax.ipynb
