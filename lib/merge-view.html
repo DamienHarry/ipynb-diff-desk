@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Review three versions of a Jupyter notebook offline. Spot circular cell moves, resolve competing edits and save a clean copy without executing code.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Merge notebooks · Notebook Diff Desk</title>
+<style>
+/* Merge styles */
+</style>
+</head>
+<body>
+<header><div class="bar wrap">
+  <div class="brand row">
+    <svg aria-hidden="true" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#086254"/><g stroke="white" stroke-width="2" stroke-linejoin="round"><rect x="9" y="10" width="22" height="7" rx="2"/><rect x="9" y="23" width="22" height="7" rx="2"/></g><path stroke="#ffca75" stroke-width="3" d="M13 13.5h7m0 13h7"/></svg>
+    Notebook Diff Desk
+  </div>
+  <div class="row">
+    <small class="local" data-zh="在本机处理 · 不运行代码">Local only · No code execution</small>
+    <button id="lang" lang="zh">中文</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="bar hero">
+    <div>
+      <h1 data-zh="合并 Jupyter 笔记本">Merge Jupyter notebooks</h1>
+      <p data-zh="比较共同原版和两个分支。分别核对内容与单元格顺序。">Compare a common base with two branches. Check edits and cell order separately.</p>
+    </div>
+    <div class="row">
+      <label class="visually-hidden" for="sample" data-zh="选择示例">Choose an example</label>
+      <select id="sample">
+        <option value="loop" data-zh="示例 · 顺序循环">Example · Order loop</option>
+        <option value="insert" data-zh="示例 · 同处插入">Example · Two insertions</option>
+        <option value="edit" data-zh="示例 · 修改与删除">Example · Edit or delete</option>
+        <option value="ready" data-zh="示例 · 无冲突">Example · Ready to merge</option>
+        <option value="files" data-zh="我的文件">My files</option>
+      </select>
+      <button id="pick" class="primary" data-zh="打开文件">Open files</button>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to compare the files locally. 请启用 JavaScript 在本机核对。</noscript>
+  <section id="inputs" class="panel" hidden>
+    <div class="bar">
+      <h2 data-zh="选择三个版本，或单独打开一份比对包">Choose three versions or a single review bundle</h2>
+      <button id="clear" data-zh="清空">Clear</button>
+    </div>
+    <p data-zh="使用带唯一单元格 ID 的 nbformat 4.5 文件。每份最大 12 MiB，合计最多 500 个不同的单元格。选择新文件会清除当前选择。">Use nbformat 4.5 with unique cell IDs. Each file can be up to 12 MiB, with 500 distinct cells across all inputs. Changing a file clears the review.</p>
+    <div class="grid3" id="pickers">
+      <button id="base"><strong data-zh="共同原版">Common base</strong><small></small></button>
+      <button id="a"><strong data-zh="分支 A">Branch A</strong><small></small></button>
+      <button id="b"><strong data-zh="分支 B">Branch B</strong><small></small></button>
+    </div>
+    <input type="file" hidden id="file0"><input type="file" hidden id="file1"><input type="file" hidden id="file2">
+    <div class="row">
+      <button class="primary" id="compare" disabled data-zh="比较三个版本">Compare notebooks</button>
+      <button id="bundle" data-zh="打开 .nbmerge.json">Open .nbmerge.json</button>
+      <input type="file" hidden id="bundleFile">
+    </div>
+    <details>
+      <summary data-zh="Git 有合并冲突？">Working with a Git conflict?</summary>
+      <p data-zh="在可信仓库中使用独立的 merge.cjs 脚本读取 Git 的三个暂存版本。将命令中的 notebook.ipynb 换成实际路径。">In a trusted repository, use the standalone merge.cjs script to read Git’s three index stages. Replace notebook.ipynb with the actual path.</p>
+      <pre>node merge.cjs --git notebook.ipynb --bundle review.nbmerge.json</pre>
+      <p data-zh="选择「打开 .nbmerge.json」。上限 48 MiB。此文件仍含源代码、批注、元数据和附件，请妥善保管。Git 变基时分支名称可能与直觉不符，请核实第 2、3 阶段。">Open the .nbmerge.json file here, up to 48 MiB. It still contains source, notes, metadata and attachments. Keep it private. Check stages 2 and 3 carefully during a rebase.</p>
+    </details>
+  </section>
+  <div id="error" role="alert" tabindex="-1"></div>
+  <div id="status" role="status"></div>
+  <div id="desk" hidden>
+    <div id="story" class="story"></div>
+    <div class="workspace">
+      <div class="column">
+        <section class="panel" aria-labelledby="flowTitle">
+          <div class="bar">
+            <h2 id="flowTitle" tabindex="-1" data-zh="追踪单元格顺序">Follow the cells</h2>
+            <div class="row"><small id="summary"></small><button id="report" data-zh="导出检查报告">Save report</button></div>
+          </div>
+          <div class="tracks">
+            <div class="headings">
+              <strong data-zh="分支 A">Branch A</strong>
+              <strong data-zh="原版">Base</strong>
+              <strong data-zh="分支 B">Branch B</strong>
+            </div>
+            <div id="flow"></div>
+          </div>
+          <small id="hint" data-zh="点击单元格对照三个版本。C 编号为本次比对中的别名。">Select a cell to inspect all three versions. C numbers are local labels.</small>
+        </section>
+        <section class="panel" id="content">
+          <div class="bar">
+            <h2 data-zh="内容决策">Content decisions</h2><span class="pill" id="remaining"></span>
+          </div>
+          <div class="bar nav">
+            <div class="row">
+              <label for="focusCell" data-zh="查看">Inspect</label>
+              <select id="focusCell"></select>
+            </div>
+            <button id="unresolved" data-zh="下一项待处理">Next conflict</button>
+          </div>
+          <div id="decision"></div>
+          <div id="versions" class="grid3"></div>
+          <div class="row" id="choose"></div>
+          <details id="details">
+            <summary data-zh="查看去掉执行结果的 JSON">Inspect cleaned JSON</summary>
+            <p data-zh="内容选择包含该单元格的元数据和附件。仅以纯文本显示。">Each choice includes the cell’s metadata and attachments. Shown as plain text.</p>
+            <div id="raw"></div>
+          </details>
+        </section>
+      </div>
+      <div class="column">
+        <section class="panel" id="ordering">
+          <div class="bar">
+            <h2 data-zh="确定顺序">Choose the order</h2><span class="pill" id="kind"></span>
+          </div>
+          <div id="proof"></div>
+          <div id="options" hidden>
+            <div class="row">
+              <button id="preferA" aria-pressed="false" data-zh="A 优先">Prefer A</button>
+              <button id="preferB" aria-pressed="false" data-zh="B 优先">Prefer B</button>
+              <button id="custom" aria-expanded="false" data-zh="自定义">Custom</button>
+            </div>
+            <div id="manual" hidden>
+              <label for="numbers" data-zh="按所需顺序输入编号，每项一次，用空格分隔。">Enter every retained cell number once, in order, separated by spaces.</label>
+              <textarea id="numbers" rows="2" maxlength="4000" spellcheck="false" autocomplete="off"></textarea>
+              <div class="row">
+                <button id="apply" data-zh="使用此顺序">Apply order</button>
+                <button id="cancel" data-zh="取消">Cancel</button>
+              </div>
+              <div id="orderError" role="alert"></div>
+            </div>
+          </div>
+          <div id="result" role="status"></div>
+          <div id="overrides"></div>
+        </section>
+        <section class="panel" id="savePanel">
+          <div class="bar">
+            <h2 data-zh="合并预览">Merge preview</h2>
+            <small id="kept"></small>
+          </div>
+          <div id="sequence"></div>
+          <p id="cause"></p>
+          <button class="primary" id="save" disabled data-zh="保存 merged.ipynb">Save merged.ipynb</button>
+          <p data-zh="导出时清除输出、执行编号、单元格执行计时及小组件状态。保留选中版本的源代码、附件和其他元数据。">The export clears outputs, execution counters, cell timing and widget state. It retains the chosen source, attachments and other metadata.</p>
+          <p data-zh="请先检查内容和执行顺序。工具不分析代码依赖，合并后的文件仍可能含不安全的代码。">Check dependencies before running anything. The tool compares positions. A merged notebook can still contain unsafe code.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="wrap">
+  <span data-zh="全部在本地处理。不会执行单元格、渲染输出、上传文件或写入 Git。">All processing stays local. No execution, output rendering, uploads or Git writes.</span>
+  <span data-zh="报告仅含数量、编号和决策状态。">Reports contain counts, cell numbers and decision status only.</span>
+</footer>
+<!-- Merge script -->
+</body>
+</html>

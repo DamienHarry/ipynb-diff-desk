@@ -11,3 +11,7 @@ node_modules/
 !examples/order/fare-fresh.ipynb
 !examples/order/points.ipynb
 !examples/order/tax.ipynb
+!examples/merge/base.ipynb
+!examples/merge/a.ipynb
+!examples/merge/b.ipynb
+*.nbmerge.json

@@ -4,13 +4,28 @@
 
 Compare two Jupyter notebooks cell by cell, [find a new error in code that never changed](https://damienharry.github.io/ipynb-diff-desk/#outputs), or [check a cleaned copy](https://damienharry.github.io/ipynb-diff-desk/#clean) before committing. One offline page. No kernel, upload or notebook execution.
 
-[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [**Download HTML · v1.1.0**](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html) · [Current source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#chinese-guide) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
+[**Open the interactive demo**](https://damienharry.github.io/ipynb-diff-desk/) · [**Download HTML · v1.2.0**](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/ipynb-diff-desk.html) · [Current source ZIP](https://github.com/DamienHarry/ipynb-diff-desk/archive/refs/heads/main.zip) · [中文说明](#chinese-guide) · [Report a problem](https://github.com/DamienHarry/ipynb-diff-desk/issues)
 
 [![The river notebook example edits A3, moves the chart from A5 to B6, removes A4 and adds B7.](example.svg)](https://damienharry.github.io/ipynb-diff-desk/)
 
 **Offline use** · Download `ipynb-diff-desk.html` and open it in a modern browser for saved outputs, execution order and cleanup review. No installation is required. To use the current source ZIP, extract it and open `index.html`.
 
-[Release notes](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.1.0) · [SHA-256 checksums](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/SHA256SUMS.txt) · [Earlier versions](https://github.com/DamienHarry/ipynb-diff-desk/releases)
+[Release notes](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.2.0) · [SHA-256 checksums](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/SHA256SUMS.txt) · [Earlier versions](https://github.com/DamienHarry/ipynb-diff-desk/releases)
+
+## Both edits fit. Why does the order fail?
+
+[Try merging three notebooks](https://damienharry.github.io/ipynb-diff-desk/merge.html#loop) · [Save merge.html](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/merge.html) · [Save merge.cjs](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/merge.cjs) · [Git walkthrough](docs/Merge.md)
+
+A puts the result before the question. B moves a caveat before the result. Both leave the question before the caveat. That creates **C2 → C1 → C3 → C2**. Select **Prefer B** to resolve the loop. You still keep the observation A added and the note B revised.
+
+[![Three notebook versions have no competing text edits but the cell order contains a loop. Prefer B keeps the edited content from A.](docs/merge-en.png)](https://damienharry.github.io/ipynb-diff-desk/merge.html#loop)
+
+```sh
+node merge.cjs --demo loop --witness
+node merge.cjs --demo ready --out merged.ipynb
+```
+
+Open three nbformat 4.5 files with stable cell IDs, or read [the three stages of a Git conflict](docs/Merge.md#read-a-real-git-conflict). The merge tool clears old outputs and keeps selected source, metadata and attachments. Check the execution order and inspect all code before running a merged file.
 
 ## The missing step
 
@@ -137,9 +152,11 @@ Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. 
 
 [![缺失的第 3 步改变了费用和余额，但没有改变总额](docs/order-zh.png)](https://damienharry.github.io/ipynb-diff-desk/#order-zh)
 
+[三个笔记本的内容没有冲突，为什么顺序会打架？](https://damienharry.github.io/ipynb-diff-desk/merge.html#loop-zh) A 把结果移到标题前面，B 又把说明放在结果之前。点「B 优先」查看被逆转的先后关系。A 增加的观测值仍会保留。[中文操作和 Git 示例](docs/Merge.md#merge-cn) · [下载合并网页](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/merge.html) · [下载命令行工具](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/merge.cjs)
+
 [试试两种过程](https://damienharry.github.io/ipynb-diff-desk/#points-zh)。两种顺序生成了完全相同的积分文件。把初值从 10 改成 11，试算却分别得到 62 和 64。文件中的编号可用于检查各种语言的执行顺序。试算只支持小型 Python 整数运算，并假设代码没改过、从空白会话开始，不能证明实际历史。[中文说明与命令行检查](docs/order.md#中文实操)
 
-[**下载 v1.1.0 单文件版**](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/ipynb-diff-desk.html) · [版本说明](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.1.0) · [SHA-256 校验文件](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.1.0/SHA256SUMS.txt)
+[**下载 v1.2.0 单文件版**](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/ipynb-diff-desk.html) · [版本说明](https://github.com/DamienHarry/ipynb-diff-desk/releases/tag/v1.2.0) · [SHA-256 校验文件](https://github.com/DamienHarry/ipynb-diff-desk/releases/download/v1.2.0/SHA256SUMS.txt)
 
 下载后用现代浏览器直接打开，即可使用已保存输出、执行顺序和清理核对。若选择源码 ZIP，请先解压再打开 `index.html`。
 
@@ -173,9 +190,11 @@ Limits per side are 12 MiB, 2,500 cells and 4 million source UTF-16 code units. 
 
 ## Contribute
 
-Run `node build.cjs --check` and `node --test test.cjs outputs.test.cjs clean.test.cjs order.test.cjs` with Node.js 18 or later. The source tests read the shipped page. The CLIs and browser share `lib/engine.cjs`, `lib/clean.cjs` and `lib/order.cjs`. Run `node dev/order_oracle.cjs` to compare the optimized search with full enumeration. Run `node build.cjs` after editing a file in `lib/` or any example. No package installation is required for these checks.
+Run `node build.cjs --check`, `node build-merge.cjs --check` and `node --test test.cjs outputs.test.cjs clean.test.cjs order.test.cjs merge.test.cjs` with Node.js 18 or later. The source tests read the shipped page. The CLIs and browser share `lib/engine.cjs`, `lib/clean.cjs` and `lib/order.cjs`. Run `node dev/order_oracle.cjs` to compare the optimized search with full enumeration. Run `node build.cjs` after editing a file in `lib/` or any example. No package installation is required for these checks.
 
 For optional browser tests install Python Playwright and a browser, then run `python3 browser_test.py`, `python3 clean_browser.py` and `python3 order_browser.py`. Select `TEST_ENGINE=chromium`, `firefox` or `webkit`. The tests compare both downloads with the CLI and use only synthetic data.
+
+See [merge verification](docs/Merge.md#reproduce-the-tests) for exhaustive order checks, a temporary Git conflict and optional Jupyter validation. Edit `lib/merge*` or `lib/precedence.cjs` and run `node build-merge.cjs` to rebuild the two standalone merge files.
 
 For bugs, include the browser version, expected pairing, actual positions and a **minimal synthetic** pair of notebooks. Keep private research and real outputs out of public issues. Pull requests should include a reproducing test.
 

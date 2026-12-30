@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.ipynb text eol=lf
 *.png binary
+merge.html linguist-generated=true
+merge.cjs linguist-generated=true

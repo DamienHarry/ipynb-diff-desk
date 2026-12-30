@@ -2,9 +2,9 @@ name: Verify and package
 on:
   push:
     branches: [main]
-    paths: [index.html, test.cjs, outputs.test.cjs, outputs.cjs, clean.test.cjs, verify-clean.cjs, order.cjs, order.test.cjs, dev/order_oracle.cjs, "lib/**", build.cjs, docs/outputs.json, "examples/**", .github/workflows/verify.yml]
+    paths: [index.html, merge.html, "*.cjs", "lib/**", "dev/**", docs/outputs.json, "examples/**", .github/workflows/verify.yml]
   pull_request:
-    paths: [index.html, test.cjs, outputs.test.cjs, outputs.cjs, clean.test.cjs, verify-clean.cjs, order.cjs, order.test.cjs, dev/order_oracle.cjs, "lib/**", build.cjs, docs/outputs.json, "examples/**", .github/workflows/verify.yml]
+    paths: [index.html, merge.html, "*.cjs", "lib/**", "dev/**", docs/outputs.json, "examples/**", .github/workflows/verify.yml]
   workflow_dispatch:
     inputs:
       tag:
@@ -53,6 +53,12 @@ jobs:
                 node dev/order_oracle.cjs
                 node order.cjs --check examples/order/fare-fresh.ipynb
               fi
+              if [[ "$GITHUB_EVENT_NAME" != workflow_dispatch || -f build-merge.cjs ]]; then
+                node build-merge.cjs --check
+                node --test merge.test.cjs
+                node dev/merge_oracle.cjs
+                node merge.cjs --demo ready --check
+              fi
             fi
           fi
 
@@ -78,10 +84,19 @@ jobs:
           file="${GITHUB_REPOSITORY#*/}.html"
           git show "$TESTED_SHA:index.html" > "$file"
           git show "$TESTED_SHA:LICENSE" > LICENSE
-          sha256sum "$file" LICENSE | tee SHA256SUMS.txt
+          assets=("$file" LICENSE)
+          if git cat-file -e "$TESTED_SHA:merge.html" 2>/dev/null; then
+            for extra in merge.html merge.cjs; do
+              git show "$TESTED_SHA:$extra" > "$extra"
+              assets+=("$extra")
+            done
+          fi
+          sha256sum "${assets[@]}" | tee SHA256SUMS.txt
           sha256sum -c SHA256SUMS.txt
       - name: Attach new files without replacing existing assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "$TAG" "${GITHUB_REPOSITORY#*/}.html" SHA256SUMS.txt LICENSE --repo "$GITHUB_REPOSITORY"
+          assets=("${GITHUB_REPOSITORY#*/}.html" SHA256SUMS.txt LICENSE)
+          if [[ -f merge.html ]]; then assets+=(merge.html merge.cjs); fi
+          gh release upload "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY"

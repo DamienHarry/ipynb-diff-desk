@@ -1,0 +1,1572 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Review three versions of a Jupyter notebook offline. Spot circular cell moves, resolve competing edits and save a clean copy without executing code.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>Merge notebooks · Notebook Diff Desk</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --paper:#fff;--ground:#f1f5f2;--ink:#162f2e;--soft:#506664;--green:#076254;
+  --line:#d2dfd9;--tint:#e2f5ee;--amber:#fff0d9;--rust:#8b4011;
+  --blue:#294f9b;--ice:#e6edff;--violet:#6a428f;--lilac:#f2eaff;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+}
+@media(prefers-color-scheme:dark){:root{
+  --paper:#152628;--ground:#0b191b;--ink:#eaf4ee;--soft:#aec8c3;--green:#83e5c8;
+  --line:#35504f;--tint:#123e39;--amber:#492a16;--rust:#ffc98f;--blue:#b8ceff;
+  --ice:#273755;--violet:#dfc1ff;--lilac:#392f4b;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--ground);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"PingFang SC","Microsoft YaHei",sans-serif}
+h1,h2,h3,h4,p,ol,pre{margin:0}
+h1{font-size:clamp(27px,3.1vw,39px);line-height:1.25;letter-spacing:-1.1px}
+h2{font-size:19px;line-height:1.4;letter-spacing:-.25px}
+h3{font-size:15px}
+html[lang=zh] h1,html[lang=zh] h2{letter-spacing:0}
+small,p,footer{color:var(--soft)}
+small,footer{font-size:13px}
+p,details,pre{font-size:14px;overflow-wrap:anywhere}
+p,details{margin-top:9px}
+button,input,select,textarea{font:inherit;color:inherit;border-radius:8px;background:var(--paper);border:1px solid var(--line);max-width:100%;min-width:0}
+button,select,textarea{font-size:14px;padding:8px 12px;min-height:40px}
+select,button,summary{cursor:pointer}
+summary{color:var(--green);font-weight:620}
+button{font-weight:640;overflow-wrap:anywhere}
+button:disabled{opacity:.54;cursor:default}
+button:hover:not(:disabled),button[aria-pressed=true]{background:var(--tint);color:var(--green);border-color:var(--green)}
+button.primary{background:#086254;color:#fff;border-color:#086254}
+button.primary:hover:not(:disabled){background:#054e43;color:white}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.wrap{width:min(1210px,94%);margin-inline:auto}
+.row,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.bar{justify-content:space-between}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+header .bar{padding:11px 0;min-height:67px}
+.brand{font-weight:740;font-size:19px;letter-spacing:-.4px;line-height:1.2}
+.brand svg{width:36px;height:36px}
+.local{margin-right:7px}
+.hero{padding:25px 0 18px;align-items:flex-end}
+.hero p{margin:5px 0 0;font-size:15px}
+.story,#error:not(:empty),#status:not(:empty),#orderError:not(:empty){margin:0 0 16px;padding:12px 16px;background:var(--tint);color:var(--green);border-radius:10px;font-size:14px;overflow-wrap:anywhere}
+.story{border-left:4px solid var(--green);border-radius:3px 10px 10px 3px}
+#error:not(:empty),#orderError:not(:empty){color:var(--rust);background:var(--amber);font-weight:620}
+#orderError:not(:empty){margin:8px 0 0}
+.workspace{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(360px,1fr);gap:18px;align-items:start}
+.column{min-width:0;display:grid;gap:17px}
+.panel{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:18px 20px}
+#inputs{margin-bottom:17px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#pickers{margin:14px 0}
+#pickers button{text-align:left;border:1px dashed var(--soft);padding:13px}
+#pickers small,#pickers strong{display:block}
+#pickers .active{color:var(--green);background:var(--tint);border-color:var(--green)}
+#report,.nav button,.nav select{font-size:13px;padding:6px 10px;min-height:35px}
+.tracks{margin:15px 0 10px}
+.headings,#flow{display:grid;grid-template-columns:28% 8% 28% 8% 28%;min-width:0}
+.headings{color:var(--soft);font-size:13px;margin-bottom:9px;text-align:center}
+.headings strong:nth-child(2){grid-column:3}
+.headings strong:nth-child(3){grid-column:5}
+#flow{max-height:363px;overflow:auto;scrollbar-width:thin;align-items:start;padding:4px}
+#flow:empty{display:none}
+.lane{display:flex;flex-direction:column;gap:9px;min-width:0}
+.track-cell{
+  display:flex;align-items:center;gap:7px;text-align:left;width:100%;height:48px;min-width:0;
+  padding:5px 8px;background:var(--ground);font-weight:530;font-size:13px;
+}
+.track-cell:focus-visible{outline-offset:-1px}
+.track-cell[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--green)}
+.snip{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0}
+.token{display:inline-block;font:700 13px/1.5 var(--mono);border-radius:6px;padding:3px 6px;white-space:nowrap;flex-shrink:0}
+.t0{background:var(--tint);color:var(--green)}
+.t1{background:var(--ice);color:var(--blue)}
+.t2{background:var(--amber);color:var(--rust)}
+.t3{background:var(--lilac);color:var(--violet)}
+.flow-lines{width:100%;pointer-events:none}
+.flow-lines path{fill:none;stroke-width:2.2;vector-effect:non-scaling-stroke;opacity:.48}
+.flow-lines path.on{stroke-width:3;opacity:1}
+#hint{display:block}
+.pill{display:inline-block;font-weight:690;font-size:13px;color:var(--green);background:var(--tint);border-radius:7px;padding:4px 9px}
+.pill.attention{color:var(--rust);background:var(--amber)}
+.nav{margin:13px 0}
+.nav label{color:var(--soft);font-size:13px}
+#focusCell{width:195px}
+#decision,#result{font-size:14px;color:var(--soft)}
+#decision{margin-bottom:12px}
+#decision strong,#result strong{color:var(--ink)}
+#versions>section{min-width:0;padding:11px 12px;background:var(--ground);border-radius:10px;border:1px solid transparent}
+#versions>section.winner{background:var(--tint);color:var(--green);border-color:var(--green)}
+#versions h3{font-size:13px;line-height:1.5;margin-bottom:7px}
+pre,textarea{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 var(--mono);tab-size:2;unicode-bidi:plaintext}
+pre{overflow:auto;max-height:220px}
+#raw pre,#inputs pre{background:var(--ground);padding:11px;border-radius:8px;margin:9px 0}
+#raw h3{margin-top:11px}
+#choose:not(:empty){margin-top:12px}
+#proof:not(:empty){margin:11px 0 12px}
+#proof p:first-child{margin-top:0}
+#proof select{width:100%;margin-top:9px}
+.edges{list-style:none;padding:0;margin:12px 0 0}
+.edges li{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:7px 0;border-top:1px solid var(--line)}
+.edges small{margin-left:auto}
+#proof .edges li:last-child{border-bottom:1px solid var(--line)}
+#manual{margin:13px 0 3px;font-size:14px;color:var(--soft)}
+#numbers{display:block;width:100%;resize:vertical;margin:7px 0}
+#result:not(:empty){margin-top:12px}
+#overrides .edges{margin-top:8px}
+#overrides .row{margin-top:10px}
+#savePanel{background:var(--paper)}
+#save{width:100%;margin:13px 0 2px;min-height:43px}
+#sequence{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:12px;max-height:190px;overflow:auto;padding:2px}
+#sequence:empty{display:none}
+#sequence button{padding:3px 6px;min-height:34px}
+#cause{font-weight:620;color:var(--ink)}
+footer{padding:22px 0 32px;display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between}
+@media(max-width:990px){
+  .workspace{grid-template-columns:minmax(0,1fr)}
+  .column{display:contents}
+  #ordering{grid-row:2}
+  .workspace.pending #content{grid-row:2}
+  .workspace.pending #ordering{grid-row:3}
+  #savePanel{grid-row:4}
+}
+@media(max-width:670px){
+  .local{display:none}
+  .brand{font-size:17px}
+  .brand svg{width:30px;height:30px}
+  .hero{padding:17px 0 14px;gap:12px}
+  .hero p{font-size:14px}
+  .grid3{grid-template-columns:minmax(0,1fr)}
+  #pickers button{display:flex;justify-content:space-between;gap:7px;align-items:center;flex-wrap:wrap}
+  .workspace{gap:13px}
+  .panel{padding:15px 14px}
+  .snip{display:none}
+  .track-cell{justify-content:center}
+  .token{font-size:12px}
+  .headings{font-size:12px}
+  #sample{max-width:62%;padding-inline:8px}
+  .hero .row{width:100%;gap:7px}
+  .hero button{padding-inline:9px}
+  #flow .lane button{padding-inline:3px}
+  .edges small{font-size:12px}
+}
+
+</style>
+</head>
+<body>
+<header><div class="bar wrap">
+  <div class="brand row">
+    <svg aria-hidden="true" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="11" fill="#086254"/><g stroke="white" stroke-width="2" stroke-linejoin="round"><rect x="9" y="10" width="22" height="7" rx="2"/><rect x="9" y="23" width="22" height="7" rx="2"/></g><path stroke="#ffca75" stroke-width="3" d="M13 13.5h7m0 13h7"/></svg>
+    Notebook Diff Desk
+  </div>
+  <div class="row">
+    <small class="local" data-zh="在本机处理 · 不运行代码">Local only · No code execution</small>
+    <button id="lang" lang="zh">中文</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <div class="bar hero">
+    <div>
+      <h1 data-zh="合并 Jupyter 笔记本">Merge Jupyter notebooks</h1>
+      <p data-zh="比较共同原版和两个分支。分别核对内容与单元格顺序。">Compare a common base with two branches. Check edits and cell order separately.</p>
+    </div>
+    <div class="row">
+      <label class="visually-hidden" for="sample" data-zh="选择示例">Choose an example</label>
+      <select id="sample">
+        <option value="loop" data-zh="示例 · 顺序循环">Example · Order loop</option>
+        <option value="insert" data-zh="示例 · 同处插入">Example · Two insertions</option>
+        <option value="edit" data-zh="示例 · 修改与删除">Example · Edit or delete</option>
+        <option value="ready" data-zh="示例 · 无冲突">Example · Ready to merge</option>
+        <option value="files" data-zh="我的文件">My files</option>
+      </select>
+      <button id="pick" class="primary" data-zh="打开文件">Open files</button>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to compare the files locally. 请启用 JavaScript 在本机核对。</noscript>
+  <section id="inputs" class="panel" hidden>
+    <div class="bar">
+      <h2 data-zh="选择三个版本，或单独打开一份比对包">Choose three versions or a single review bundle</h2>
+      <button id="clear" data-zh="清空">Clear</button>
+    </div>
+    <p data-zh="使用带唯一单元格 ID 的 nbformat 4.5 文件。每份最大 12 MiB，合计最多 500 个不同的单元格。选择新文件会清除当前选择。">Use nbformat 4.5 with unique cell IDs. Each file can be up to 12 MiB, with 500 distinct cells across all inputs. Changing a file clears the review.</p>
+    <div class="grid3" id="pickers">
+      <button id="base"><strong data-zh="共同原版">Common base</strong><small></small></button>
+      <button id="a"><strong data-zh="分支 A">Branch A</strong><small></small></button>
+      <button id="b"><strong data-zh="分支 B">Branch B</strong><small></small></button>
+    </div>
+    <input type="file" hidden id="file0"><input type="file" hidden id="file1"><input type="file" hidden id="file2">
+    <div class="row">
+      <button class="primary" id="compare" disabled data-zh="比较三个版本">Compare notebooks</button>
+      <button id="bundle" data-zh="打开 .nbmerge.json">Open .nbmerge.json</button>
+      <input type="file" hidden id="bundleFile">
+    </div>
+    <details>
+      <summary data-zh="Git 有合并冲突？">Working with a Git conflict?</summary>
+      <p data-zh="在可信仓库中使用独立的 merge.cjs 脚本读取 Git 的三个暂存版本。将命令中的 notebook.ipynb 换成实际路径。">In a trusted repository, use the standalone merge.cjs script to read Git’s three index stages. Replace notebook.ipynb with the actual path.</p>
+      <pre>node merge.cjs --git notebook.ipynb --bundle review.nbmerge.json</pre>
+      <p data-zh="选择「打开 .nbmerge.json」。上限 48 MiB。此文件仍含源代码、批注、元数据和附件，请妥善保管。Git 变基时分支名称可能与直觉不符，请核实第 2、3 阶段。">Open the .nbmerge.json file here, up to 48 MiB. It still contains source, notes, metadata and attachments. Keep it private. Check stages 2 and 3 carefully during a rebase.</p>
+    </details>
+  </section>
+  <div id="error" role="alert" tabindex="-1"></div>
+  <div id="status" role="status"></div>
+  <div id="desk" hidden>
+    <div id="story" class="story"></div>
+    <div class="workspace">
+      <div class="column">
+        <section class="panel" aria-labelledby="flowTitle">
+          <div class="bar">
+            <h2 id="flowTitle" tabindex="-1" data-zh="追踪单元格顺序">Follow the cells</h2>
+            <div class="row"><small id="summary"></small><button id="report" data-zh="导出检查报告">Save report</button></div>
+          </div>
+          <div class="tracks">
+            <div class="headings">
+              <strong data-zh="分支 A">Branch A</strong>
+              <strong data-zh="原版">Base</strong>
+              <strong data-zh="分支 B">Branch B</strong>
+            </div>
+            <div id="flow"></div>
+          </div>
+          <small id="hint" data-zh="点击单元格对照三个版本。C 编号为本次比对中的别名。">Select a cell to inspect all three versions. C numbers are local labels.</small>
+        </section>
+        <section class="panel" id="content">
+          <div class="bar">
+            <h2 data-zh="内容决策">Content decisions</h2><span class="pill" id="remaining"></span>
+          </div>
+          <div class="bar nav">
+            <div class="row">
+              <label for="focusCell" data-zh="查看">Inspect</label>
+              <select id="focusCell"></select>
+            </div>
+            <button id="unresolved" data-zh="下一项待处理">Next conflict</button>
+          </div>
+          <div id="decision"></div>
+          <div id="versions" class="grid3"></div>
+          <div class="row" id="choose"></div>
+          <details id="details">
+            <summary data-zh="查看去掉执行结果的 JSON">Inspect cleaned JSON</summary>
+            <p data-zh="内容选择包含该单元格的元数据和附件。仅以纯文本显示。">Each choice includes the cell’s metadata and attachments. Shown as plain text.</p>
+            <div id="raw"></div>
+          </details>
+        </section>
+      </div>
+      <div class="column">
+        <section class="panel" id="ordering">
+          <div class="bar">
+            <h2 data-zh="确定顺序">Choose the order</h2><span class="pill" id="kind"></span>
+          </div>
+          <div id="proof"></div>
+          <div id="options" hidden>
+            <div class="row">
+              <button id="preferA" aria-pressed="false" data-zh="A 优先">Prefer A</button>
+              <button id="preferB" aria-pressed="false" data-zh="B 优先">Prefer B</button>
+              <button id="custom" aria-expanded="false" data-zh="自定义">Custom</button>
+            </div>
+            <div id="manual" hidden>
+              <label for="numbers" data-zh="按所需顺序输入编号，每项一次，用空格分隔。">Enter every retained cell number once, in order, separated by spaces.</label>
+              <textarea id="numbers" rows="2" maxlength="4000" spellcheck="false" autocomplete="off"></textarea>
+              <div class="row">
+                <button id="apply" data-zh="使用此顺序">Apply order</button>
+                <button id="cancel" data-zh="取消">Cancel</button>
+              </div>
+              <div id="orderError" role="alert"></div>
+            </div>
+          </div>
+          <div id="result" role="status"></div>
+          <div id="overrides"></div>
+        </section>
+        <section class="panel" id="savePanel">
+          <div class="bar">
+            <h2 data-zh="合并预览">Merge preview</h2>
+            <small id="kept"></small>
+          </div>
+          <div id="sequence"></div>
+          <p id="cause"></p>
+          <button class="primary" id="save" disabled data-zh="保存 merged.ipynb">Save merged.ipynb</button>
+          <p data-zh="导出时清除输出、执行编号、单元格执行计时及小组件状态。保留选中版本的源代码、附件和其他元数据。">The export clears outputs, execution counters, cell timing and widget state. It retains the chosen source, attachments and other metadata.</p>
+          <p data-zh="请先检查内容和执行顺序。工具不分析代码依赖，合并后的文件仍可能含不安全的代码。">Check dependencies before running anything. The tool compares positions. A merged notebook can still contain unsafe code.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer class="wrap">
+  <span data-zh="全部在本地处理。不会执行单元格、渲染输出、上传文件或写入 Git。">All processing stays local. No execution, output rendering, uploads or Git writes.</span>
+  <span data-zh="报告仅含数量、编号和决策状态。">Reports contain counts, cell numbers and decision status only.</span>
+</footer>
+<script>
+"use strict";
+// Generated by build-merge.cjs. Edit lib/merge* or lib/precedence.cjs.
+(() => {
+const module = undefined;
+/* Notebook Diff Desk · MIT · independent byte-preserving cleanup for nbformat 4. */
+"use strict";
+const CleanReview=(()=>{
+  const encoder=new TextEncoder();
+  const bytes=text=>encoder.encode(text).length;
+  const limits=Object.freeze({bytes:12*1024*1024,cells:2500,source:4000000,depth:80,values:500000});
+  class CleanError extends Error{
+    constructor(code){super(code);this.code=code;}
+  }
+  function ensure(valid,code="invalid"){
+    if(!valid)throw new CleanError(code);
+  }
+  const object=x=>x!==null&&typeof x==="object"&&!Array.isArray(x);
+  const blank=c=>c===" "||c==="\n"||c==="\r"||c==="\t";
+  const string=text=>typeof text==="string"||
+    Array.isArray(text)&&text.every(line=>typeof line==="string");
+  const source=cell=>Array.isArray(cell.source)?cell.source.join(""):cell.source;
+  function decode(data){
+    ensure(data.byteLength<=limits.bytes,"limit");
+    try{
+      // Preserve an existing BOM as a literal character in the cleaned copy.
+      return new TextDecoder("utf-8",{fatal:true,ignoreBOM:true}).decode(data);
+    }catch{throw new CleanError("invalid");}
+  }
+  function parse(raw){
+    let doc;
+    try{doc=JSON.parse(raw.replace(/^\uFEFF/,""));}
+    catch{throw new CleanError("invalid");}
+    ensure(object(doc)&&doc.nbformat===4&&Array.isArray(doc.cells));
+    ensure(doc.cells.length<=limits.cells,"limit");
+    ensure(!Object.hasOwn(doc,"metadata")||object(doc.metadata));
+    let chars=0;
+    for(const cell of doc.cells){
+      ensure(object(cell)&&["code","markdown","raw"].includes(cell.cell_type)&&string(cell.source));
+      ensure(!Object.hasOwn(cell,"metadata")||object(cell.metadata));
+      if(cell.cell_type==="code"&&Object.hasOwn(cell,"outputs"))ensure(Array.isArray(cell.outputs));
+      chars+=source(cell).length;
+      ensure(chars<=limits.source,"limit");
+    }
+    return doc;
+  }
+  // Check the original token. For example, 4.0000000000000001 rounds to 4
+  // in binary floating point but is not nbformat 4. Accept 4.0 and 40e-1.
+  function exactFour(token){
+    const [base,exponent="0"]=token.split(/[eE]/);
+    const [whole,fraction=""]=base.split(".");
+    const digits=whole+fraction;
+    return /^0*40*$/.test(digits)&&digits.indexOf("4")+1-whole.length===Number(exponent);
+  }
+  function endString(raw,p){
+    while(++p<raw.length){
+      if(raw[p]==='"')return p+1;
+      if(raw[p]==="\\")p++;
+    }
+    throw new CleanError("invalid");
+  }
+
+  // JSON.parse already checked the syntax. Walk raw tokens once to reject
+  // even escaped duplicate keys and record offsets, without reserializing
+  // sources, attachments, line endings, high-precision numbers or other fields.
+  function editsFor(raw,doc,counters=null){
+    const edits=[];
+    let pos=raw.startsWith("\uFEFF")?1:0,values=0;
+    const ws=()=>{while(blank(raw[pos]))pos++;};
+    function edit(a,b,value,part,index){
+      edits.push({a,b,value,part,index});
+    }
+    function drop(fields,key,start,index,part){
+      if(!fields.has(key))return;
+      const keys=[...fields.keys()],k=keys.indexOf(key);
+      if(keys.length===1)edit(start+1,pos-1,"",part,index);
+      else if(k===0)edit(fields.get(key).start,fields.get(keys[1]).start,"",part,index);
+      else edit(fields.get(keys[k-1]).end,fields.get(key).end,"",part,index);
+    }
+    function code(fields,start,index){
+      const cell=doc.cells[index],absent=[];
+      for(const [key,value,part] of [["outputs","[]","outputs"],["execution_count","null","counts"]]){
+        const span=fields.get(key);
+        if(!span)absent.push([key,value]);
+        else if(key==="outputs"?cell.outputs.length>0:cell.execution_count!==null)
+          edit(span.value,span.end,value,part,index);
+      }
+      if(absent.length){
+        const spans=[...fields.values()],first=spans[0],end=spans.at(-1).end;
+        const gap=raw.slice(start+1,first.start),colon=raw.slice(first.keyEnd,first.value);
+        const additions=absent.map(([key,value])=>","+gap+JSON.stringify(key)+colon+value).join("");
+        edit(end,end,additions,"missing",index);
+      }
+    }
+    function walk(role,index,depth){
+      ensure(++values<=limits.values&&depth<=limits.depth,"limit");
+      ws();
+      const start=pos,token=raw[pos];
+      if(token==='"'){pos=endString(raw,pos);return;}
+      if(token==="["){
+        pos++;ws();
+        let n=0;
+        while(raw[pos]!=="]"){
+          const item=role==="cells"&&doc.cells[n]?.cell_type==="code"?"code":
+            counters&&role==="outputs"?"output":"other";
+          walk(item,n++,depth+1);ws();
+          if(raw[pos]===","){pos++;ws();}
+        }
+        pos++;return;
+      }
+      if(token==="{"){
+        pos++;ws();
+        const fields=new Map();
+        while(raw[pos]!=="}"){
+          const offset=pos,keyEnd=endString(raw,pos);
+          const key=JSON.parse(raw.slice(pos,keyEnd));
+          ensure(!fields.has(key),"duplicate");
+          pos=keyEnd;ws();pos++;ws(); // colon
+          const value=pos;
+          let next="other";
+          if(role==="root"&&key==="cells")next="cells";
+          if(role==="root"&&key==="metadata")next="rootMeta";
+          if(role==="code"&&key==="metadata")next="cellMeta";
+          if(counters&&role==="code"&&key==="outputs")next="outputs";
+          walk(next,index,depth+1);
+          if(role==="root"&&key==="nbformat")ensure(exactFour(raw.slice(value,pos)));
+          fields.set(key,role==="other"?null:{start:offset,keyEnd,value,end:pos});
+          ws();
+          if(raw[pos]===","){pos++;ws();}
+        }
+        pos++;
+        if(counters){
+          // Do not trust a rounded count such as 3.00000000000000001.
+          // An invalid spelling cannot be used as an ordering constraint.
+          if((role==="code"||role==="output")&&fields.has("execution_count")){
+            const m=fields.get("execution_count");
+            const literal=raw.slice(m.value,m.end);
+            if(!/^(?:0|[1-9]\d*|null)$/.test(literal)){
+              if(role==="code")counters.invalid.add(index);
+              else counters.result=true;
+            }
+          }
+          return;
+        }
+        if(role==="rootMeta")drop(fields,"widgets",start,-1,"widgets");
+        if(role==="cellMeta")drop(fields,"execution",start,index,"timing");
+        if(role==="code")code(fields,start,index);
+        return;
+      }
+      while(pos<raw.length&&!blank(raw[pos])&&!",]}".includes(raw[pos]))pos++;
+      const literal=raw.slice(start,pos);
+      ensure(["true","false","null"].includes(literal)||Number.isFinite(Number(literal)),"number");
+    }
+    walk("root",-1,0);
+    ws();ensure(pos===raw.length);
+    return edits.sort((a,b)=>a.a-b.a);
+  }
+
+  function prepare(raw){
+    ensure(typeof raw==="string");
+    ensure(raw.length<=limits.bytes,"limit");
+    const beforeBytes=bytes(raw);
+    ensure(beforeBytes<=limits.bytes,"limit");
+    const doc=parse(raw),edits=editsFor(raw,doc);
+    const rows=new Map(),parts={outputs:0,counts:0,timing:0,widgets:0,missing:0};
+    const segments=[];
+    let pos=0;
+    for(const {a,b,value,part,index} of edits){
+      ensure(a>=pos&&b>=a&&b<=raw.length,"boundary");
+      const delta=bytes(raw.slice(a,b))-bytes(value);
+      parts[part]+=delta;
+      if(index>=0){
+        if(!rows.has(index))rows.set(index,{cell:index+1,outputs:0,changes:[],savedBytes:0});
+        const row=rows.get(index);
+        row.changes.push(part);
+        row.savedBytes+=delta;
+        if(part==="outputs")row.outputs=doc.cells[index].outputs.length;
+      }
+      segments.push(raw.slice(pos,a),value);
+      pos=b;
+    }
+    segments.push(raw.slice(pos));
+    const text=segments.join(""),afterBytes=bytes(text);
+    ensure(afterBytes<=limits.bytes,"limit");
+    const widgetState=!!doc.metadata&&Object.hasOwn(doc.metadata,"widgets");
+    if(widgetState)delete doc.metadata.widgets;
+    let codeCells=0,outputBlocks=0,attachments=0;
+    for(const cell of doc.cells){
+      if(object(cell.attachments)&&Object.keys(cell.attachments).length)attachments++;
+      if(cell.cell_type!=="code")continue;
+      codeCells++;
+      outputBlocks+=cell.outputs?.length||0;
+      cell.outputs=[];
+      cell.execution_count=null;
+      if(cell.metadata)delete cell.metadata.execution;
+    }
+    // Check the byte ledger and a separate object-level transform.
+    ensure(Object.values(parts).reduce((a,b)=>a+b,0)===beforeBytes-afterBytes,"boundary");
+    const checked=parse(text);
+    ensure(JSON.stringify(doc)===JSON.stringify(checked),"boundary");
+    // Adding missing fields can push a borderline document beyond the value
+    // budget. Refuse any result that we cannot read back and clean again.
+    if(parts.missing)ensure(editsFor(text,checked).length===0,"boundary");
+    const summary={format:"notebook-clean-review/1",cells:doc.cells.length,codeCells,
+      changedCells:rows.size,outputBlocks,widgetState,attachments,beforeBytes,afterBytes,
+      changed:edits.length>0,parts,rows:[...rows.values()]};
+    return {text,summary};
+  }
+
+  // Ignore only JSON whitespace outside strings and the leading BOM. Do
+  // not conflate two numeric spellings, normalize source, or reorder keys.
+  function compact(raw){
+    const pieces=[];
+    let i=raw.startsWith("\uFEFF")?1:0,start=i;
+    while(i<raw.length){
+      if(raw[i]==='"'){i=endString(raw,i);continue;}
+      if(!blank(raw[i])){i++;continue;}
+      if(i>start)pieces.push(raw.slice(start,i));
+      while(blank(raw[i]))i++;
+      start=i;
+    }
+    pieces.push(raw.slice(start));
+    return pieces.join("");
+  }
+  function verify(draft,copy){
+    const candidate=prepare(copy);
+    const a=parse(draft.text),b=parse(copy);
+    const kind=candidate.summary.changed?"remaining":draft.text===copy?"exact":
+      compact(draft.text)===compact(copy)?"whitespace":"different";
+    const sourceCells=[],typeCells=[],idCells=[];
+    for(let i=0;i<Math.max(a.cells.length,b.cells.length);i++){
+      const x=a.cells[i],y=b.cells[i];
+      if(!x||!y||source(x)!==source(y))sourceCells.push(i+1);
+      if(!x||!y||x.cell_type!==y.cell_type)typeCells.push(i+1);
+      if(!x||!y||JSON.stringify(x.id)!==JSON.stringify(y.id))idCells.push(i+1);
+    }
+    return {kind,bytes:candidate.summary.beforeBytes,sourceCells,typeCells,idCells,
+      dirtyCells:candidate.summary.changedCells,widgetState:candidate.summary.widgetState};
+  }
+  // Reuse the notebook envelope and duplicate-key checks for order review.
+  // No output removal or serialization on this read-only path.
+  function orderedInput(raw){
+    ensure(typeof raw==="string");
+    ensure(raw.length<=limits.bytes&&bytes(raw)<=limits.bytes,"limit");
+    const doc=parse(raw),counters={invalid:new Set(),result:false};
+    editsFor(raw,doc,counters);
+    return {doc,invalidCounters:counters.invalid,invalidResult:counters.result};
+  }
+  return Object.freeze({prepare,verify,decode,limits,CleanError,orderedInput});
+})();
+if(typeof module!=="undefined"&&module.exports)module.exports=CleanReview;
+
+"use strict";
+// Merge the relative positions of stable cell IDs, independently of contents.
+// A matrix stores the source of every precedence constraint. Missing is zero.
+const NotebookPrecedence = (() => {
+  const maxCells = 500;
+  const sources = ["", "unchanged", "A", "B", "both", "base"];
+  const requireValid = value => { if (!value) throw new Error("order"); };
+
+  function graph(numbers, positions) {
+    const size = numbers.length;
+    requireValid(size <= maxCells && new Set(numbers).size === size);
+    const edges = new Uint8Array(size * size);
+    function record(i, j, direction, source) {
+      if (direction) edges[direction > 0 ? i * size + j : j * size + i] = source;
+    }
+    function direction(pos, i, j) {
+      const a = pos.get(numbers[i]), b = pos.get(numbers[j]);
+      return a === undefined || b === undefined ? 0 : Math.sign(b - a);
+    }
+    for (let i = 0; i < size; i++) {
+      for (let j = i + 1; j < size; j++) {
+        const original = direction(positions[0], i, j);
+        const a = direction(positions[1], i, j), b = direction(positions[2], i, j);
+        if (a && a === b) record(i, j, a, a === original ? 1 : 4);
+        else if (!a && !b) record(i, j, original, 5);
+        else if (!a) record(i, j, b, 3);
+        else if (!b) record(i, j, a, 2);
+        else if (original) {
+          // Exactly one branch reversed the original relation.
+          if (a === original) record(i, j, b, 3);
+          else record(i, j, a, 2);
+        } else {
+          // Both sides introduce the relation but disagree. Neither wins.
+          record(i, j, a, 2);
+          record(i, j, b, 3);
+        }
+      }
+    }
+    return edges;
+  }
+
+  // Strong components isolate incompatible orders from unrelated moves.
+  // At most 500 vertices, so the recursion has a small, known bound.
+  function components(edges, size) {
+    const visit = new Uint16Array(size), low = new Uint16Array(size);
+    const active = new Uint8Array(size), stack = [], groups = [];
+    let clock = 0;
+    function dfs(i) {
+      visit[i] = low[i] = ++clock;
+      active[i] = 1;
+      stack.push(i);
+      for (let j = 0; j < size; j++) {
+        if (!edges[i * size + j]) continue;
+        if (!visit[j]) {
+          dfs(j);
+          low[i] = Math.min(low[i], low[j]);
+        } else if (active[j]) {
+          low[i] = Math.min(low[i], visit[j]);
+        }
+      }
+      if (low[i] === visit[i]) {
+        const group = [];
+        let j;
+        do {
+          j = stack.pop();
+          active[j] = 0;
+          group.push(j);
+        } while (j !== i);
+        groups.push(group.sort((a, b) => a - b));
+      }
+    }
+    for (let i = 0; i < size; i++) if (!visit[i]) dfs(i);
+    return groups.sort((a, b) => a[0] - b[0]);
+  }
+
+  function analyze(input, positions) {
+    const cells = Array.from(input), size = cells.length;
+    const edges = graph(cells, positions);
+    const groups = components(edges, size);
+    function pair(i, j) {
+      return { before: cells[i], after: cells[j], source: sources[edges[i * size + j]] };
+    }
+
+    // A shortest closed path through the first member of this group.
+    function witness(group) {
+      const start = group[0], queue = [start], parent = new Map([[start, -1]]);
+      for (const i of queue) {
+        for (const j of group) {
+          if (!edges[i * size + j]) continue;
+          if (j === start) {
+            const path = [pair(i, start)];
+            for (let now = i; now !== start; now = parent.get(now)) {
+              path.push(pair(parent.get(now), now));
+            }
+            return path.reverse();
+          }
+          if (!parent.has(j)) {
+            queue.push(j);
+            parent.set(j, i);
+          }
+        }
+      }
+      throw new Error("order");
+    }
+    const loops = groups.filter(g => g.length > 1).map(g => ({
+      cells: g.map(i => cells[i]), edges: witness(g)
+    }));
+    const part = new Uint16Array(size);
+    groups.forEach((group, g) => { for (const i of group) part[i] = g; });
+    const outgoing = groups.map(() => new Set());
+    const degree = new Uint16Array(groups.length);
+    let constraints = 0;
+    for (let i = 0; i < size; i++) {
+      for (let j = 0; j < size; j++) {
+        if (!edges[i * size + j]) continue;
+        constraints++;
+        const u = part[i], v = part[j];
+        if (u === v || outgoing[u].has(v)) continue;
+        outgoing[u].add(v);
+        degree[v]++;
+      }
+    }
+    let tie = null;
+    function propose(prefer) {
+      const primary = positions[prefer], other = positions[3 - prefer];
+      function rank(i) {
+        const number = cells[i];
+        return primary.get(number) ?? (maxCells + (other.get(number) ?? (maxCells + i)));
+      }
+      const byRank = (i, j) => rank(i) - rank(j) || i - j;
+      const sorted = groups.map(g => g.slice().sort(byRank));
+      const ready = [], pending = degree.slice(), result = [];
+      for (let i = 0; i < pending.length; i++) if (!pending[i]) ready.push(i);
+      while (ready.length) {
+        if (ready.length > 1 && !tie) tie = ready.slice(0, 2).map(i => cells[sorted[i][0]]);
+        let pos = 0;
+        for (let i = 1; i < ready.length; i++) {
+          if (byRank(sorted[ready[i]][0], sorted[ready[pos]][0]) < 0) pos = i;
+        }
+        const [current] = ready.splice(pos, 1);
+        for (const i of sorted[current]) result.push(cells[i]);
+        for (const j of outgoing[current]) if (!--pending[j]) ready.push(j);
+      }
+      requireValid(result.length === size);
+      return result;
+    }
+    const a = propose(1), b = propose(2);
+    const lookup = new Map(cells.map((x, i) => [x, i]));
+    // Return a window of all reversed requirements. Bound allocation even
+    // when the requested order is the reverse of a large notebook.
+    function inspect(order, offset = 0, limit = 8) {
+      requireValid(Array.isArray(order) && order.length === size && new Set(order).size === size);
+      requireValid(Number.isSafeInteger(offset) && offset >= 0 && Number.isSafeInteger(limit) && limit >= 0);
+      const pos = new Uint16Array(size);
+      for (let i = 0; i < size; i++) {
+        requireValid(lookup.has(order[i]));
+        pos[lookup.get(order[i])] = i;
+      }
+      const list = [];
+      let count = 0;
+      for (let i = 0; i < size; i++) {
+        for (let j = 0; j < size; j++) {
+          if (edges[i * size + j] && pos[i] > pos[j]) {
+            if (count >= offset && list.length < limit) list.push(pair(i, j));
+            count++;
+          }
+        }
+      }
+      return { count, list };
+    }
+    const kind = loops.length ? "cycle" : tie ? "tie" : "unique";
+    return { kind, loops, tie, constraints, a, b, inspect };
+  }
+
+  return Object.freeze({ maxCells, analyze });
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = NotebookPrecedence;
+
+"use strict";
+// Notebook Diff Desk · three-way merge of clean nbformat 4.5 cells.
+const NotebookMerge = ((clean, precedence) => {
+  const format = "notebook-diff-desk/merge-1", bundleBytes = 48 * 1024 * 1024;
+  const object = x => !!x && typeof x === "object" && !Array.isArray(x);
+  const bytes = text => new TextEncoder().encode(text).length;
+  const ensure = (condition, code = "schema") => { if (!condition) throw Error(code); };
+  const same = (a, b) => a?.signature === b?.signature;
+
+  // CleanReview has already validated the JSON and rejected duplicate keys.
+  // Retain raw value tokens. In particular, never send metadata numbers
+  // through a Number -> JSON round trip.
+  function tokens(text) {
+    let at = 0;
+    function ws() { while (" \r\n\t".includes(text[at]) && at < text.length) at++; }
+    function quoted() {
+      const start = at++;
+      while (at < text.length && text[at] !== '"') at += text[at] === "\\" ? 2 : 1;
+      ensure(at < text.length);
+      return text.slice(start, ++at);
+    }
+    function value() {
+      const start = at;
+      let depth = 0;
+      while (at < text.length) {
+        const c = text[at];
+        if (!depth && (c === "," || c === "}" || c === "]")) break;
+        if (c === '"') { quoted(); continue; }
+        if (c === "{" || c === "[") depth++;
+        if (c === "}" || c === "]") depth--;
+        at++;
+      }
+      return text.slice(start, at).trimEnd();
+    }
+    function members(array = false) {
+      const out = new Map();
+      ws();
+      ensure(text[at++] === (array ? "[" : "{"));
+      ws();
+      while (at < text.length && text[at] !== (array ? "]" : "}")) {
+        let key = out.size;
+        if (!array) {
+          ensure(text[at] === '"');
+          key = JSON.parse(quoted());
+          ws();
+          ensure(text[at++] === ":");
+          ws();
+        }
+        out.set(key, value());
+        ws();
+        if (text[at] !== ",") break;
+        at++;
+        ws();
+      }
+      ensure(text[at] === (array ? "]" : "}"));
+      return out;
+    }
+    return members;
+  }
+
+  // Ignore formatting outside strings. Field order or numeric spelling
+  // inside metadata can still count as a change. Err toward review.
+  function compact(raw) {
+    let start = 0, quoted = false;
+    const parts = [];
+    for (let i = 0; i < raw.length; i++) {
+      if (raw[i] === '"') quoted = !quoted;
+      else if (quoted && raw[i] === "\\") i++;
+      else if (!quoted && " \r\n\t".includes(raw[i])) {
+        if (i > start) parts.push(raw.slice(start, i));
+        while (i + 1 < raw.length && " \r\n\t".includes(raw[i + 1])) i++;
+        start = i + 1;
+      }
+    }
+    parts.push(raw.slice(start));
+    return parts.join("");
+  }
+
+  function parse(input) {
+    const { text, summary } = clean.prepare(input);
+    const raw = text.replace(/^\uFEFF/, "");
+    const doc = JSON.parse(raw);
+    const top = tokens(raw)();
+    ensure(top.get("nbformat") === "4" && top.get("nbformat_minor") === "5", "version");
+    ensure(top.size === 4 && object(doc.metadata));
+    ensure(doc.cells.length <= precedence.maxCells, "limit");
+    const meta = top.get("metadata");
+    const header = { raw: meta, type: "metadata", text: meta, signature: compact(meta) };
+    const list = tokens(top.get("cells"))(true);
+    const cells = new Map();
+    for (const [i, cell] of doc.cells.entries()) {
+      const id = cell.id;
+      ensure(typeof id === "string" && /^[a-zA-Z0-9_-]{1,64}$/.test(id) && !cells.has(id), "id");
+      const type = cell.cell_type;
+      const allowed = type === "code" ? ["outputs", "execution_count"] : ["attachments"];
+      ensure(Object.keys(cell).every(k => ["id", "source", "metadata", "cell_type", ...allowed].includes(k)));
+      ensure(object(cell.metadata) && (!Object.hasOwn(cell, "attachments") || object(cell.attachments)));
+      const source = Array.isArray(cell.source) ? cell.source.join("") : cell.source;
+      const piece = list.get(i), fields = tokens(piece)();
+      const metadata = fields.get("metadata"), attachments = fields.get("attachments");
+      const signature = JSON.stringify([type, source, compact(metadata), attachments && compact(attachments)]);
+      cells.set(id, { raw: piece, type, text: source, signature, metadata, attachments, position: i + 1 });
+    }
+    return { text, summary, cells, header };
+  }
+
+  function decide(items, moved) {
+    const [base, a, b] = items;
+    if (same(a, b)) return [1, same(base, a) ? "same" : a ? "both" : "deleted"];
+    if (base && (!a || !b)) {
+      const kept = a || b;
+      if (same(base, kept) && !moved) return [a ? 2 : 1, "deleted"];
+      return [null, "deleteEdit"];
+    }
+    if (same(base, a)) return [2, "B"];
+    if (same(base, b)) return [1, "A"];
+    return [null, base ? "changed" : "newId"];
+  }
+
+  // A deletion alongside an order change deserves review even when the
+  // surviving source is identical. Check all common base pairs.
+  function movedIn(original, branch) {
+    const moved = new Set();
+    const common = [...original.keys()].filter(n => branch.has(n));
+    for (let i = 0; i < common.length; i++) {
+      for (let j = i + 1; j < common.length; j++) {
+        if (branch.get(common[i]) > branch.get(common[j])) {
+          moved.add(common[i]);
+          moved.add(common[j]);
+        }
+      }
+    }
+    return moved;
+  }
+
+  function open(inputs) {
+    ensure(Array.isArray(inputs) && inputs.length === 3 && inputs.every(x => typeof x === "string"), "inputs");
+    const cards = inputs.map(parse);
+    const ids = [...new Set(cards.flatMap(item => [...item.cells.keys()]))];
+    ensure(ids.length <= precedence.maxCells, "limit");
+    // Stable numbers start with the base. A-only then B-only cells follow.
+    // Reserve zero for the notebook-level metadata decision.
+    const numbers = new Map(ids.map((id, i) => [id, i + 1]));
+    const positions = cards.map(c => new Map([...c.cells].map(([id, info]) =>
+      [numbers.get(id), info.position - 1])));
+    const moves = [movedIn(positions[0], positions[1]), movedIn(positions[0], positions[2])];
+    const rows = [null, ...ids].map((id, number) => {
+      const versions = cards.map(item => number ? item.cells.get(id) || null : item.header);
+      const [pick, why] = decide(versions, moves.some(m => m.has(number)));
+      for (const value of versions) if (value) Object.freeze(value);
+      return Object.freeze({ number, versions: Object.freeze(versions), pick, why });
+    });
+    const questions = rows.filter(row => row.pick === null);
+    const info = cards.map(item => Object.freeze({
+      cells: item.summary.cells, outputs: item.summary.outputBlocks, attachments: item.summary.attachments,
+      widgets: item.summary.widgetState, removedTiming: item.summary.parts.timing > 0
+    }));
+
+    function review(choices = new Map()) {
+      ensure(choices instanceof Map, "choice");
+      for (const [i, answer] of choices) {
+        ensure(Number.isInteger(i) && rows[i]?.pick === null && (answer === 1 || answer === 2), "choice");
+      }
+      const unresolved = questions.filter(row => !choices.has(row.number));
+      const selected = rows.map(r => r.pick ?? choices.get(r.number));
+      const pending = unresolved.some(r => r.why === "deleteEdit");
+      const keep = rows.slice(1).filter(row => selected[row.number] === undefined ||
+        !!row.versions[selected[row.number]]).map(r => r.number);
+      const order = pending ? null : precedence.analyze(keep, positions);
+      return { selected, unresolved, keep, order };
+    }
+
+    function merge(choices, permutation) {
+      const { selected, unresolved, order } = review(choices);
+      ensure(!unresolved.length, "unresolved");
+      if (permutation === undefined && order.kind === "unique") permutation = order.a;
+      ensure(Array.isArray(permutation), "decision");
+      const overrides = order.inspect(permutation);
+      const winner = i => rows[i].versions[selected[i]];
+      const parts = permutation.map(i => winner(i).raw);
+      const text = '{\n "cells": [\n' + parts.join(",\n") + '\n ],\n "metadata": ' + winner(0).raw +
+        ',\n "nbformat": 4,\n "nbformat_minor": 5\n}\n';
+      // Ensure every chosen cell survives in order, with the exact selected
+      // clean payload, and cleaning the final notebook is a no-op.
+      const out = parse(text);
+      ensure(!out.summary.changed && out.header.raw === winner(0).raw &&
+        out.cells.size === permutation.length, "verify");
+      let i = 0;
+      for (const [id, item] of out.cells) {
+        ensure(numbers.get(id) === permutation[i] && item.raw === parts[i], "verify");
+        i++;
+      }
+      return { text, overrides: overrides.count };
+    }
+
+    // Only the three cleaned notebooks. No Git refs, paths or commit data.
+    function pack() {
+      const text = JSON.stringify({ format, inputs: cards.map(c => c.text) }) + "\n";
+      ensure(bytes(text) <= bundleBytes, "bundleSize");
+      return text;
+    }
+
+    return Object.freeze({ rows: Object.freeze(rows), questions: Object.freeze(questions),
+      info: Object.freeze(info), review, merge, pack });
+  }
+
+  function unpack(text) {
+    ensure(typeof text === "string" && text.length <= bundleBytes && bytes(text) <= bundleBytes, "bundleSize");
+    let doc;
+    try { doc = JSON.parse(text); } catch { throw Error("bundle"); }
+    ensure(object(doc) && doc.format === format && Array.isArray(doc.inputs) &&
+      doc.inputs.length === 3 && doc.inputs.every(x => typeof x === "string"), "bundle");
+    // Reject overwritten duplicate properties or extra envelope fields.
+    ensure(JSON.stringify({ format, inputs: doc.inputs }) === text.trim(), "bundle");
+    return open(doc.inputs);
+  }
+
+  function report(model, witness = false) {
+    const { keep, order, unresolved } = model.review();
+    const data = {
+      format: "notebook-diff-desk/merge-report-1",
+      inputCells: model.info.map(x => x.cells),
+      savedOutputs: model.info.map(x => x.outputs),
+      conflicts: unresolved.length,
+      keptCells: order ? keep.length : null,
+      order: order?.kind ?? "pending",
+      loops: order?.loops.length ?? null,
+      canMerge: !unresolved.length && order?.kind === "unique"
+    };
+    if (witness) {
+      data.questions = unresolved.map(r => ({ number: r.number, reason: r.why }));
+      data.witnesses = order?.loops.map(item => item.edges) ?? [];
+      data.tie = order?.tie ?? null;
+    }
+    return data;
+  }
+
+  return Object.freeze({ open, unpack, report, bundleBytes, fileBytes: clean.limits.bytes, maxCells: precedence.maxCells });
+})(...(typeof module !== "undefined" && module.exports
+  ? [require("./clean.cjs"), require("./precedence.cjs")] : [CleanReview, NotebookPrecedence]));
+if (typeof module !== "undefined" && module.exports) module.exports = NotebookMerge;
+
+"use strict";
+// A fictional field report. The tools never run the code inside these cells.
+const MergeSamples = (() => {
+  const names = Object.freeze(["loop", "insert", "edit", "ready"]);
+  function make(key = "loop") {
+    if (!names.includes(key)) throw Error("example");
+    const note = (id, line) => ({ id, cell_type: "markdown", metadata: {}, source: [line] });
+    function mean(numbers) {
+      const average = numbers.reduce((a, b) => a + b, 0) / numbers.length;
+      return {
+        id: "observations", cell_type: "code", metadata: {}, execution_count: 3,
+        source: ["minutes = [" + numbers.join(", ") + "]\n", "sum(minutes) / len(minutes)"],
+        outputs: [{ output_type: "execute_result", data: { "text/plain": [String(average)] },
+          metadata: {}, execution_count: 3 }]
+      };
+    }
+    const title = note("question", "# How late was the train?");
+    const scope = note("scope", "Weekday trips only.");
+    const caveat = note("scope", "Weekday trips only. No holiday service.");
+    const initial = mean([2, 4, 6]), revised = mean([2, 4, 6, 8]);
+    const base = [title, initial, scope];
+    const doc = cells => JSON.stringify({ cells, metadata: {}, nbformat: 4, nbformat_minor: 5 }, null, 1) + "\n";
+    const cases = {
+      loop: [base, [revised, title, scope], [title, caveat, initial]],
+      insert: [base, [title, note("line", "Northbound trains."), initial, scope],
+        [title, note("unit", "All times in minutes."), initial, scope]],
+      edit: [base, [title, revised], [title, mean([2, 4, 8]), caveat]],
+      ready: [base, [title, revised, scope], [title, caveat, initial]]
+    };
+    return cases[key].map(doc);
+  }
+  return Object.freeze({ names, make });
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = MergeSamples;
+"use strict";
+(() => {
+  const $ = id => document.getElementById(id);
+  const text = Array.from(document.querySelectorAll("[data-zh]"), el => [el, el.textContent]);
+  const M = NotebookMerge;
+  const lanes = [1, 0, 2];
+  const names = ["base", "a", "b"];
+  let zh = false, mode = "loop", model, review, selected = 1;
+  let preference = "", sequence, draft = false, edgeOffset = 0, loopIndex = 0;
+  let generation = 0, busy = false, error = "", status = "", bundled = false;
+  const choices = new Map();
+  const t = (en, cn) => zh ? cn : en;
+  const title = i => [t("Base", "原版"), t("Branch A", "分支 A"), t("Branch B", "分支 B")][i];
+  const alias = i => i ? "C" + i : t("Metadata", "元数据");
+  const input = i => $("file" + i);
+  const el = (tag, cls, words) => {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (words !== undefined) node.textContent = words;
+    return node;
+  };
+  function button(words, click, cls) {
+    const b = el("button", cls, words);
+    b.onclick = click;
+    return b;
+  }
+  function chip(n) { return el("span", "token t" + ((n - 1) % 4), alias(n)); }
+  function type(item) {
+    return item ? ({
+      code: t("Code", "代码"), markdown: "Markdown", raw: t("Raw", "原始文本"), metadata: t("Metadata", "元数据")
+    })[item.type] : t("Absent", "无");
+  }
+  function snippet(version) {
+    return version.text.slice(0, 105).replace(/^\s*#+\s*/, "").replace(/\s+/g, " ").trim() ||
+      t("Empty", "空白");
+  }
+
+  function story() {
+    const description = {
+      loop: ["A puts the result first. B puts the caveat before the result. Can you keep both moves and the original title before the caveat?",
+        "A 把结果移到开头，B 把说明放到结果之前。保留这两处调整后，标题还能排在说明前吗？"],
+      insert: ["Two people added notes in the same gap. Both notes fit, but nobody decided which should come first.",
+        "两人都在同一处插入批注。两条都可以保留，但先后顺序没有定论。"],
+      edit: ["A and B changed the calculation differently. A also deleted a note B edited. Choose each cell’s content before saving.",
+        "A 和 B 分别改了计算。A 还删除了 B 修改过的说明。请逐项选择。"],
+      ready: ["A adds an observation. B moves and edits a note. The two changes can coexist. Check the new order and save a clean copy.",
+        "A 增加了一次观测。B 移动并修订了一条说明。两处修改可以共存，检查顺序后可保存。"]
+    };
+    $("story").textContent = mode !== "files" ? t(...description[mode]) : bundled ?
+      t("Review bundle loaded. The three cleaned versions omit saved outputs. Recheck the index before using the result.",
+        "已打开比对包。三个版本都已清除输出。使用结果前请重新核对 Git 索引。") :
+      t("The first file is the common base. A and B have equal priority until you choose an order.",
+        "第一份文件是共同原版。选择顺序前，A 与 B 的优先级相同。");
+  }
+
+  function active() {
+    for (const b of $("flow").querySelectorAll("button")) {
+      b.setAttribute("aria-pressed", String(Number(b.dataset.n) === selected));
+    }
+    for (const p of $("flow").querySelectorAll("path")) {
+      p.classList.toggle("on", Number(p.dataset.n) === selected);
+    }
+  }
+
+  function inspect(number, navigate = false) {
+    selected = number;
+    active();
+    $("details").open = false;
+    content();
+    if (navigate) $("focusCell").focus();
+  }
+
+  function flow() {
+    const area = $("flow");
+    const previous = area.scrollTop;
+    area.replaceChildren();
+    const max = Math.max(...model.info.map(s => s.cells));
+    const palette = ["var(--green)", "var(--blue)", "var(--rust)", "var(--violet)"];
+    const svg = tag => document.createElementNS("http://www.w3.org/2000/svg", tag);
+    function draw(from, to) {
+      const lines = svg("svg");
+      lines.setAttribute("class", "flow-lines");
+      lines.setAttribute("aria-hidden", "true");
+      lines.setAttribute("viewBox", "0 0 100 " + max * 57);
+      lines.setAttribute("preserveAspectRatio", "none");
+      lines.setAttribute("height", String(max * 57));
+      for (const { number, versions } of model.rows.slice(1)) {
+        const start = versions[from]?.position, end = versions[to]?.position;
+        if (!start || !end) continue;
+        const a = (start - 1) * 57 + 24, b = (end - 1) * 57 + 24;
+        const path = svg("path");
+        path.setAttribute("stroke", palette[(number - 1) % palette.length]);
+        path.setAttribute("d", "M0 " + a + " C58 " + a + " 42 " + b + " 100 " + b);
+        path.dataset.n = String(number);
+        lines.append(path);
+      }
+      return lines;
+    }
+    if (!max) {
+      area.append(el("small", "", t("No cells", "没有单元格")));
+      return;
+    }
+    for (let i = 0; i < lanes.length; i++) {
+      const branch = lanes[i], lane = el("div", "lane");
+      const ordered = model.rows.slice(1).filter(r => r.versions[branch])
+        .sort((a, b) => a.versions[branch].position - b.versions[branch].position);
+      for (const { number, versions } of ordered) {
+        const version = versions[branch];
+        const cell = button("", () => inspect(number, matchMedia("(max-width:990px)").matches), "track-cell");
+        cell.dataset.n = String(number);
+        const location = el("span", "visually-hidden", [title(branch), version.position, type(version)].join(" · "));
+        const short = el("span", "snip", snippet(version));
+        short.dir = "auto";
+        cell.append(location, chip(number), short);
+        lane.append(cell);
+      }
+      area.append(lane);
+      if (i < 2) area.append(draw(branch, lanes[i + 1]));
+    }
+    area.scrollTop = previous;
+    active();
+  }
+
+  const reasons = {
+    same: ["All versions agree", "三个版本一致"],
+    both: ["Both branches supply the same change", "两边改动一致"],
+    A: ["Use the change from A", "采用 A 的修改"],
+    B: ["Use the change from B", "采用 B 的修改"],
+    deleted: ["Removal accepted", "采用删除"],
+    changed: ["Different edits", "两边改法不同"],
+    newId: ["Different cells use the same new ID", "新增单元格的 ID 相同，内容不同"],
+    deleteEdit: ["Deletion versus an edit or a move", "一边删除，另一边编辑或移动"]
+  };
+
+  function drawRaw() {
+    $("raw").replaceChildren();
+    if (!model || !$("details").open) return;
+    for (const index of lanes) {
+      const value = model.rows[selected].versions[index];
+      if (value) $("raw").append(el("h3", "", title(index)), el("pre", "", value.raw));
+    }
+  }
+
+  function content() {
+    const row = model.rows[selected];
+    const winner = review.selected[selected];
+    const remaining = review.unresolved.length;
+    const total = model.rows.length - 1, deleted = total - review.keep.length;
+    $("summary").textContent = t(total + " cells · " + deleted + " removed", total + " 个单元格 · 删除 " + deleted + " 个");
+    $("focusCell").value = String(selected);
+    $("unresolved").hidden = !remaining;
+    $("remaining").textContent = t(remaining + " unresolved", "待处理 " + remaining + " 项");
+    $("remaining").classList.toggle("attention", !!remaining);
+    $("versions").replaceChildren();
+    $("choose").replaceChildren();
+    const action = winner === undefined ? t("Choose a version", "请选择") :
+      row.versions[winner] ? title(winner) : t("Delete", "删除");
+    $("decision").replaceChildren(el("strong", "", alias(selected) + " · " + t(...reasons[row.why])),
+      row.pick === null ? " · " + action : "");
+    for (const i of lanes) {
+      const value = row.versions[i];
+      const picked = winner === i || (row.why === "both" && i !== 0);
+      const block = el("section", picked && row.why !== "same" ? "winner" : "");
+      block.append(el("h3", "", title(i) + " · " + type(value)));
+      if (value) {
+        const shown = value.text.length > 6400 ? value.text.slice(0, 6400) +
+          t("\n… Full text in JSON", "\n… 完整内容见 JSON") : value.text;
+        block.append(el("pre", "", shown || t("(empty)", "（空白）")));
+      }
+      $("versions").append(block);
+    }
+    if (row.why !== "same") {
+      const actual = row.versions.filter(Boolean);
+      const sameText = actual.length > 1 && actual.every(v => v.text === actual[0].text);
+      if (sameText && (new Set(actual.map(v => v.signature)).size > 1)) {
+        $("decision").append(el("p", "", t("Source matches. Check the cell type, metadata and attachments in the JSON.",
+          "源码相同，请在 JSON 中检查类型、元数据和附件。")));
+      }
+    }
+    if (row.pick === null) {
+      const answer = option => {
+        const previous = review.keep.join();
+        if (option) choices.set(selected, option);
+        else choices.delete(selected);
+        review = model.review(choices);
+        if (previous !== review.keep.join() || !review.order) resetOrder();
+        changed();
+        $("focusCell").focus();
+      };
+      for (const side of [1, 2]) {
+        const label = row.versions[side] ? t("Keep ", "保留 ") + title(side) :
+          t("Delete ", "删除 ") + alias(selected);
+        const b = button(label, () => answer(side));
+        b.dataset.branch = String(side);
+        b.setAttribute("aria-pressed", String(winner === side));
+        $("choose").append(b);
+      }
+      if (winner) $("choose").append(button(t("Undo choice", "撤销选择"), () => answer(0)));
+    }
+    drawRaw();
+  }
+
+  function showEdges(items) {
+    const ol = el("ol", "edges");
+    const origin = {
+      unchanged: ["Unchanged", "沿用原版"], both: ["A and B", "两边一致"],
+      A: ["From A", "来自 A"], B: ["From B", "来自 B"], base: ["Base only", "仅原版"]
+    };
+    for (const item of items) {
+      const li = el("li");
+      const arrow = el("span", "", "→");
+      arrow.setAttribute("aria-hidden", "true");
+      li.append(chip(item.before), arrow, el("span", "visually-hidden", t("before", "在前")),
+        chip(item.after), el("small", "", t(...origin[item.source])));
+      ol.append(li);
+    }
+    return ol;
+  }
+
+  function proof() {
+    const { order } = review;
+    const kind = order?.kind || "pending";
+    $("kind").textContent = ({
+      cycle: t("Order loop", "顺序循环"), tie: t("Multiple orders", "多种顺序"),
+      unique: t("One order", "顺序唯一"), pending: t("Pending", "等待选择")
+    })[kind];
+    $("kind").classList.toggle("attention", kind !== "unique");
+    $("options").hidden = kind === "unique" || kind === "pending";
+    const panel = $("proof");
+    panel.replaceChildren();
+    const explain = (en, cn) => panel.append(el("p", "", t(en, cn)));
+    if (kind === "pending") {
+      explain("Choose whether to keep the disputed cells first.", "请先确定是否保留存在删除争议的单元格。");
+    } else if (kind === "unique") {
+      explain("All relative positions fit one order. Check it before saving.", "所有先后关系只对应一种顺序。保存前请核对。");
+    } else if (kind === "cycle") {
+      explain("These requirements form a loop. Each arrow means “must come before”. At least one requirement must give way.",
+        "这些要求形成了循环。箭头从必须在前的单元格指向排在后面的单元格。至少需要放弃一项要求。");
+      if (order.loops.length > 1) {
+        const picker = el("select");
+        picker.setAttribute("aria-label", t("Inspect an order loop", "查看顺序循环"));
+        order.loops.forEach((loop, i) => {
+          const opt = el("option", "", t("Loop ", "循环 ") + (i + 1) + " / " + order.loops.length);
+          opt.value = String(i);
+          picker.append(opt);
+        });
+        picker.value = String(loopIndex);
+        picker.onchange = () => { loopIndex = Number(picker.value); proof(); $("proof").querySelector("select").focus(); };
+        panel.append(picker);
+      }
+      panel.append(showEdges(order.loops[loopIndex].edges));
+      explain("Prefer one branch inside conflicting groups, or specify the full order. Your content choices stay separate.",
+        "可以在冲突组内优先采用某个分支的顺序，也可以手动指定整体顺序。内容选择不会随之改变。");
+    }
+    if (order?.tie) {
+      const [x, y] = order.tie.map(alias);
+      explain("Both " + x + " and " + y + " could come first at the same step. Check the suggested orders.",
+        x + " 和 " + y + " 在同一步都可以排在前面。请核对建议顺序。");
+    }
+  }
+
+  function resetOrder() {
+    preference = "";
+    sequence = undefined;
+    loopIndex = 0;
+    edgeOffset = 0;
+    draft = false;
+    $("numbers").value = "";
+    $("orderError").textContent = "";
+  }
+
+  function preview() {
+    const { order, unresolved, keep } = review;
+    const unique = order?.kind === "unique";
+    if (unique) sequence = order.a.slice();
+    $("preferA").setAttribute("aria-pressed", String(preference === "A"));
+    $("preferB").setAttribute("aria-pressed", String(preference === "B"));
+    $("custom").setAttribute("aria-expanded", String(draft));
+    $("manual").hidden = !draft;
+    $("result").replaceChildren();
+    $("overrides").replaceChildren();
+    $("sequence").replaceChildren();
+    $("kept").textContent = order ? t(keep.length + " cells", keep.length + " 个单元格") : "";
+    if (sequence && order) {
+      const { count, list } = order.inspect(sequence, edgeOffset);
+      const result = count ?
+        t(count + " of " + order.constraints + " requirements reversed", "共 " + order.constraints + " 项要求，逆转 " + count + " 项") :
+        t("All " + order.constraints + " requirements satisfied", "全部 " + order.constraints + " 项要求均满足");
+      $("result").append(el("strong", "", result));
+      if (count) {
+        $("overrides").append(el("p", "", t("Your preview reverses the arrows below.", "下列箭头表示预览中被逆转的原要求。")), showEdges(list));
+        if (count > 8) {
+          const row = el("div", "row");
+          const page = delta => { edgeOffset += delta; preview(); $("kind").focus(); };
+          const prev = button(t("Back", "上一页"), () => page(-8));
+          const more = button(t("More", "下一页"), () => page(8));
+          prev.disabled = edgeOffset === 0;
+          more.disabled = edgeOffset + 8 >= count;
+          row.append(prev, el("small", "", (edgeOffset + 1) + "–" + (edgeOffset + list.length) + " / " + count), more);
+          $("overrides").append(row);
+        }
+      }
+      for (const n of sequence) {
+        const cell = button("", () => inspect(n, true));
+        cell.append(chip(n));
+        $("sequence").append(cell);
+      }
+    }
+    $("save").disabled = !sequence || !order || draft || !!unresolved.length;
+    $("cause").textContent = draft ? t("Apply or cancel the draft order.", "请应用或取消草拟顺序。") :
+      unresolved.length ? t("Resolve the remaining content decisions.", "请先处理内容冲突。") :
+      !sequence ? t("Choose an order to preview the result.", "请先选择顺序，再预览结果。") :
+      !sequence.length ? t("All cells will be removed.", "结果中没有任何单元格。") :
+        t("Select a cell above to check its content.", "点击上方单元格核对内容。");
+  }
+
+  function changed() {
+    status = "";
+    error = "";
+    alerts();
+    document.querySelector(".workspace").classList.toggle("pending", !!review.unresolved.length);
+    content();
+    proof();
+    preview();
+  }
+
+  function useOrder(order, name) {
+    sequence = order.slice();
+    preference = name;
+    draft = false;
+    edgeOffset = 0;
+    $("orderError").textContent = "";
+    status = "";
+    error = "";
+    alerts();
+    preview();
+  }
+
+  const messages = {
+    id: ["Cell IDs must be present, unique and at most 64 ASCII letters, digits, dashes or underscores.",
+      "每个单元格必须有唯一 ID，最长 64 位，只能含英文字母、数字、横线和下划线。"],
+    version: ["Use nbformat 4.5 notebooks with stable cell IDs.", "请使用含稳定单元格 ID 的 nbformat 4.5 笔记本。"],
+    limit: ["A file, source or structure exceeds a limit. Try a smaller notebook.", "输入文件、源码或结构超出限制。请尝试较小的笔记本。"],
+    invalid: ["Use UTF-8 notebook JSON without conflict markers. To review Git stages, open a review bundle.",
+      "请使用没有冲突标记的 UTF-8 笔记本 JSON。查看 Git 暂存版本时请使用比对包。"],
+    duplicate: ["Duplicate JSON key. Check the source files.", "JSON 键有重复，请检查文件。"],
+    schema: ["Check notebook metadata, cell fields and attachments.", "请核对笔记本元数据、单元格字段和附件。"],
+    bundle: ["Use an original .nbmerge.json review bundle.", "请选择原始 .nbmerge.json 比对包。"],
+    bundleSize: ["Review bundles must fit in 48 MiB.", "比对包最大 48 MiB。"],
+    read: ["Could not read the input. Check all three versions or the bundle.", "读取失败。请检查三个版本或比对包。"],
+    output: ["Cannot verify or save the merged file. Check the size and choices.", "无法验证或保存合并结果。请检查文件大小和选择。"]
+  };
+  const notices = {
+    loading: ["Checking the versions…", "正在检查各个版本…"],
+    saved: ["Prepared merged.ipynb. Check the contents before opening it in Jupyter.", "已生成 merged.ipynb。请先检查内容，再使用 Jupyter 打开。"],
+    report: ["Prepared the report without paths, source, IDs or outputs.", "已生成报告，不含路径、源代码、ID 或输出。"]
+  };
+
+  function alerts() {
+    $("error").textContent = error ? t(...messages[error]) : "";
+    $("status").textContent = status ? t(...notices[status]) : "";
+  }
+  function refresh() {
+    $("inputs").hidden = mode !== "files";
+    $("desk").hidden = !model;
+    $("sample").value = mode;
+    $("pick").textContent = mode === "files" ? t("Try example", "体验示例") : t("Open files", "打开文件");
+    for (const [i, name] of names.entries()) {
+      const has = !!input(i).files.length;
+      $(name).classList.toggle("active", has);
+      $(name).querySelector("small").textContent = has ? t("Selected · Replace", "已选 · 更换") : t("Choose .ipynb", "选择 .ipynb");
+    }
+    $("compare").disabled = busy || names.some((_, i) => !input(i).files.length);
+    alerts();
+    if (!model) return;
+    story();
+    $("focusCell").replaceChildren();
+    const shortcuts = {
+      both: t("Both", "两边一致"), A: "A", B: "B", deleted: t("Deleted", "删除"),
+      changed: t("Conflict", "内容冲突"), deleteEdit: t("Delete or keep", "删除或保留"), newId: t("ID conflict", "ID 冲突")
+    };
+    for (const row of model.rows) {
+      const option = el("option", "", alias(row.number) + (row.why === "same" ? "" : " · " + shortcuts[row.why]));
+      option.value = String(row.number);
+      $("focusCell").append(option);
+    }
+    document.querySelector(".workspace").classList.toggle("pending", !!review.unresolved.length);
+    flow();
+    content();
+    proof();
+    preview();
+  }
+  function localize() {
+    document.documentElement.lang = t("en", "zh");
+    document.title = t("Merge notebooks", "合并笔记本") + " · Notebook Diff Desk";
+    for (const [node, en] of text) node.textContent = t(en, node.dataset.zh);
+    $("lang").textContent = t("中文", "English");
+    $("lang").lang = t("zh", "en");
+    $("kind").tabIndex = -1;
+    if ($("orderError").textContent) orderWarning();
+    refresh();
+  }
+
+  function discard(clearFiles) {
+    generation++;
+    busy = false;
+    bundled = false;
+    error = "";
+    status = "";
+    model = review = undefined;
+    choices.clear();
+    resetOrder();
+    $("details").open = false;
+    for (const id of ["flow", "focusCell", "decision", "versions", "choose", "raw", "proof",
+        "result", "overrides", "sequence", "summary", "remaining", "cause", "kept"]) $(id).replaceChildren();
+    if (clearFiles) for (const i of names.keys()) input(i).value = "";
+    $("bundleFile").value = "";
+    $("save").disabled = true;
+  }
+  function show(m) {
+    model = m;
+    review = model.review();
+    const edited = model.rows.find(row => row.number && row.why !== "same");
+    selected = model.questions[0]?.number ?? edited?.number ?? (model.rows.length > 1 ? 1 : 0);
+  }
+  function changeMode(key) {
+    discard(true);
+    mode = key;
+    if (mode !== "files") show(M.open(MergeSamples.make(mode)));
+    localize();
+  }
+  function readHash() {
+    const hash = location.hash.slice(1);
+    const key = hash.replace(/-zh$/, "");
+    zh = hash === "zh" || hash.endsWith("-zh");
+    const next = [...MergeSamples.names, "files"].includes(key) ? key : "loop";
+    if (next === mode && (model || next === "files")) localize();
+    else changeMode(next);
+  }
+  function markHash() {
+    const value = "#" + mode + (zh ? "-zh" : "");
+    try { history.replaceState(null, "", value); }
+    catch { if (location.hash !== value) location.hash = value; }
+  }
+
+  async function read(file, pack) {
+    if (file.size > (pack ? M.bundleBytes : M.fileBytes)) throw Error(pack ? "bundleSize" : "limit");
+    const data = await file.arrayBuffer();
+    if (!pack) return CleanReview.decode(data);
+    try { return new TextDecoder("utf-8", { fatal: true }).decode(data); }
+    catch { throw Error("bundle"); }
+  }
+  async function load(file) {
+    discard(!!file);
+    const turn = generation;
+    busy = true;
+    status = "loading";
+    refresh();
+    try {
+      const contents = file ? await read(file, true) :
+        await Promise.all(names.map((_, i) => read(input(i).files[0], false)));
+      if (turn !== generation) return;
+      bundled = !!file;
+      show(file ? M.unpack(contents) : M.open(contents));
+    } catch (err) {
+      if (turn !== generation) return;
+      const code = err.code || err.message;
+      error = Object.hasOwn(messages, code) ? code : "read";
+    } finally {
+      if (turn === generation) {
+        busy = false;
+        status = "";
+        refresh();
+        $(error ? "error" : "flowTitle").focus();
+      }
+    }
+  }
+  function save(name, value, type) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([value], { type }));
+    a.download = name;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 15000);
+  }
+  function orderWarning() {
+    $("orderError").textContent = t("Use each retained cell number exactly once. Check for missing or repeated numbers.",
+      "请检查缺项和重复项，每个保留的单元格编号都要出现一次。");
+  }
+  $("sample").onchange = () => { changeMode($("sample").value); markHash(); };
+  $("pick").onclick = () => { changeMode(mode === "files" ? "loop" : "files"); markHash(); };
+  $("lang").onclick = () => { zh = !zh; markHash(); localize(); };
+  $("focusCell").onchange = () => inspect(Number($("focusCell").value));
+  $("unresolved").onclick = () => {
+    const rows = review.unresolved;
+    const next = rows.find(r => r.number > selected) || rows[0];
+    if (next) inspect(next.number, true);
+  };
+  $("details").ontoggle = drawRaw;
+  for (const [i, name] of names.entries()) {
+    $(name).onclick = () => input(i).click();
+    input(i).onchange = () => { discard(false); refresh(); };
+  }
+  $("bundle").onclick = () => $("bundleFile").click();
+  $("bundleFile").onchange = () => {
+    const file = $("bundleFile").files[0];
+    if (file) load(file);
+  };
+  $("clear").onclick = () => { discard(true); refresh(); $("base").focus(); };
+  $("compare").onclick = () => load(null);
+  $("preferA").onclick = () => useOrder(review.order.a, "A");
+  $("preferB").onclick = () => useOrder(review.order.b, "B");
+  $("custom").onclick = () => {
+    draft = true;
+    $("numbers").value = (sequence || review.order.a).map(alias).join(" ");
+    $("orderError").textContent = "";
+    preview();
+    $("numbers").focus();
+  };
+  $("cancel").onclick = () => {
+    draft = false;
+    $("orderError").textContent = "";
+    preview();
+    $("custom").focus();
+  };
+  $("apply").onclick = () => {
+    const parts = $("numbers").value.trim().toUpperCase().split(/\s+/);
+    try {
+      if (parts.some(word => !/^C?[1-9]\d{0,2}$/.test(word))) throw Error("order");
+      const numbers = parts.map(word => Number(word.replace(/^C/, "")));
+      review.order.inspect(numbers);
+      useOrder(numbers, "custom");
+      $("custom").focus();
+    } catch { orderWarning(); }
+  };
+  $("save").onclick = () => {
+    if ($("save").disabled || !model) return;
+    error = status = "";
+    try {
+      const output = model.merge(choices, sequence);
+      save("merged.ipynb", output.text, "application/x-ipynb+json");
+      status = "saved";
+    } catch { error = "output"; $("error").focus(); }
+    alerts();
+  };
+  $("report").onclick = () => {
+    if (!model) return;
+    const state = { ...M.report(model, true),
+      review: { unresolved: review.unresolved.length, currentOrder: review.order?.kind ?? "pending",
+        orderSource: draft ? "draft" : preference || (sequence ? "unique" : null),
+        reversed: sequence && !draft ? review.order.inspect(sequence).count : null,
+        ready: !$("save").disabled } };
+    save("notebook-merge-report.json", JSON.stringify(state, null, 2) + "\n", "application/json");
+    error = "";
+    status = "report";
+    alerts();
+  };
+  window.addEventListener("hashchange", readHash);
+  window.addEventListener("pagehide", () => { discard(true); refresh(); });
+  window.addEventListener("pageshow", e => { if (e.persisted) readHash(); });
+  readHash();
+})();
+})();
+</script>
+</body>
+</html>
